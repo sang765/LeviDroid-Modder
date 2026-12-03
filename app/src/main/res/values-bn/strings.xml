@@ -146,15 +146,10 @@
     <string name="delete_account_confirm">এই অ্যাকাউন্টটি মুছতে চান?</string>
 
 
-    <string name="new_version_found">নতুন সংস্করণ পাওয়া গেছে: %1$s</string>
-    <string name="update_question">সর্বশেষ সংস্করণ ডাউনলোড ও ইনস্টল করতে চান?</string>
-    <string name="download_update">আপডেট ডাউনলোড</string>
-    <string name="ignore_this_version">এই সংস্করণ এড়িয়ে যান</string>
-    <string name="update_progress">ডাউনলোডের অগ্রগতি: %1$d%%</string>
+    
     <string name="update_failed">ডাউনলোড ব্যর্থ: %1$s</string>
     <string name="install_failed">আপডেট ইনস্টল করা যায়নি: %1$s</string>
     <string name="already_latest_version">ইতিমধ্যে সর্বশেষ সংস্করণ (%1$s)</string>
-    <string name="version_ignored">এই সংস্করণটি এড়ানো হয়েছে।</string>
     <string name="downloading_update">আপডেট ডাউনলোড হচ্ছে…</string>
 
     <string name="repair_libs_in_progress">গেম লাইব্রেরির ফাইল মেরামত হচ্ছে…</string>
@@ -408,9 +403,6 @@
     </plurals>
 
     <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Play Store সংস্করণ প্রয়োজন</string>
-    <string name="minecraft_playstore_required_message">এই লঞ্চার শুধু Google Play Store-এর অফিসিয়াল Minecraft অ্যাপের সঙ্গে কাজ করে। চালিয়ে যেতে Play Store সংস্করণ ইনস্টল করুন।</string>
-    <string name="buy_minecraft">Minecraft সংগ্রহ করুন</string>
     <string name="minecraft_not_installed_title">Minecraft ইনস্টল করা নেই</string>
     <string name="minecraft_not_installed_message">আপনার ডিভাইসে Minecraft ইনস্টল করা নেই। লঞ্চারটি ব্যবহার করতে Google Play Store থেকে ইনস্টল করুন।</string>
     <string name="install_minecraft">Minecraft ইনস্টল করুন</string>

@@ -146,15 +146,10 @@
     <string name="delete_account_confirm">คุณแน่ใจหรือไม่ว่าต้องการลบบัญชีนี้?</string>
 
 
-    <string name="new_version_found">พบเวอร์ชันใหม่: %1$s</string>
-    <string name="update_question">ต้องการดาวน์โหลดและติดตั้งเวอร์ชันล่าสุดหรือไม่?</string>
-    <string name="download_update">ดาวน์โหลดอัปเดต</string>
-    <string name="ignore_this_version">ข้ามเวอร์ชันนี้</string>
-    <string name="update_progress">ความคืบหน้าการดาวน์โหลด: %1$d%%</string>
+    
     <string name="update_failed">ดาวน์โหลดไม่สำเร็จ: %1$s</string>
     <string name="install_failed">ติดตั้งอัปเดตไม่ได้: %1$s</string>
     <string name="already_latest_version">เป็นเวอร์ชันล่าสุดแล้ว (%1$s)</string>
-    <string name="version_ignored">ข้ามเวอร์ชันนี้แล้ว</string>
     <string name="downloading_update">กำลังดาวน์โหลดอัปเดต…</string>
 
     <string name="repair_libs_in_progress">กำลังซ่อมไฟล์ไลบรารีเกม…</string>
@@ -407,9 +402,6 @@
     </plurals>
 
     <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">ต้องใช้เวอร์ชัน Play Store</string>
-    <string name="minecraft_playstore_required_message">ตัวเปิดเกมนี้ใช้ได้เฉพาะ Minecraft ทางการจาก Google Play Store โปรดติดตั้งเวอร์ชัน Play Store เพื่อดำเนินการต่อ</string>
-    <string name="buy_minecraft">รับ Minecraft</string>
     <string name="minecraft_not_installed_title">ยังไม่ได้ติดตั้ง Minecraft</string>
     <string name="minecraft_not_installed_message">Minecraft ยังไม่ได้ติดตั้งในอุปกรณ์ โปรดติดตั้งจาก Google Play Store เพื่อใช้ตัวเปิดเกมนี้</string>
     <string name="install_minecraft">ติดตั้ง Minecraft</string>
