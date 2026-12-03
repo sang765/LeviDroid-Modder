@@ -234,6 +234,10 @@
     <!-- Sort all other languages alphabetically by their display name. -->
     <string name="language">Idioma (Language)</string>
     <string name="english">Inglés (English)</string>
+    <string name="arabic">العربية الفصحى (Arabic)</string>
+    <string name="bangla">বাংলা (Bangla)</string>
+    <string name="korean">한국어 (Korean)</string>
+    <string name="thai">ไทย (Thai)</string>
     <string name="chinese">简体中文 (Chinese)</string>
     <string name="french">Français (French)</string>
     <string name="hindi">हिन्दी (Hindi)</string>
@@ -568,6 +572,12 @@
     <string name="foreground_service_channel">Proteção do Minecraft em segundo plano</string>
     <string name="foreground_service_notification_title">Minecraft está sendo mantido ativo</string>
     <string name="foreground_service_notification_text">O modo em segundo plano do Minecraft está ativo. A CPU e o acesso à rede estão sendo mantidos disponíveis para a sessão atual.</string>
+
+
+
+
+
+
     <string name="logcat_live">Logcat: <b>ao vivo</b></string>
     <string name="logcat_paused">Logcat: pausado</string>
     <!-- Logcat Overlay i18n -->
@@ -610,6 +620,9 @@
     <string name="zoom_keybind_tap_to_change">Toque para mudar</string>
     <string name="inbuilt_mod_fps_display">Mostrar FPS</string>
     <string name="inbuilt_mod_fps_display_desc">Mostra os quadros por segundo</string>
+    <string name="inbuilt_mod_fps_unlocker">Desbloqueador de FPS</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">Permite ultrapassar o limite de FPS do VSync.</string>
+    <string name="mod_config_target_fps">FPS alvo (0 = ilimitado)</string>
     <string name="inbuilt_mod_cps_display">Mostrar CPS</string>
     <string name="inbuilt_mod_cps_display_desc">Mostra os cliques por segundo</string>
     <string name="inbuilt_mod_snaplook">Snaplook</string>

@@ -234,6 +234,10 @@
     <!-- Sort all other languages alphabetically by their display name. -->
     <string name="language">Язык (Language)</string>
     <string name="english">Английский (English)</string>
+    <string name="arabic">العربية الفصحى (Arabic)</string>
+    <string name="bangla">বাংলা (Bangla)</string>
+    <string name="korean">한국어 (Korean)</string>
+    <string name="thai">ไทย (Thai)</string>
     <string name="chinese">简体中文 (Chinese)</string>
     <string name="french">Français (French)</string>
     <string name="hindi">हिन्दी (Hindi)</string>
@@ -576,6 +580,12 @@
     <string name="foreground_service_channel">Защита Minecraft в фоновом режиме</string>
     <string name="foreground_service_notification_title">Minecraft поддерживается активным</string>
     <string name="foreground_service_notification_text">Фоновый режим Minecraft активен. Процессор и доступ к сети остаются доступными для текущего сеанса.</string>
+
+
+
+
+
+
     <string name="logcat_live">Logcat: <b>в реальном времени</b></string>
     <string name="logcat_paused">Logcat: приостановлен</string>
     <!-- Logcat Overlay i18n -->
@@ -618,6 +628,9 @@
     <string name="zoom_keybind_tap_to_change">Нажмите, чтобы изменить</string>
     <string name="inbuilt_mod_fps_display">Отображение FPS</string>
     <string name="inbuilt_mod_fps_display_desc">Показывает текущую частоту кадров в секунду</string>
+    <string name="inbuilt_mod_fps_unlocker">Разблокировка FPS</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">Снимает ограничение частоты кадров VSync.</string>
+    <string name="mod_config_target_fps">Целевой FPS (0 = без ограничений)</string>
     <string name="inbuilt_mod_cps_display">Отображение CPS</string>
     <string name="inbuilt_mod_cps_display_desc">Показывает количество кликов в секунду</string>
     <string name="inbuilt_mod_snaplook">Быстрый взгляд назад</string>

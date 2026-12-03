@@ -234,6 +234,10 @@
     <!-- Sort all other languages alphabetically by their display name. -->
     <string name="language">Dil (Language)</string>
     <string name="english">İngilizce (English)</string>
+    <string name="arabic">العربية الفصحى (Arabic)</string>
+    <string name="bangla">বাংলা (Bangla)</string>
+    <string name="korean">한국어 (Korean)</string>
+    <string name="thai">ไทย (Thai)</string>
     <string name="chinese">简体中文 (Chinese)</string>
     <string name="french">Français (French)</string>
     <string name="hindi">हिन्दी (Hindi)</string>
@@ -568,6 +572,12 @@
     <string name="foreground_service_channel">Minecraft arka plan koruması</string>
     <string name="foreground_service_notification_title">Minecraft etkin tutuluyor</string>
     <string name="foreground_service_notification_text">Minecraft arka plan modu etkin. Geçerli oturum için CPU ve ağ erişimi kullanılabilir tutuluyor.</string>
+
+
+
+
+
+
     <string name="logcat_live">Logcat: <b>canlı</b></string>
     <string name="logcat_paused">Logcat: duraklatıldı</string>
     <!-- Logcat Overlay i18n -->
@@ -610,6 +620,9 @@
     <string name="zoom_keybind_tap_to_change">Değiştirmek için dokun</string>
     <string name="inbuilt_mod_fps_display">FPS Göstergesi</string>
     <string name="inbuilt_mod_fps_display_desc">Saniyedeki kare sayısını gösterir</string>
+    <string name="inbuilt_mod_fps_unlocker">FPS Kilidini Aç</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">VSync kare hızı sınırını kaldırır.</string>
+    <string name="mod_config_target_fps">Hedef FPS (0 = sınırsız)</string>
     <string name="inbuilt_mod_cps_display">TPS Göstergesi</string>
     <string name="inbuilt_mod_cps_display_desc">Saniyedeki tıklama sayısını gösterir</string>
     <string name="inbuilt_mod_snaplook">Hızlı Arkaya Bak</string>

@@ -234,6 +234,10 @@
     <!-- Sort all other languages alphabetically by their display name. -->
     <string name="language">Langue (Language)</string>
     <string name="english">Anglais (English)</string>
+    <string name="arabic">العربية الفصحى (Arabic)</string>
+    <string name="bangla">বাংলা (Bangla)</string>
+    <string name="korean">한국어 (Korean)</string>
+    <string name="thai">ไทย (Thai)</string>
     <string name="chinese">简体中文 (Chinese)</string>
     <string name="french">Français (French)</string>
     <string name="hindi">हिन्दी (Hindi)</string>
@@ -568,6 +572,12 @@
     <string name="foreground_service_channel">Protection de Minecraft en arrière-plan</string>
     <string name="foreground_service_notification_title">Minecraft est maintenu actif</string>
     <string name="foreground_service_notification_text">Le mode arrière-plan de Minecraft est actif. Le processeur et l’accès au réseau restent disponibles pour la session en cours.</string>
+
+
+
+
+
+
     <string name="logcat_live">Logcat : <b>en direct</b></string>
     <string name="logcat_paused">Logcat : en pause</string>
     <!-- Logcat Overlay i18n -->
@@ -610,6 +620,9 @@
     <string name="zoom_keybind_tap_to_change">Appuyez pour changer</string>
     <string name="inbuilt_mod_fps_display">Affichage FPS</string>
     <string name="inbuilt_mod_fps_display_desc">Affiche les images par seconde</string>
+    <string name="inbuilt_mod_fps_unlocker">Débloqueur de FPS</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">Permet de dépasser la limite de FPS de la synchronisation verticale.</string>
+    <string name="mod_config_target_fps">FPS cible (0 = illimité)</string>
     <string name="inbuilt_mod_cps_display">Affichage CPS</string>
     <string name="inbuilt_mod_cps_display_desc">Affiche les clics par seconde</string>
     <string name="inbuilt_mod_snaplook">Snaplook</string>

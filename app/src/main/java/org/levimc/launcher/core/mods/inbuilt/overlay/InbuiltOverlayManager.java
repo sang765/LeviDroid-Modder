@@ -12,6 +12,7 @@ import org.levimc.launcher.core.mods.inbuilt.model.MoreButtonConfig;
 import org.levimc.launcher.core.mods.inbuilt.model.ModIds;
 import org.levimc.launcher.core.mods.inbuilt.nativemod.PojavControlsMod;
 import org.levimc.launcher.core.mods.inbuilt.nativemod.HotbarSlotMod;
+import org.levimc.launcher.core.mods.inbuilt.nativemod.FpsUnlockerMod;
 import org.levimc.launcher.ui.dialogs.LogcatOverlayManager;
 import org.levimc.pojavcontrols.PojavControls;
 import org.levimc.pojavcontrols.PojavControlsHost;
@@ -184,6 +185,7 @@ public class InbuiltOverlayManager {
         modActiveStates.put(ModIds.CHICK_PET, false);
         modActiveStates.put(ModIds.ZOOM, false);
         modActiveStates.put(ModIds.FPS_DISPLAY, false);
+        modActiveStates.put(ModIds.FPS_UNLOCKER, false);
         modActiveStates.put(ModIds.CPS_DISPLAY, false);
         modActiveStates.put(ModIds.SNAPLOOK, false);
         modActiveStates.put(ModIds.VIRTUAL_CURSOR, false);
@@ -220,6 +222,7 @@ public class InbuiltOverlayManager {
         restorePersistedInbuiltModState(manager, ModIds.CHICK_PET);
         restorePersistedInbuiltModState(manager, ModIds.ZOOM);
         restorePersistedInbuiltModState(manager, ModIds.FPS_DISPLAY);
+        restorePersistedInbuiltModState(manager, ModIds.FPS_UNLOCKER);
         restorePersistedInbuiltModState(manager, ModIds.CPS_DISPLAY);
         restorePersistedInbuiltModState(manager, ModIds.SNAPLOOK);
         restorePersistedInbuiltModState(manager, ModIds.VIRTUAL_CURSOR);
@@ -247,6 +250,13 @@ public class InbuiltOverlayManager {
     }
 
     public void handleModToggle(String modId, boolean enabled) {
+        if (ModIds.FPS_UNLOCKER.equals(modId)) {
+            InbuiltModManager manager = InbuiltModManager.getInstance(activity);
+            boolean applied = FpsUnlockerMod.configure(enabled, manager.getFpsUnlockerTarget());
+            modActiveStates.put(modId, enabled && applied);
+            if (enabled && !applied) manager.setInbuiltModEnabled(modId, false);
+            return;
+        }
         boolean wasEnabled = modActiveStates.getOrDefault(modId, false);
         modActiveStates.put(modId, enabled);
         
@@ -712,6 +722,7 @@ public class InbuiltOverlayManager {
     public void hideAllOverlays() {
         disposed = true;
         activityActive = false;
+        FpsUnlockerMod.configure(false, 0);
         runtimeHandler.removeCallbacks(runtimeUpdate);
         runtimeUpdateQueued.set(false);
         releaseModMenuShortcut();
@@ -913,6 +924,12 @@ public class InbuiltOverlayManager {
     }
 
     public void applyConfigurationChanges(String modId) {
+        if (ModIds.FPS_UNLOCKER.equals(modId)) {
+            if (isModActive(modId)) {
+                FpsUnlockerMod.configure(true, InbuiltModManager.getInstance(activity).getFpsUnlockerTarget());
+            }
+            return;
+        }
         BaseOverlayButton overlay = modOverlayMap.get(modId);
         if (overlay != null) {
             overlay.applyConfigurationChanges();

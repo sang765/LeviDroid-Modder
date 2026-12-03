@@ -234,6 +234,10 @@
     <!-- Sort all other languages alphabetically by their display name. -->
     <string name="language">语言 (Language)</string>
     <string name="english">英语 (English)</string>
+    <string name="arabic">العربية الفصحى (Arabic)</string>
+    <string name="bangla">বাংলা (Bangla)</string>
+    <string name="korean">한국어 (Korean)</string>
+    <string name="thai">ไทย (Thai)</string>
     <string name="chinese">简体中文 (Chinese)</string>
     <string name="french">Français (French)</string>
     <string name="hindi">हिन्दी (Hindi)</string>
@@ -568,6 +572,12 @@
     <string name="foreground_service_channel">Minecraft 后台保护</string>
     <string name="foreground_service_notification_title">正在保持 Minecraft 活跃</string>
     <string name="foreground_service_notification_text">Minecraft 后台模式已启用。当前会话会持续保持 CPU 和网络访问可用。</string>
+
+
+
+
+
+
     <string name="logcat_live">Logcat：<b>实时</b></string>
     <string name="logcat_paused">Logcat：已暂停</string>
     <!-- Logcat Overlay i18n -->
@@ -610,6 +620,9 @@
     <string name="zoom_keybind_tap_to_change">点击以更改</string>
     <string name="inbuilt_mod_fps_display">FPS 显示</string>
     <string name="inbuilt_mod_fps_display_desc">显示当前每秒帧数</string>
+    <string name="inbuilt_mod_fps_unlocker">FPS 解锁</string>
+    <string name="inbuilt_mod_fps_unlocker_desc">解除垂直同步带来的帧率限制。</string>
+    <string name="mod_config_target_fps">目标 FPS（0 = 无限制）</string>
     <string name="inbuilt_mod_cps_display">CPS 显示</string>
     <string name="inbuilt_mod_cps_display_desc">显示每秒点击次数</string>
     <string name="inbuilt_mod_snaplook">快速回头</string>
