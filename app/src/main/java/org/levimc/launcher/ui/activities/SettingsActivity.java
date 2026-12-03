@@ -543,12 +543,6 @@ public class SettingsActivity extends BaseActivity {
             if (!checked) AppLevelLogSink.teardown();
         });
 
-        LinearLayout foregroundServiceRow = addSettingsRow(basicBody, R.string.foreground_service, R.string.foreground_service_desc);
-        SwitchMaterial switchForegroundService = new SwitchMaterial(this);
-        foregroundServiceRow.addView(switchForegroundService);
-        switchForegroundService.setChecked(fs.isForegroundServiceEnabled());
-        switchForegroundService.setOnCheckedChangeListener((btn, checked) -> fs.setForegroundServiceEnabled(checked));
-
         SwitchMaterial switchLogcat = findViewById(R.id.switch_logcat);
         switchLogcat.setChecked(fs.isLogcatOverlayEnabled());
         switchLogcat.setOnCheckedChangeListener((btn, checked) -> {
