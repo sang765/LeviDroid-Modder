@@ -1,12 +1,11 @@
-<?xml version='1.0' encoding='UTF-8'?>
+<?xml version="1.0" encoding="utf-8"?>
 <!-- NOTE: Keep this file aligned with the English default (values/strings.xml):
      same resource keys and order, comments, sections, XML structure, and formatting
      (including indentation, spaces, and blank lines).
 
      Translations must remain grammatically and linguistically correct for the target
      language. Locale-specific plural forms may differ when required by the language.
-     Do not change placeholders or resource attributes. -->
-<resources>
+     Do not change placeholders or resource attributes. --><resources>
     <!-- Common -->
     <string name="app_name">LeviLauncher</string>
     <string name="minecraft">Minecraft</string>
@@ -16,7 +15,6 @@
     <string name="cursor">커서</string>
     <string name="bedrock_edition">베드락 에디션</string>
     <string name="current_instance">현재 인스턴스</string>
-
     <!-- Mods -->
     <string name="mods_title">모드 (%d)</string>
     <string name="mods_section_title">모드</string>
@@ -27,7 +25,6 @@
     <string name="mod_load_order">로드 순서: %d</string>
     <string name="drag_to_reorder">드래그하여 순서 변경</string>
     <string name="mod_reordered">모드 순서가 업데이트되었습니다.</string>
-
     <!-- About -->
     <string name="about_title">☕ 정보</string>
     <string name="copyright">©2024–2026 LeviMC. 모든 권리 보유.</string>
@@ -41,14 +38,12 @@
     <string name="import_apk_subtitle">APK 또는 APKS 파일에서 Minecraft 설치</string>
     <string name="ms_add_account">계정 추가</string>
     <string name="ms_add_account_subtitle">Microsoft로 로그인</string>
-
     <!-- Dialogs -->
     <string name="content_detected_title">콘텐츠 감지됨</string>
     <string name="content_detected_message">지금 게임을 실행하시겠습니까?\n\n파일: %s</string>
     <string name="launch_now">지금 실행</string>
     <string name="launch_later">나중에 실행</string>
     <string name="loading">로드 중…</string>
-
     <string name="import_confirmation_title">모드 가져오기</string>
     <string name="import_confirmation_message">선택한 모드 파일 %d개를 가져오시겠습니까?</string>
     <string name="import_so_plugin_title">SO 플러그인 가져오기</string>
@@ -62,42 +57,30 @@
     <string name="skip">건너뛰기</string>
     <string name="confirm">확인</string>
     <string name="retry">다시 시도</string>
-
     <string name="installed_packages">설치된 패키지</string>
     <string name="local_custom">로컬 사용자 지정</string>
-
     <!-- Permissions -->
     <string name="grant_permission">허용</string>
     <string name="cancel">취소</string>
-
     <!-- Feedback -->
     <string name="files_processed">모드 파일 %d개를 처리했습니다.</string>
     <string name="user_cancelled">사용자가 가져오기를 취소했습니다.</string>
-
-
     <string name="exit">종료</string>
-
     <string name="overlay_permission_message">다른 앱 위에 표시 권한을 허용하세요.</string>
     <string name="overlay_permission_denied_message">다른 앱 위에 표시 권한이 없으면 로그 창을 표시할 수 없습니다.</string>
     <string name="overlay_permission_not_granted">다른 앱 위에 표시 권한이 없음</string>
-
     <string name="import_apk">APK 가져오기</string>
     <string name="install">설치</string>
     <string name="version_name">버전 이름</string>
     <string name="name_invalid">사용할 수 없거나 이미 사용 중인 이름입니다!</string>
     <string name="install_done">설치 완료, 버전: %1$s</string>
-
     <string name="illegal_apk_title">잘못된 APK</string>
     <string name="not_mc_apk">Minecraft APK가 아닙니다.</string>
     <string name="not_apk_or_apks">APK 또는 APKS 파일을 선택하세요.</string>
-
     <string name="not_found_version">버전을 찾을 수 없음</string>
-
     <string name="installing_title">설치 중…</string>
     <string name="installing_message">Minecraft 설치 중입니다. 잠시 기다려 주세요.</string>
-
     <string name="enable_debug_log">디버그 로그 활성화</string>
-
     <string name="settings_title">설정</string>
     <string name="settings_desc">런처 설정</string>
     <string name="settings_subtitle">일반 런처 옵션 설정</string>
@@ -112,11 +95,8 @@
     <string name="settings_personalize_wallpaper">배경화면</string>
     <string name="settings_current_version">현재 버전</string>
     <string name="settings_theme_desc">앱 테마를 선택하세요.</string>
-
-
     <string name="unknown_sources_permission_title">설치 권한</string>
     <string name="unknown_sources_permission_message">이 앱을 설치하거나 업데이트하려면 알 수 없는 앱 설치 권한을 허용하세요. “허용”을 눌러 시스템 설정에서 이 앱의 권한을 활성화한 뒤 돌아오세요.</string>
-
     <string name="check_update">업데이트 확인</string>
     <string name="version_prefix">버전: </string>
     <string name="unknown_error">알 수 없는 오류</string>
@@ -128,7 +108,6 @@
     <string name="preloader_sigs_update_success">런타임 데이터가 업데이트되었습니다.</string>
     <string name="preloader_sigs_update_failed">런타임 데이터 업데이트 실패: %1$s</string>
     <string name="preloader_sigs_no_remote_url">런타임 데이터 업데이트 URL이 설정되지 않았습니다.</string>
-
     <string name="dialog_title_no_version">버전이 선택되지 않음</string>
     <string name="dialog_message_no_version">실행하기 전에 게임 버전을 선택하세요.</string>
     <string name="dialog_title_version_isolation">버전 격리 필요</string>
@@ -144,19 +123,10 @@
     <string name="dialog_positive_ok">확인</string>
     <string name="delete_account_title">계정 삭제</string>
     <string name="delete_account_confirm">이 계정을 삭제하시겠습니까?</string>
-
-
-    <string name="new_version_found">새 버전 발견: %1$s</string>
-    <string name="update_question">최신 버전을 다운로드하고 설치하시겠습니까?</string>
-    <string name="download_update">업데이트 다운로드</string>
-    <string name="ignore_this_version">이 버전 무시</string>
-    <string name="update_progress">다운로드 진행률: %1$d%%</string>
     <string name="update_failed">다운로드 실패: %1$s</string>
     <string name="install_failed">업데이트 설치 실패: %1$s</string>
     <string name="already_latest_version">이미 최신 버전입니다 (%1$s)</string>
-    <string name="version_ignored">이 버전을 무시했습니다.</string>
     <string name="downloading_update">업데이트 다운로드 중…</string>
-
     <string name="repair_libs_in_progress">게임 라이브러리 파일 복구 중…</string>
     <string name="repair_completed">복구 완료</string>
     <string name="repair_libs_success_message">게임 라이브러리 파일이 복구되었습니다. 이제 게임을 실행할 수 있습니다.</string>
@@ -177,14 +147,12 @@
     <string name="theme_follow_system">시스템 설정 따르기</string>
     <string name="theme_light">라이트 모드</string>
     <string name="theme_dark">다크 모드</string>
-
     <string name="error_no_browser">사용 가능한 브라우저 없음</string>
     <!-- License & Security -->
     <string name="eula_title">LeviLauncher 사용권 계약</string>
     <string name="eula_message"><b>LeviLauncher에 오신 것을 환영합니다</b>\n\n이 소프트웨어를 사용하면 다음 사항에 동의하는 것입니다.\n\n• <b>비공식</b> Minecraft 런처입니다.\n• <b>정품</b> Minecraft를 소유해야 합니다.\n• 모든 형태의 불법 복제 및 부정행위는 금지됩니다.\n• 모드와 리소스 팩 사용에 따른 책임은 사용자에게 있습니다.\n• Mojang/Microsoft와 관련이 없습니다.\n\n계속 사용하면 약관에 동의한 것으로 간주합니다.</string>
     <string name="eula_agree">동의</string>
     <string name="eula_exit">거부</string>
-
     <string name="allow_unknown_sources">계속하려면 알 수 없는 출처의 앱 설치를 허용하세요.</string>
     <!-- Version Management -->
     <string name="dialog_title_delete_version">버전 삭제</string>
@@ -202,10 +170,8 @@
     <string name="invalid_mcmod_package_message">.mcmod에는 mods/&lt;name&gt;/의 내용만 포함되어야 합니다. 루트에 manifest.json이 있고 “name”은 폴더 이름, “type”은 “preload-native”, “entry”는 .so 파일이어야 합니다.</string>
     <string name="mod_import_refused_by_packages">mods/%1$s에 가져올 수 없습니다: %2$s. 패키지 관리자에서 업데이트하거나 제거하세요.</string>
     <string name="error_versions">오류 버전</string>
-
     <string name="dialog_title_delete_mod">모드 제거</string>
     <string name="dialog_message_delete_mod">이 모드를 제거하시겠습니까?</string>
-
     <string name="version_isolation">버전 격리</string>
     <string name="launch_vertically">세로로 실행</string>
     <string name="launch_vertically_desc">게임을 세로 방향으로 실행합니다.</string>
@@ -266,7 +232,6 @@
     <string name="instance_restore_success_message">복원됨: %1$s</string>
     <string name="instance_restore_failed_title">복원 실패</string>
     <string name="instance_restore_failed_message">백업을 복원할 수 없습니다.\n%1$s</string>
-
     <!-- Language Setting -->
     <!-- Keep English at the top (default language). -->
     <!-- Sort all other languages alphabetically by their display name. -->
@@ -286,7 +251,6 @@
     <string name="spanish">Español (Spanish)</string>
     <string name="turkish">Türkçe (Turkish)</string>
     <string name="vietnamese">Tiếng Việt (Vietnamese)</string>
-
     <!-- Version Rename -->
     <string name="rename_version_title">버전 이름 변경</string>
     <string name="rename_version_message">이 버전의 새 이름을 입력하세요:</string>
@@ -295,7 +259,6 @@
     <string name="rename_success">버전 이름이 변경되었습니다.</string>
     <string name="rename_failed">이름 변경 실패: %1$s</string>
     <string name="cannot_rename_installed">설치된 버전의 이름을 변경할 수 없습니다.</string>
-
     <!-- Content Management -->
     <string name="content_management">콘텐츠 관리</string>
     <string name="worlds_title">월드</string>
@@ -327,7 +290,6 @@
     <string name="import_success">가져오기 완료</string>
     <string name="import_failed">가져오기 실패</string>
     <string name="import_addon_success">애드온 가져오기 완료: 리소스 팩 %1$d개, 행동 팩 %2$d개</string>
-
     <!-- World Management -->
     <string name="world_size">크기: %s</string>
     <string name="world_last_played">마지막 플레이: %s</string>
@@ -339,7 +301,6 @@
     <string name="backup">백업</string>
     <string name="delete">삭제</string>
     <string name="delete_pack">삭제</string>
-
     <!-- Resource Pack Management -->
     <string name="import_resource_pack">리소스 팩 가져오기</string>
     <string name="import_behavior_pack">행동 팩 가져오기</string>
@@ -347,7 +308,6 @@
     <string name="delete_resource_pack">리소스 팩 삭제</string>
     <string name="delete_skin_pack">스킨 팩 삭제</string>
     <string name="delete_behavior_pack">행동 팩 삭제</string>
-
     <!-- Content Operations -->
     <string name="confirm_delete_world">이 월드를 삭제하시겠습니까? 되돌릴 수 없습니다.</string>
     <string name="confirm_delete_resource_pack">이 리소스 팩을 삭제하시겠습니까? 되돌릴 수 없습니다.</string>
@@ -362,7 +322,6 @@
     <string name="adding_server">서버 추가 중…</string>
     <string name="deleting_screenshot">스크린샷 삭제 중…</string>
     <string name="deleting_server">서버 삭제 중…</string>
-
     <!-- World Editor -->
     <string name="edit_world">월드 편집</string>
     <string name="edit">편집</string>
@@ -378,7 +337,6 @@
     <string name="unsaved_changes">저장되지 않은 변경 사항</string>
     <string name="discard_changes_message">저장하지 않은 변경 사항이 있습니다. 버리시겠습니까?</string>
     <string name="discard">버리기</string>
-
     <!-- Custom Flat World -->
     <string name="custom_flat_world">사용자 지정 평면 월드</string>
     <string name="world_name">월드 이름</string>
@@ -405,17 +363,11 @@
     <plurals name="flat_layers_count">
         <item quantity="other">레이어 %1$d개 • 아래 → 위</item>
     </plurals>
-
-    <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Play Store 버전 필요</string>
-    <string name="minecraft_playstore_required_message">이 런처는 Google Play Store의 공식 Minecraft 앱에서만 작동합니다. 계속하려면 Play Store 버전을 설치하세요.</string>
-    <string name="buy_minecraft">Minecraft 받기</string>
     <string name="minecraft_not_installed_title">Minecraft가 설치되지 않음</string>
     <string name="minecraft_not_installed_message">기기에 Minecraft가 설치되어 있지 않습니다. 이 런처를 사용하려면 Google Play Store에서 설치하세요.</string>
     <string name="install_minecraft">Minecraft 설치</string>
     <string name="genuine_badge_label">라이선스 미확인</string>
     <string name="invalid_license_detected_toast">정품이 아닌 Minecraft가 감지되었습니다. Google Play Store에서 받은 Minecraft인지 확인하세요.</string>
-
     <string name="full_mods_title">모드</string>
     <string name="total_mods">전체 모드:</string>
     <string name="enabled_mods">활성화됨:</string>
@@ -456,7 +408,6 @@
     <string name="external_mods_update">업데이트</string>
     <string name="external_mods_installed_button">설치됨</string>
     <string name="external_mods_incompatible">호환되지 않음</string>
-
     <!-- Mod Detail -->
     <string name="mod_detail_title">모드 세부 정보</string>
     <string name="delete_mod">모드 제거</string>
@@ -513,11 +464,9 @@
     <plurals name="mod_config_items_count">
         <item quantity="other">항목 %d개</item>
     </plurals>
-
     <!-- Game Version Select Dialog -->
     <string name="game_version_select_title">게임 버전 선택</string>
     <string name="back">뒤로</string>
-
     <!-- Splash -->
     <string name="splash_logo_desc">잎사귀 로고</string>
     <string name="minecraft_loading_title">Minecraft 시작 중</string>
@@ -531,7 +480,6 @@
     <string name="launcher_restart_title">런처로 돌아가기</string>
     <string name="launcher_restart_subtitle">런처로 돌아가는 중입니다.</string>
     <string name="launcher_restart_status">거의 완료되었습니다…</string>
-
     <!-- Accounts & Microsoft Login -->
     <string name="accounts_title">계정</string>
     <string name="microsoft_accounts">Microsoft 계정</string>
@@ -541,7 +489,6 @@
     <string name="sign_in">로그인</string>
     <string name="sign_out">로그아웃</string>
     <string name="accounts_active_privilege">로그인됨</string>
-
     <string name="ms_login_title">Microsoft 계정</string>
     <string name="ms_login_header_subtitle">Minecraft에 안전하게 로그인</string>
     <string name="ms_login_starting">Microsoft 로그인 시작 중…</string>
@@ -582,7 +529,6 @@
     <string name="ms_login_ssl_failed">Microsoft 보안 로그인 페이지를 확인할 수 없습니다.</string>
     <string name="ms_login_state_failed">Microsoft 로그인 응답을 확인할 수 없습니다. 로그인을 다시 시작하세요.</string>
     <string name="ms_login_missing_code">Microsoft가 로그인 코드를 반환하지 않았습니다. 다시 로그인하거나 기기 코드를 사용하세요.</string>
-
     <string name="ms_set_active">활성 계정으로 설정</string>
     <string name="ms_delete">삭제</string>
     <string name="ms_active_badge">활성</string>
@@ -593,11 +539,9 @@
     <string name="dialog_message_login_required">런처 로그인 관리가 활성화되어 있지만 로그인된 계정이 없습니다. 계정에서 로그인하세요.</string>
     <string name="go_to_accounts">계정</string>
     <string name="disable_launcher_login_and_continue">닫기</string>
-
     <string name="ms_feature_disabled_title">기능 비활성화됨</string>
     <string name="ms_feature_disabled_desc">Microsoft 계정을 관리하려면 설정에서 “LeviLauncher로 Minecraft에 로그인”을 활성화하세요.</string>
     <string name="ms_activated">활성화됨</string>
-
     <!-- Popup labels -->
     <string name="label_current_account">현재 계정</string>
     <string name="label_other_accounts">다른 계정</string>
@@ -628,12 +572,6 @@
     <string name="foreground_service_channel">Minecraft 백그라운드 보호</string>
     <string name="foreground_service_notification_title">Minecraft를 활성 상태로 유지하는 중</string>
     <string name="foreground_service_notification_text">Minecraft 백그라운드 모드가 활성화되었습니다. 현재 세션에서 CPU 및 네트워크 액세스가 유지됩니다.</string>
-
-
-
-
-
-
     <string name="logcat_live">Logcat: <b>실시간</b></string>
     <string name="logcat_paused">Logcat: 일시 정지</string>
     <!-- Logcat Overlay i18n -->
@@ -647,7 +585,6 @@
     <string name="logcat_close">닫기</string>
     <string name="logcat_corner_bottom_left">크기 조절: 왼쪽 아래</string>
     <string name="logcat_corner_bottom_right">크기 조절: 오른쪽 아래</string>
-
     <!-- Inbuilt Mods -->
     <string name="inbuilt_mods">내장 모드</string>
     <string name="inbuilt_mods_title">내장 모드</string>
@@ -657,7 +594,6 @@
     <string name="inbuilt_mod_removed">%s 모드 제거됨</string>
     <string name="add">추가</string>
     <string name="remove">제거</string>
-    
     <!-- Inbuilt Mods -->
     <string name="inbuilt_mod_quick_drop">빠른 버리기</string>
     <string name="inbuilt_mod_quick_drop_desc">아이템을 빠르게 버립니다.</string>
@@ -707,7 +643,6 @@
     <string name="overlay_button_lock">위치 잠금</string>
     <string name="overlay_button_lock_desc">드래그와 의도하지 않은 활성화를 방지합니다.</string>
     <string name="settings">설정</string>
-
     <!-- Extract Structures -->
     <string name="extract_structures">구조물 추출</string>
     <string name="no_structures_found">이 월드에 구조물이 없습니다.</string>
@@ -721,7 +656,6 @@
     <string name="extract">추출</string>
     <string name="structures_found_title">구조물 발견</string>
     <string name="structures_found_count">이 월드에서 구조물 %d개를 찾았습니다.</string>
-
     <!-- Mod Menu -->
     <string name="mod_menu">모드 메뉴</string>
     <string name="mod_menu_modules">모듈</string>
@@ -793,7 +727,6 @@
     <string name="mod_config_color_hex_hint" formatted="false">#AARRGGBB</string>
     <string name="hud_editor_drag_hint">드래그하여 패널 이동</string>
     <string name="hud_editor_drag_description">HUD 편집기. 이 영역을 드래그하여 패널을 이동하세요.</string>
-
     <!-- Options Editor -->
     <string name="edit_options">옵션 편집</string>
     <string name="options_file_not_found">옵션 파일 없음</string>
@@ -802,7 +735,6 @@
     <string name="no_matching_options">일치하는 옵션 없음</string>
     <string name="error_loading_options">옵션 로드 오류</string>
     <string name="options_saved">옵션 저장 완료</string>
-
     <!-- Quick Launch -->
     <string name="quick_launch_title">빠른 실행</string>
     <string name="quick_launch_subtitle">URI 프로토콜로 특정 작업을 수행하며 Minecraft를 실행합니다.</string>
@@ -830,7 +762,6 @@
     <string name="quick_launch_command_desc">게임에서 슬래시 명령 실행</string>
     <string name="quick_launch_custom_uri">사용자 지정 URI</string>
     <string name="quick_launch_custom_uri_desc">사용자 지정 minecraft:// URI 입력</string>
-
     <!-- Quick Launch Dialogs -->
     <string name="server_ip_hint">서버 IP 주소</string>
     <string name="server_port_hint">포트 (기본값: 19132)</string>
@@ -842,7 +773,6 @@
     <string name="uri_hint">minecraft://…</string>
     <string name="custom_uri_hint">전체 minecraft:// URI를 입력하세요. 예:\nminecraft://openStore\nminecraft://?showStoreOffer=UUID</string>
     <string name="select_tab">탭 선택:</string>
-
     <!-- Quick Launch Validation -->
     <string name="server_ip_required">서버 IP가 필요합니다.</string>
     <string name="server_details_required">서버 이름과 IP가 필요합니다.</string>
@@ -851,17 +781,14 @@
     <string name="world_name_required">월드 이름이 필요합니다.</string>
     <string name="command_required">명령이 필요합니다.</string>
     <string name="invalid_minecraft_uri">잘못된 minecraft:// URI</string>
-
     <!-- Quick Launch Actions -->
     <string name="connect">연결</string>
     <string name="join">참가</string>
     <string name="load">로드</string>
     <string name="execute">실행</string>
-
     <!-- Quick Actions Menu -->
     <string name="quick_launch">빠른 실행</string>
     <string name="quick_launch_menu_subtitle">URI 작업으로 실행</string>
-
     <!-- CurseForge -->
     <string name="curseforge_title">CurseForge</string>
     <string name="curseforge_subtitle">콘텐츠 탐색 및 다운로드</string>
@@ -871,7 +798,6 @@
     <string name="curseforge_importing">가져오는 중…</string>
     <string name="curseforge_download_failed">다운로드 실패</string>
     <string name="curseforge_available_files">사용 가능한 파일</string>
-
     <!-- Navigation Bar -->
     <string name="nav_launch">실행</string>
     <string name="nav_download">다운로드</string>
@@ -879,7 +805,6 @@
     <string name="nav_instances">인스턴스</string>
     <string name="nav_about">정보</string>
     <string name="nav_settings">설정</string>
-
     <string name="search_instances_hint">검색…</string>
     <string name="instances_label">인스턴스</string>
     <string name="select_instance_title">인스턴스 선택</string>
@@ -889,7 +814,6 @@
     <string name="tag_installed">설치됨</string>
     <string name="tag_custom">사용자 지정</string>
     <string name="vanilla_prefix">바닐라 %s</string>
-
     <string name="about_page_title">정보</string>
     <string name="about_subtitle">LeviLauncher — 현대적인 Minecraft Bedrock 런처</string>
     <string name="about_authors_title">👥 제작자 및 유지 관리자</string>
@@ -906,7 +830,6 @@
     <string name="about_contribute_desc">LeviLauncher 개선을 위한 Issues 또는 Pull Requests 기여를 환영합니다.</string>
     <string name="about_issues">이슈</string>
     <string name="about_star_fork">스타 / 포크</string>
-
     <string-array name="launcher_tips">
         <item>설정에서 테마, 색상, 배경 및 기타 외관 옵션을 환경에 맞게 조정할 수 있습니다.</item>
         <item>LeviLauncher는 오픈 소스입니다. GitHub Issues에서 문제를 보고하거나 개선 사항을 제안하세요.</item>
@@ -941,10 +864,8 @@
     <string name="bg_image_brightness_value">%1$d%%</string>
     <string name="select_image">이미지 선택</string>
     <string name="clear">지우기</string>
-
     <string name="unsupported_version_title">지원되지 않는 버전</string>
     <string name="unsupported_version_msg">이 런처는 1.21.80 이전 Minecraft 버전을 지원하지 않습니다.</string>
-
     <!-- Generic UI strings added during localization cleanup -->
     <string name="close">닫기</string>
     <string name="previous">이전</string>
@@ -995,7 +916,6 @@
     <string name="custom_color_hint">#RRGGBB 또는 R,G,B</string>
     <string name="screenshot_name_placeholder">스크린샷 이름</string>
     <string name="screenshot_date_placeholder">날짜: 2024-01-01 12:00:00</string>
-
     <!-- More Buttons editor -->
     <string name="more_buttons_intro">Minecraft 스타일 화면 버튼을 만들고 각 버튼에 키보드 키를 정확히 하나씩 매핑합니다. 매크로, 키 시퀀스, 자동 반복 및 자동 클릭은 실행하지 않습니다.</string>
     <string name="more_buttons_add_button">버튼 추가</string>
@@ -1053,8 +973,6 @@
     <string name="more_buttons_save_failed">버튼을 저장할 수 없습니다.</string>
     <string name="more_buttons_no_svg_selected">선택된 SVG 없음</string>
     <string name="more_buttons_default_name">버튼</string>
-
-
     <!-- Hotbar Slot -->
     <string name="inbuilt_mod_hotbar_slot">핫바 슬롯</string>
     <string name="inbuilt_mod_hotbar_slot_desc">핫바 슬롯을 선택하는 개별 1–9 버튼을 추가합니다.</string>
