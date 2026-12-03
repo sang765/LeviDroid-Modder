@@ -1,22 +1,38 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.1-modder.4",
-  "summary": "A built-in Explorer tab lets you browse and edit files inside your instances right from the launcher — no root required.",
+  "headline": "LeviLauncher Modder v1.7.2-modder.1",
+  "summary": "Upstream v1.7.2 lands in the fork: an FPS Unlocker module, foreground service back on, Thai/Korean/Bangla/Arabic translations, Minecraft 1.27.0.20 beta support and a World Map export fix.",
   "sections": [
     {
-      "title": "Features",
+      "title": "Upstream v1.7.2",
       "items": [
         {
-          "text": "New Explorer tab in the main navigation: browse files inside any launcher-managed instance, including game data that would otherwise need root to reach.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/139"
+          "text": "New FPS Unlocker inbuilt module: push the frame rate past VSync from the in-game mod menu.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/9f69371cea4beb6124c66b1ca4abe12310291300"
         },
         {
-          "text": "Open text files in an editor with atomic saves, create folders, rename, copy/cut/paste, delete with confirmation, and export any file to device storage.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/139"
+          "text": "Foreground service is back: Minecraft keeps running when you switch apps.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/10f4ff96464c245528cd7877259c50bfd2bc285e"
         },
         {
-          "text": "Explorer keeps you inside the selected instance with canonical-path checks and hides credential directories from listings and operations.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/139"
+          "text": "Added Thai, Korean, Bangla and Modern Standard Arabic translations.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/60f47e0d463f84c2d0b5a97d6d7f29bea9c7aa1a"
+        },
+        {
+          "text": "Added support for Minecraft 1.27.0.20 beta.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/05a22300c2b0ad4decb881a8fa409d008e81ab8d"
+        },
+        {
+          "text": "World Map screenshots and selection exports no longer come out as empty PNG files. (#486)",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/da69feb0ab42de8e78b949fd2cbabf9244f55a6e"
+        }
+      ]
+    },
+    {
+      "title": "Modder",
+      "items": [
+        {
+          "text": "The fork keeps its own theme system, its Vietnamese and Indonesian locale wording, and the background service policy tuned for MIUI devices."
         }
       ]
     }
