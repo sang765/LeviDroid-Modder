@@ -29,7 +29,10 @@ import androidx.lifecycle.ViewModelProvider;
 
 import org.levimc.launcher.R;
 import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
+import com.bumptech.glide.request.RequestOptions;
 import org.levimc.launcher.core.auth.MsftAccountStore;
+import java.io.File;
 import org.levimc.launcher.core.curseforge.CurseForgeClient;
 import org.levimc.launcher.core.discord.DiscordRpcManager;
 import org.levimc.launcher.core.minecraft.MinecraftImportIntents;
@@ -1186,7 +1189,7 @@ public class MainActivity extends BaseActivity {
         if (mods != null) {
             for (Mod mod : mods) {
                 if (mod.isEnabled()) {
-                    addModNameEntry(mod.getDisplayName());
+                    addModEntry(mod);
                     shown++;
                 }
             }
@@ -1197,17 +1200,49 @@ public class MainActivity extends BaseActivity {
                 ? R.string.home_mods_empty : R.string.home_mods_none_enabled);
     }
 
-    private void addModNameEntry(String name) {
+    private void addModEntry(Mod mod) {
+        float density = getResources().getDisplayMetrics().density;
+        int iconSize = (int) (22 * density);
+        int radiusPx = Math.round(6f * density);
+
+        LinearLayout entry = new LinearLayout(this);
+        entry.setOrientation(LinearLayout.HORIZONTAL);
+        entry.setGravity(Gravity.CENTER_VERTICAL);
+        entry.setMinimumHeight((int) UiKit.dp(this, 36));
+
+        ImageView icon = new ImageView(this);
+        icon.setLayoutParams(new LinearLayout.LayoutParams(iconSize, iconSize));
+        icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        icon.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        String iconPath = mod.getIconPath();
+        File iconFile = iconPath == null ? null : new File(iconPath);
+        if (iconFile != null && iconFile.isFile()) {
+            Glide.with(this)
+                    .load(iconFile)
+                    .apply(RequestOptions.bitmapTransform(new RoundedCorners(radiusPx)))
+                    .placeholder(R.drawable.ic_plugin)
+                    .error(R.drawable.ic_plugin)
+                    .into(icon);
+        } else {
+            icon.setImageResource(R.drawable.ic_plugin);
+        }
+
         TextView tv = new TextView(this);
-        tv.setText(name);
+        LinearLayout.LayoutParams tvParams = new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        tvParams.setMarginStart((int) UiKit.dp(this, 8));
+        tv.setLayoutParams(tvParams);
+        tv.setText(mod.getDisplayName());
         tv.setTextSize(android.util.TypedValue.COMPLEX_UNIT_SP, 14);
         tv.setTextColor(ContextCompat.getColor(this, R.color.text_primary));
         tv.setTypeface(getResources().getFont(R.font.misans));
         tv.setGravity(Gravity.CENTER_VERTICAL);
-        tv.setMinHeight((int) UiKit.dp(this, 36));
         tv.setMaxLines(1);
         tv.setEllipsize(android.text.TextUtils.TruncateAt.END);
-        modsListContainer.addView(tv);
+
+        entry.addView(icon);
+        entry.addView(tv);
+        modsListContainer.addView(entry);
     }
 
     private void setupNavBar() {
