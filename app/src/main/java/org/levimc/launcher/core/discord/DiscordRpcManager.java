@@ -553,6 +553,7 @@ public final class DiscordRpcManager {
             try {
                 tokens = DiscordOAuth.refreshToken(httpClient, BuildConfig.DISCORD_CLIENT_ID, tokens.refreshToken);
                 DiscordAuthStore.save(authDir(), tokens);
+                reconnectAttempt = 0;
                 publishState(RpcState.CONNECTING);
                 scheduleReconnect(null, 1000);
             } catch (IOException | IllegalStateException e) {

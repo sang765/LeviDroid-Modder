@@ -599,7 +599,6 @@ public class SettingsActivity extends BaseActivity {
             discordRpcWarning = findViewById(R.id.discord_rpc_warning);
             MaterialButton discordReauth = findViewById(R.id.discord_rpc_reauth);
             discordReauth.setOnClickListener(v -> beginDiscordLogin());
-            applyDiscordRpcState(DiscordRpcManager.getInstance().getState());
             LinearLayout discordAccountRow = addSettingsRow(basicBody, R.string.discord_account, 0);
             discordAccountRow.setTag(ROW_TAG);
             discordAccountButton = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonStyle);
