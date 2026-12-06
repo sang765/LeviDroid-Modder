@@ -1480,6 +1480,8 @@
     <string name="discord_account">Discord account</string>
     <string name="discord_log_in">Log in to Discord</string>
     <string name="discord_log_out">Log out (%1$s)</string>
+    <string name="discord_rpc_reauth_required">Cannot connect to Discord. Your session expired, log in again so Rich Presence keeps working.</string>
+    <string name="discord_rpc_reauth_action">Log in again</string>
     <string name="rpc_launcher_home">Browsing the launcher</string>
     <string name="rpc_instances">Managing instances</string>
     <string name="rpc_content">Browsing instance content</string>

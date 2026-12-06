@@ -1399,6 +1399,8 @@
     <string name="discord_account">Tài khoản Discord</string>
     <string name="discord_log_in">Đăng nhập Discord</string>
     <string name="discord_log_out">Đăng xuất (%1$s)</string>
+    <string name="discord_rpc_reauth_required">Chưa kết nối được với Discord. Phiên đăng nhập hết hạn rồi, đăng nhập lại để Rich Presence chạy tiếp nha.</string>
+    <string name="discord_rpc_reauth_action">Đăng nhập lại</string>
     <string name="rpc_launcher_home">Đang ở launcher</string>
     <string name="rpc_instances">Đang quản lý phiên bản</string>
     <string name="rpc_content">Đang xem nội dung phiên bản</string>

@@ -156,6 +156,8 @@ public class SettingsActivity extends BaseActivity {
     private SettingsCard pkgSettingsSection;
 
     private Button discordAccountButton;
+    private LinearLayout discordRpcWarning;
+    private final DiscordRpcManager.RpcStateListener discordStateListener = this::applyDiscordRpcState;
     private MaterialButton installMethodButton;
     private TextView aiCrashSummary;
     private TextView storageRootSummary;
@@ -594,6 +596,10 @@ public class SettingsActivity extends BaseActivity {
         });
 
         if (DiscordRpcManager.isConfigured()) {
+            discordRpcWarning = findViewById(R.id.discord_rpc_warning);
+            MaterialButton discordReauth = findViewById(R.id.discord_rpc_reauth);
+            discordReauth.setOnClickListener(v -> beginDiscordLogin());
+            applyDiscordRpcState(DiscordRpcManager.getInstance().getState());
             LinearLayout discordAccountRow = addSettingsRow(basicBody, R.string.discord_account, 0);
             discordAccountRow.setTag(ROW_TAG);
             discordAccountButton = new MaterialButton(this, null, com.google.android.material.R.attr.materialButtonStyle);
@@ -609,22 +615,35 @@ public class SettingsActivity extends BaseActivity {
                     manager.logout(this);
                     updateDiscordAccountButton();
                 } else {
-                    manager.beginLogin(this, new DiscordRpcManager.LoginCallback() {
-                        @Override
-                        public void onSuccess(String username) {
-                            updateDiscordAccountButton();
-                        }
-
-                        @Override
-                        public void onError(Exception error) {
-                            Toast.makeText(SettingsActivity.this,
-                                    error.getMessage() != null ? error.getMessage() : getString(R.string.discord_log_in),
-                                    Toast.LENGTH_SHORT).show();
-                        }
-                    });
+                    beginDiscordLogin();
                 }
             });
         }
+    }
+
+    private void beginDiscordLogin() {
+        DiscordRpcManager.getInstance().beginLogin(this, new DiscordRpcManager.LoginCallback() {
+            @Override
+            public void onSuccess(String username) {
+                updateDiscordAccountButton();
+            }
+
+            @Override
+            public void onError(Exception error) {
+                Toast.makeText(SettingsActivity.this,
+                        error.getMessage() != null ? error.getMessage() : getString(R.string.discord_log_in),
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void applyDiscordRpcState(DiscordRpcManager.RpcState state) {
+        if (isFinishing() || isDestroyed()) return;
+        updateDiscordAccountButton();
+        if (discordRpcWarning == null) return;
+        boolean reauthRequired = DiscordRpcManager.isConfigured()
+                && state == DiscordRpcManager.RpcState.REAUTH_REQUIRED;
+        discordRpcWarning.setVisibility(reauthRequired ? View.VISIBLE : View.GONE);
     }
 
     private LinearLayout addSettingsRow(ViewGroup parent, int titleRes, int descRes) {
@@ -1481,6 +1500,7 @@ public class SettingsActivity extends BaseActivity {
     protected void onResume() {
         super.onResume();
         updateDiscordAccountButton();
+        DiscordRpcManager.getInstance().addStateListener(discordStateListener);
         if (personalizationManager != null) {
             updateBgImageUI();
             setBackgroundImportState(LauncherBackgroundController.isImporting());
@@ -1491,8 +1511,15 @@ public class SettingsActivity extends BaseActivity {
     }
 
     @Override
+    protected void onPause() {
+        DiscordRpcManager.getInstance().removeStateListener(discordStateListener);
+        super.onPause();
+    }
+
+    @Override
     protected void onDestroy() {
         handler.removeCallbacksAndMessages(null);
+        DiscordRpcManager.getInstance().removeStateListener(discordStateListener);
         if (pkgSettingsSection != null) {
             pkgSettingsSection.onDestroy();
             pkgSettingsSection = null;
