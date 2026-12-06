@@ -1502,6 +1502,7 @@
     <string name="explorer_empty">This folder is empty</string>
     <string name="explorer_no_instances">No instances. Add one first, then come back.</string>
     <string name="explorer_entry_folder">Folder</string>
+    <string name="explorer_view_image">View image</string>
     <string name="explorer_open">Open</string>
     <string name="explorer_copy">Copy</string>
     <string name="explorer_cut">Cut</string>

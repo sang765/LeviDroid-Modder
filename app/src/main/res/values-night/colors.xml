@@ -54,4 +54,14 @@
     <color name="ui_danger_soft">#3A1D1F</color>
     <color name="ui_warning_soft">#33270F</color>
     <color name="ui_warning">#FBBF24</color>
+
+    <color name="explorer_folder_tint">#FFFFFF</color>
+
+    <color name="syntax_key">#F472B6</color>
+    <color name="syntax_string">#86EFAC</color>
+    <color name="syntax_number">#FBBF24</color>
+    <color name="syntax_keyword">#C4B5FD</color>
+    <color name="syntax_comment">#8B8B94</color>
+    <color name="syntax_tag">#93C5FD</color>
+    <color name="syntax_attr">#FDBA74</color>
 </resources>

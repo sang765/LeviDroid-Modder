@@ -35,6 +35,16 @@
     <color name="abi_label_text">#FFFFFF</color>
     <color name="accent_text">#4AE0A0</color>
 
+    <color name="explorer_folder_tint">#FFFFFF</color>
+
+    <color name="syntax_key">#F472B6</color>
+    <color name="syntax_string">#86EFAC</color>
+    <color name="syntax_number">#FBBF24</color>
+    <color name="syntax_keyword">#C4B5FD</color>
+    <color name="syntax_comment">#8B8B94</color>
+    <color name="syntax_tag">#93C5FD</color>
+    <color name="syntax_attr">#FDBA74</color>
+
     <color name="text_primary">#FFFFFF</color>
     <color name="text_secondary">#AAAAAA</color>
     <color name="qa_icon_color">#FFFFFF</color>
