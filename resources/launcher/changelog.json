@@ -1,30 +1,44 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.2-modder.1",
-  "summary": "Upstream v1.7.2 lands in the fork: an FPS Unlocker module, foreground service back on, Thai/Korean/Bangla/Arabic translations, Minecraft 1.27.0.20 beta support and a World Map export fix.",
+  "headline": "LeviLauncher Modder v1.7.2-modder.2",
+  "summary": "File Explorer gets a proper polish pass: folder icons that follow the theme, syntax highlighting in the built-in text editor, and an image viewer with thumbnails in the list. The launch screen now shows each mod's own icon, and the translations pick up the latest Weblate pass.",
   "sections": [
     {
-      "title": "Upstream v1.7.2",
+      "title": "File Explorer",
       "items": [
         {
-          "text": "New FPS Unlocker inbuilt module: push the frame rate past VSync from the in-game mod menu.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/9f69371cea4beb6124c66b1ca4abe12310291300"
+          "text": "Folder icons now follow the theme, so they stay readable in light, dark and AMOLED instead of fading into the background.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/67c8dab5cda0f15d303a5d71e6a5e6bd3ff7e71b"
         },
         {
-          "text": "Foreground service is back: Minecraft keeps running when you switch apps.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/10f4ff96464c245528cd7877259c50bfd2bc285e"
+          "text": "The text editor highlights syntax for JSON, XML, .properties, YAML and script files, with a colour palette tuned for each theme.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/67c8dab5cda0f15d303a5d71e6a5e6bd3ff7e71b"
         },
         {
-          "text": "Added Thai, Korean, Bangla and Modern Standard Arabic translations.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/60f47e0d463f84c2d0b5a97d6d7f29bea9c7aa1a"
+          "text": "Tapping an image opens a preview, and image files show rounded thumbnails right in the file list.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/67c8dab5cda0f15d303a5d71e6a5e6bd3ff7e71b"
+        }
+      ]
+    },
+    {
+      "title": "Launch screen",
+      "items": [
+        {
+          "text": "The mods card shows each enabled mod's own icon, falling back to the puzzle glyph for mods that ship no icon.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/40f92cc04ada9894eee9672b9fa132a9674b7e01"
+        }
+      ]
+    },
+    {
+      "title": "Upstream",
+      "items": [
+        {
+          "text": "Bug and feature reports now go through guided GitHub issue forms, and blank issues are disabled. The fork keeps its three targeted bug forms for game, launcher and native loader problems.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/b9999ae57a8383eea15ce0279d0e832b10c7c424"
         },
         {
-          "text": "Added support for Minecraft 1.27.0.20 beta.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/05a22300c2b0ad4decb881a8fa409d008e81ab8d"
-        },
-        {
-          "text": "World Map screenshots and selection exports no longer come out as empty PNG files. (#486)",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/da69feb0ab42de8e78b949fd2cbabf9244f55a6e"
+          "text": "Translations refreshed from Weblate across every locale.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/776904a8f50ca1a81c4b3d118e844802de5f1692"
         }
       ]
     },
