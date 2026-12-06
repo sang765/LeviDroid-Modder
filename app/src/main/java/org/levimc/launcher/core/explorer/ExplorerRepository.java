@@ -25,6 +25,9 @@ public final class ExplorerRepository {
             "txt", "json", "cfg", "conf", "properties", "toml", "ini", "yaml", "yml",
             "xml", "lang", "log", "csv", "md", "lua", "js", "java", "kt", "sh", "bat", "ps1", "nbt"
     };
+    private static final String[] IMAGE_EXTENSIONS = {
+            "png", "jpg", "jpeg", "webp", "gif", "bmp"
+    };
 
     private ExplorerRepository() {
     }
@@ -71,6 +74,19 @@ public final class ExplorerRepository {
         if (dot < 0) return false;
         String ext = name.substring(dot + 1).toLowerCase(Locale.ROOT);
         return Arrays.asList(TEXT_EXTENSIONS).contains(ext);
+    }
+
+    public static boolean isImageFile(String name) {
+        int dot = name.lastIndexOf('.');
+        if (dot < 0) return false;
+        String ext = name.substring(dot + 1).toLowerCase(Locale.ROOT);
+        return Arrays.asList(IMAGE_EXTENSIONS).contains(ext);
+    }
+
+    public static String extensionOf(String name) {
+        int dot = name.lastIndexOf('.');
+        if (dot < 0 || dot == name.length() - 1) return "";
+        return name.substring(dot + 1).toLowerCase(Locale.ROOT);
     }
 
     public static String readText(File file) throws IOException {

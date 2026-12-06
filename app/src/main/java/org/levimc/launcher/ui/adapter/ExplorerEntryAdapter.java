@@ -1,5 +1,7 @@
 package org.levimc.launcher.ui.adapter;
 
+import android.content.Context;
+import android.content.res.ColorStateList;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -7,7 +9,12 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.core.content.ContextCompat;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.bumptech.glide.Glide;
+import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
+import com.bumptech.glide.request.RequestOptions;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.explorer.ExplorerEntry;
@@ -65,10 +72,28 @@ public class ExplorerEntryAdapter extends RecyclerView.Adapter<ExplorerEntryAdap
         }
 
         void bind(ExplorerEntry entry, OnEntryClickListener listener) {
+            Context context = itemView.getContext();
             name.setText(entry.file.getName());
+            Glide.with(context).clear(icon);
+            icon.setScaleType(ImageView.ScaleType.FIT_CENTER);
+            icon.setImageTintList(null);
+            icon.setBackground(null);
             if (entry.directory) {
                 icon.setImageResource(R.drawable.ic_ui_folder);
-                meta.setText(itemView.getContext().getString(R.string.explorer_entry_folder));
+                icon.setImageTintList(ColorStateList.valueOf(
+                        ContextCompat.getColor(context, R.color.explorer_folder_tint)));
+                meta.setText(context.getString(R.string.explorer_entry_folder));
+            } else if (ExplorerRepository.isImageFile(entry.file.getName())) {
+                int radius = Math.round(4f * context.getResources().getDisplayMetrics().density);
+                icon.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                Glide.with(context)
+                        .load(entry.file)
+                        .apply(RequestOptions.bitmapTransform(new RoundedCorners(radius)))
+                        .placeholder(R.drawable.ic_explorer_image)
+                        .error(R.drawable.ic_explorer_image)
+                        .into(icon);
+                meta.setText(ExplorerRepository.formatSize(entry.size) + " · "
+                        + ExplorerRepository.formatDate(entry.modified));
             } else {
                 icon.setImageResource(ExplorerRepository.isTextFile(entry.file.getName())
                         ? R.drawable.ic_code : R.drawable.ic_misc);

@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.ImageView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -19,8 +20,10 @@ import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.versions.VersionManager;
 import org.levimc.launcher.databinding.ActivityExplorerBinding;
 import org.levimc.launcher.ui.adapter.ExplorerEntryAdapter;
+import com.bumptech.glide.Glide;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
 import org.levimc.launcher.ui.widget.LauncherPopup;
+import org.levimc.launcher.ui.widget.SyntaxHighlighter;
 import org.levimc.launcher.util.LauncherStorage;
 
 import java.io.File;
@@ -62,6 +65,7 @@ public class ExplorerActivity extends BaseActivity {
             public void onEntryClick(ExplorerEntry entry) {
                 if (entry.directory) enter(entry.file);
                 else if (ExplorerRepository.isTextFile(entry.file.getName())) openTextEditor(entry.file);
+                else if (ExplorerRepository.isImageFile(entry.file.getName())) showImageViewer(entry.file);
                 else showEntryMenu(entry);
             }
 
@@ -247,6 +251,9 @@ public class ExplorerActivity extends BaseActivity {
         if (!entry.directory && ExplorerRepository.isTextFile(entry.file.getName())) {
             popup.action(1, getString(R.string.explorer_open), R.drawable.ic_code);
         }
+        if (!entry.directory && ExplorerRepository.isImageFile(entry.file.getName())) {
+            popup.action(8, getString(R.string.explorer_view_image), R.drawable.ic_explorer_image);
+        }
         popup.action(2, getString(R.string.explorer_copy), R.drawable.ic_backup);
         popup.action(3, getString(R.string.explorer_cut), R.drawable.ic_ui_folder);
         popup.action(4, getString(R.string.explorer_rename), R.drawable.ic_edit);
@@ -264,6 +271,7 @@ public class ExplorerActivity extends BaseActivity {
                 case 5 -> exportFile(entry.file);
                 case 6 -> paste();
                 case 7 -> confirmDelete(entry.file);
+                case 8 -> showImageViewer(entry.file);
                 default -> {
                 }
             }
@@ -340,6 +348,7 @@ public class ExplorerActivity extends BaseActivity {
                 View view = LayoutInflater.from(this).inflate(R.layout.dialog_explorer_editor, null, false);
                 EditText field = view.findViewById(R.id.explorer_editor_field);
                 field.setText(content[0]);
+                SyntaxHighlighter.attach(field, file.getName());
                 CustomAlertDialog dialog = new CustomAlertDialog(this).setTitleText(file.getName())
                         .setCustomView(view)
                         .setNegativeButton(getString(R.string.cancel), null)
@@ -351,6 +360,24 @@ public class ExplorerActivity extends BaseActivity {
                 dialog.show();
             });
         });
+    }
+
+    private void showImageViewer(File file) {
+        View view = LayoutInflater.from(this).inflate(R.layout.dialog_explorer_image, null, false);
+        ImageView image = view.findViewById(R.id.explorer_image_view);
+        Glide.with(this)
+                .load(file)
+                .placeholder(R.drawable.ic_explorer_image)
+                .error(R.drawable.ic_explorer_image)
+                .into(image);
+        String detail = ExplorerRepository.formatSize(file.length()) + " · "
+                + ExplorerRepository.formatDate(file.lastModified());
+        new CustomAlertDialog(this).setTitleText(file.getName())
+                .setMessage(detail)
+                .setCustomView(view)
+                .setNegativeButton(getString(R.string.close), null)
+                .setShowCloseButton(true)
+                .show();
     }
 
     private void showInputDialog(int titleRes, String initial, Consumer<String> onConfirm) {

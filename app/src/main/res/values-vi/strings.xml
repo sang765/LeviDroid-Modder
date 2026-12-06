@@ -1421,6 +1421,7 @@
     <string name="explorer_empty">Thư mục này trống</string>
     <string name="explorer_no_instances">Chưa có phiên bản nào. Thêm một cái rồi quay lại nha.</string>
     <string name="explorer_entry_folder">Thư mục</string>
+    <string name="explorer_view_image">Xem ảnh</string>
     <string name="explorer_open">Mở</string>
     <string name="explorer_copy">Sao chép</string>
     <string name="explorer_cut">Cắt</string>
