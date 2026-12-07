@@ -1,44 +1,27 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.2-modder.2",
-  "summary": "File Explorer gets a proper polish pass: folder icons that follow the theme, syntax highlighting in the built-in text editor, and an image viewer with thumbnails in the list. The launch screen now shows each mod's own icon, and the translations pick up the latest Weblate pass.",
+  "headline": "LeviLauncher Modder v1.7.2-modder.3",
+  "summary": "Two rough edges smoothed out: the update screens no longer let the camera notch clip their content, and Settings now says so when Discord Rich Presence needs a re-login instead of quietly dropping the session.",
   "sections": [
     {
-      "title": "File Explorer",
+      "title": "Update screen",
       "items": [
         {
-          "text": "Folder icons now follow the theme, so they stay readable in light, dark and AMOLED instead of fading into the background.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/67c8dab5cda0f15d303a5d71e6a5e6bd3ff7e71b"
-        },
-        {
-          "text": "The text editor highlights syntax for JSON, XML, .properties, YAML and script files, with a colour palette tuned for each theme.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/67c8dab5cda0f15d303a5d71e6a5e6bd3ff7e71b"
-        },
-        {
-          "text": "Tapping an image opens a preview, and image files show rounded thumbnails right in the file list.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/67c8dab5cda0f15d303a5d71e6a5e6bd3ff7e71b"
+          "text": "The update prompt and the update details screen keep their content clear of the camera notch in landscape, instead of letting the left card sit under it.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/bb01fd587dc58a924115803c5be47f8b27f2c2a1"
         }
       ]
     },
     {
-      "title": "Launch screen",
+      "title": "Settings",
       "items": [
         {
-          "text": "The mods card shows each enabled mod's own icon, falling back to the puzzle glyph for mods that ship no icon.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/40f92cc04ada9894eee9672b9fa132a9674b7e01"
-        }
-      ]
-    },
-    {
-      "title": "Upstream",
-      "items": [
-        {
-          "text": "Bug and feature reports now go through guided GitHub issue forms, and blank issues are disabled. The fork keeps its three targeted bug forms for game, launcher and native loader problems.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/b9999ae57a8383eea15ce0279d0e832b10c7c424"
+          "text": "When the Discord session can no longer be refreshed, Settings shows a warning under the Rich Presence toggle with a \"Log in again\" button, instead of leaving you with a toggle that silently does nothing.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/ff03dcb04a7d3b582971c762296ae25d753188ce"
         },
         {
-          "text": "Translations refreshed from Weblate across every locale.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/776904a8f50ca1a81c4b3d118e844802de5f1692"
+          "text": "A dropped Discord connection because of a flaky network reconnects on its own and does not ask you to log in again; only an expired or revoked session does.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/ff03dcb04a7d3b582971c762296ae25d753188ce"
         }
       ]
     },
