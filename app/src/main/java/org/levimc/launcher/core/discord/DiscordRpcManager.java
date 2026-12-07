@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
@@ -37,6 +38,17 @@ public final class DiscordRpcManager {
         void onSuccess(String username);
 
         void onError(Exception error);
+    }
+
+    public enum RpcState {
+        SIGNED_OUT,
+        CONNECTING,
+        CONNECTED,
+        REAUTH_REQUIRED
+    }
+
+    public interface RpcStateListener {
+        void onRpcStateChanged(RpcState state);
     }
 
     private static final String TAG = "DiscordRpc";
@@ -86,6 +98,8 @@ public final class DiscordRpcManager {
 
     private DiscordTokens tokens;
     private volatile String username;
+    private volatile RpcState state = RpcState.SIGNED_OUT;
+    private final CopyOnWriteArrayList<RpcStateListener> stateListeners = new CopyOnWriteArrayList<>();
     private DiscordGateway gateway;
     private String activeScreenId;
     private volatile String serverHint;
@@ -114,6 +128,28 @@ public final class DiscordRpcManager {
 
     public String getUsername() {
         return username;
+    }
+
+    public RpcState getState() {
+        return state;
+    }
+
+    public void addStateListener(RpcStateListener listener) {
+        if (listener == null) return;
+        if (!stateListeners.contains(listener)) stateListeners.add(listener);
+        mainHandler.post(() -> listener.onRpcStateChanged(state));
+    }
+
+    public void removeStateListener(RpcStateListener listener) {
+        if (listener != null) stateListeners.remove(listener);
+    }
+
+    private void publishState(RpcState next) {
+        if (next == null || next == state) return;
+        state = next;
+        mainHandler.post(() -> {
+            for (RpcStateListener listener : stateListeners) listener.onRpcStateChanged(next);
+        });
     }
 
     public void beginLogin(Context context, LoginCallback callback) {
@@ -171,6 +207,7 @@ public final class DiscordRpcManager {
             tokens = null;
             username = null;
             pendingPresence = null;
+            publishState(RpcState.SIGNED_OUT);
         });
     }
 
@@ -183,6 +220,7 @@ public final class DiscordRpcManager {
             }
             if (tokens == null) {
                 username = null;
+                publishState(RpcState.SIGNED_OUT);
                 return;
             }
             if (sessionStartAt == 0) {
@@ -249,6 +287,7 @@ public final class DiscordRpcManager {
                 disconnectGateway();
                 pendingPresence = null;
                 activeScreenId = null;
+                publishState(RpcState.SIGNED_OUT);
             }
         });
     }
@@ -484,8 +523,12 @@ public final class DiscordRpcManager {
 
     private void connectGateway() {
         disconnectGateway();
-        if (tokens == null) return;
+        if (tokens == null) {
+            publishState(RpcState.SIGNED_OUT);
+            return;
+        }
         externalAssetCache.clear();
+        publishState(RpcState.CONNECTING);
         if (tokens.isExpired()) {
             try {
                 tokens = DiscordOAuth.refreshToken(httpClient, BuildConfig.DISCORD_CLIENT_ID, tokens.refreshToken);
@@ -494,6 +537,7 @@ public final class DiscordRpcManager {
                 Log.w(TAG, "Discord token refresh failed; re-login required", e);
                 tokens = null;
                 username = null;
+                publishState(RpcState.REAUTH_REQUIRED);
                 return;
             }
         }
@@ -509,11 +553,14 @@ public final class DiscordRpcManager {
             try {
                 tokens = DiscordOAuth.refreshToken(httpClient, BuildConfig.DISCORD_CLIENT_ID, tokens.refreshToken);
                 DiscordAuthStore.save(authDir(), tokens);
+                reconnectAttempt = 0;
+                publishState(RpcState.CONNECTING);
                 scheduleReconnect(null, 1000);
             } catch (IOException | IllegalStateException e) {
                 Log.w(TAG, "Discord token refresh failed; re-login required", e);
                 tokens = null;
                 username = null;
+                publishState(RpcState.REAUTH_REQUIRED);
             }
             return;
         }
@@ -521,6 +568,7 @@ public final class DiscordRpcManager {
         DiscordGateway.Session resume = resumable && gateway != null ? gateway.getCurrentSession() : null;
         long delay = Math.min(MAX_RECONNECT_DELAY_MS, FIRST_RECONNECT_DELAY_MS << Math.min(reconnectAttempt, 4));
         reconnectAttempt++;
+        publishState(RpcState.CONNECTING);
         scheduleReconnect(resume, delay);
     }
 
@@ -600,6 +648,7 @@ public final class DiscordRpcManager {
                 reconnectAttempt = 0;
                 lastPresenceSentAt = 0;
                 username = readyUsername;
+                publishState(RpcState.CONNECTED);
                 Log.i(TAG, "Discord RPC ready for " + readyUsername);
                 if (activeScreenId == null && pendingPresence == null) {
                     pendingPresence = buildHomePresence();

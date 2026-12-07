@@ -64,6 +64,27 @@
                             android:id="@+id/switch_discord_presence"
                             style="@style/settings_Switch" />
                     </LinearLayout>
+                    <LinearLayout
+                        android:id="@+id/discord_rpc_warning"
+                        style="@style/settings_Row"
+                        android:visibility="gone">
+
+                        <TextView
+                            android:id="@+id/discord_rpc_warning_text"
+                            android:layout_width="0dp"
+                            android:layout_height="wrap_content"
+                            android:layout_marginEnd="12dp"
+                            android:layout_weight="1"
+                            android:text="@string/discord_rpc_reauth_required"
+                            android:textColor="@color/ui_warning"
+                            android:textSize="12sp" />
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/discord_rpc_reauth"
+                            style="@style/Widget.Levi.Button.Secondary"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="@string/discord_rpc_reauth_action" />
+                    </LinearLayout>
                     <View
                         style="@style/settings_Divider" />
                     <LinearLayout
