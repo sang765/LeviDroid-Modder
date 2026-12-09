@@ -17,7 +17,6 @@
     <!-- Mods -->
     <string name="mods_title">(%d) Mod</string>
     <string name="mods_section_title">Các Bản Mod</string>
-    <string name="external_mods_label">Mods bên ngoài</string>
     <string name="inbuilt_mods_label">Mods có sẵn</string>
     <string name="manage_mods">Quản lý Mods</string>
     <string name="no_mods_found">Không tìm thấy Mods</string>
@@ -594,8 +593,6 @@
     <string name="mod_config_restart_hint">Tệp cấu hình đã được lưu và một tệp .backup đã được giữ lại. Khởi động lại hoặc tải lại trò chơi để các thay đổi có hiệu lực.</string>
     <string name="mod_config_expand">Mở rộng</string>
     <string name="mod_config_collapse">Thu gọn</string>
-    <string name="mod_config_raw_json">Chỉnh sửa JSON thô</string>
-    <string name="mod_config_raw_json_short">JSON</string>
     <string name="mod_config_item_label">Mục %1$s</string>
     <string name="mod_config_object_desc">Nhóm các thiết lập liên quan</string>
     <string name="mod_config_array_desc">Danh sách các giá trị</string>
@@ -767,12 +764,6 @@
     <string name="foreground_service_channel">Bảo vệ Minecraft khi chạy nền</string>
     <string name="foreground_service_notification_title">Minecraft đang được giữ hoạt động</string>
     <string name="foreground_service_notification_text">Chế độ nền của Minecraft đang hoạt động. CPU và quyền truy cập mạng được duy trì cho phiên hiện tại.</string>
-
-
-
-
-
-
     <string name="logcat_live">Logcat: <b>trực tiếp</b></string>
     <string name="logcat_paused">Logcat: đã tạm dừng</string>
     <!-- Logcat Overlay i18n -->
@@ -1429,7 +1420,6 @@
     <string name="rpc_playing_on">Đang chơi trên %1$s</string>
     <string name="rpc_realm">Realm</string>
     <string name="rpc_view_xbox_profile">Xem hồ sơ Xbox</string>
-
     <string name="nav_explorer">Duyệt tệp</string>
     <string name="explorer_title">Duyệt tệp</string>
     <string name="explorer_subtitle">Xem và sửa tệp trong dữ liệu game, chẳng cần root gì</string>
