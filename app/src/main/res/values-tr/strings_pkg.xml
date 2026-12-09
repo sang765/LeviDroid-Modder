@@ -104,7 +104,7 @@
     <string name="pkg_err_cause_corrupt">İndirilen dosya hasarlı veya eksik. Paket yöneticisi ayarlarında paket önbelleğini temizleyin ve tekrar deneyin.</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">LeviMC Modları</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">Göz At</string>
     <string name="pkg_tab_installed">Yüklü</string>
     <string name="pkg_tab_details">Ayrıntılar</string>
@@ -127,7 +127,6 @@
     <string name="pkg_ll_all_versions">Tüm LeviLamina sürümleri</string>
     <string name="pkg_sort_by">Sırala</string>
     <string name="pkg_sort_relevance">İlgi düzeyi</string>
-    <string name="pkg_sort_stars">Yıldızlar</string>
     <string name="pkg_sort_updated">Güncelleme</string>
     <string name="pkg_sort_newest">En yeni</string>
     <string name="pkg_license_permissive">Serbest</string>
@@ -145,6 +144,10 @@
         <item quantity="one">%d sonucu göster</item>
         <item quantity="other">%d sonucu göster</item>
     </plurals>
+    <string name="pkg_filters_category">Kategori</string>
+    <string name="pkg_category_mod">Modlar</string>
+    <string name="pkg_category_modpack">Mod paketleri</string>
+    <string name="pkg_modpack_mark">Mod paketi</string>
     <string name="pkg_filters_tags">Etiketler</string>
     <string name="pkg_filters_other_tags">Diğer etiketler</string>
     <string name="pkg_filters_tags_hint">Bir etiketi dahil etmek için dokunun, hariç tutmak için tekrar dokunun, temizlemek için bir kez daha dokunun.</string>
@@ -175,7 +178,6 @@
     <string name="pkg_no_description">Açıklama yok</string>
     <string name="pkg_view_details">%1$s ayrıntılarını görüntüle</string>
     <string name="pkg_open_project">Proje sayfasını aç</string>
-    <string name="pkg_page_of">Sayfa %1$d / %2$d</string>
     <string name="pkg_page_prev">Önceki</string>
     <string name="pkg_page_next">Sonraki</string>
 
@@ -234,6 +236,17 @@
     <string name="pkg_notice_ll_missing">Bu örnekte LeviLamina yüklü değil. Örnek Ayarları\'ndaki Yükleyici bölümünü açmak için Yükleyiciye Git\'e dokunun ve önce orada yükleyin.</string>
     <string name="pkg_notice_ll_incompatible">Yüklü LeviLamina sürümü %1$s bu paketle uyumlu değil. Lütfen önce LeviLamina\'yı elle ayarlayın.</string>
     <string name="pkg_notice_game_incompatible">%1$s sürümü %2$s oyun sürümüyle uyumlu değil.</string>
+    <string name="pkg_file_title_modpack">%1$s · Mod paketi</string>
+    <string name="pkg_notice_new_instance">%1$s, LeviLamina %3$s ile Minecraft %2$s üzerinde çalışır. O oyun sürümünün yeni bir örneği onu çalıştırabilir.</string>
+    <string name="pkg_notice_new_instance_sign_in">Oyunu indirmek için Google Play oturumu gerekir.</string>
+    <string name="pkg_action_new_instance">Minecraft %1$s için yeni örnek</string>
+    <string name="pkg_new_instance_sign_in_redirect">Oyunu indirmek için İndirme sayfasında Google Play\'de oturum açın ve tekrar deneyin.</string>
+    <string name="pkg_new_instance_title">Mod paketi için Minecraft %1$s</string>
+    <string name="pkg_new_instance_downloading">Oyun indiriliyor…</string>
+    <string name="pkg_new_instance_importing">Örnek oluşturuluyor…</string>
+    <string name="pkg_new_instance_failed">Örnek oluşturulamadı: %1$s</string>
+    <string name="pkg_new_instance_done">%1$s örneği oluşturuldu ve mod paketi kuruldu.</string>
+    <string name="pkg_new_instance_package_failed">%1$s örneği oluşturuldu ancak kurulum başarısız oldu: %2$s</string>
     <string name="pkg_notice_no_android_build">Bu sürümün Android sürümü yok: yalnızca %1$s için yayımlanmış.</string>
     <string name="pkg_notice_platform_unspecified">Bu sürüm bir platform belirtmiyor. Android\'de çalışmayan, yalnızca Windows\'a özel dosyalar içerebilir.</string>
     <string name="pkg_notice_package_state_failed">Yüklü sürüm okunamadı: %1$s</string>
@@ -432,4 +445,40 @@
     <string name="pkg_settings_catalog_refresh">Kataloğu şimdi yenile</string>
     <string name="pkg_settings_catalog_refreshing">Yenileniyor…</string>
     <string name="pkg_settings_catalog_refreshed">Paket listesi yenilendi: %1$d paket</string>
+    <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
+    <string name="pkg_modpack_export_title">Mod paketi olarak dışa aktar</string>
+    <string name="pkg_modpack_export_desc">Bu örneği tek bir ZIP dosyası olarak paylaşın: mod sürümleri, yapılandırma, paketler ve dünyalar, oyun dosyaları olmadan.</string>
+    <string name="pkg_modpack_export_button">Dışa aktar</string>
+    <string name="pkg_modpack_export_name">Ad</string>
+    <string name="pkg_modpack_export_id">Kimlik</string>
+    <string name="pkg_modpack_export_version">Sürüm</string>
+    <string name="pkg_modpack_export_section_deps">Bağımlılıklar (içe aktarılırken indirilir)</string>
+    <string name="pkg_modpack_export_section_configs">Mod yapılandırması</string>
+    <string name="pkg_modpack_export_section_mods">Elle eklenen modlar</string>
+    <string name="pkg_modpack_export_section_local">Yerel paketler</string>
+    <string name="pkg_modpack_export_section_packs">Paketler</string>
+    <string name="pkg_modpack_export_section_worlds">Dünyalar</string>
+    <string name="pkg_modpack_export_required">gerekli</string>
+    <string name="pkg_modpack_export_total">Paylaşılan dosyalar: %1$s</string>
+    <string name="pkg_modpack_export_kind_modpack">Bir mod paketi: içe aktarıldığında LeviLamina %1$s ile yeni bir örnek kurulur.</string>
+    <string name="pkg_modpack_export_kind_content">Bir içerik paketi: LeviLamina olmadan, herhangi bir oyun sürümünün örneğine kurulur.</string>
+    <string name="pkg_modpack_export_no_isolation">Bu örnek dünyalarını ve paketlerini diğer örneklerle paylaşıyor, bu yüzden dışa aktarılmazlar. Dışa aktarmak için sürüm yalıtımını açın.</string>
+    <string name="pkg_modpack_export_invalid">Geçerli bir paket değil: %1$s</string>
+    <string name="pkg_modpack_export_reading">Örnek okunuyor…</string>
+    <string name="pkg_modpack_export_writing">Mod paketi yazılıyor…</string>
+    <string name="pkg_modpack_export_done_title">Mod paketi dışa aktarıldı</string>
+    <string name="pkg_modpack_export_done_body">%1$s kaydedildi.</string>
+    <string name="pkg_modpack_export_share">Paylaş</string>
+    <string name="pkg_modpack_export_failed">Dışa aktarma başarısız: %1$s</string>
+    <string name="pkg_modpack_export_nothing">Bu örnekte paylaşılacak bir şey yok.</string>
+    <string name="pkg_modpack_import_title">Paketi içe aktar</string>
+    <string name="pkg_modpack_import_reading">Dosya okunuyor…</string>
+    <string name="pkg_modpack_import_failed">Bu dosya içe aktarılamıyor: %1$s</string>
+    <string name="pkg_modpack_import_no_entry">Bu cihaz için (client, %1$s) içeriği yok.</string>
+    <string name="pkg_modpack_import_no_levilamina">Bu bir mod paketi, ancak LeviLamina\'ya bağlı değil.</string>
+    <string name="pkg_modpack_import_no_game">İndirme sayfasında LeviLamina %1$s çalıştıran bir Minecraft sürümü yok.</string>
+    <string name="pkg_modpack_import_modpack_body">%1$s bir mod paketidir. LeviLamina %3$s ile yeni bir Minecraft %2$s örneği olarak kurulacak.</string>
+    <string name="pkg_modpack_import_create">Örnek oluştur</string>
+    <string name="pkg_modpack_import_no_instance">Kurulacak örnek yok.</string>
+    <string name="pkg_modpack_import_choose_title">%1$s şuraya kur</string>
 </resources>

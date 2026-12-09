@@ -20,6 +20,7 @@ import com.google.android.material.button.MaterialButton;
 
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.Catalog;
+import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.LocalSources;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.versions.GameVersion;
@@ -37,7 +38,7 @@ import java.util.Objects;
 import java.util.concurrent.Callable;
 
 /**
- * "LeviMC Mods" (Windows LIP page): the Browse and Installed tabs. Packages go into the global current instance
+ * The Marketplace (Windows LIP page): the Browse and Installed tabs. Packages go into the global current instance
  * (the one selected on the home page), as on Windows; each tab's header shows it as a read-only tag.
  */
 public class PackagesActivity extends BaseActivity {
@@ -380,8 +381,8 @@ public class PackagesActivity extends BaseActivity {
     }
 
     public final static class Links {
-        /** The guide on creating packages (lip.toml's side and platform, the recommended tags). */
-        public static final String DEVELOPER_GUIDE_URL = "https://levimc.org/lip/guides/creating_packages.html";
+        /** LeviMC's tutorial on publishing a mod (writing lip.toml, releasing it). */
+        public static final String DEVELOPER_GUIDE_URL = "https://levimc.org/tutorials/develop/publish-a-package/";
 
         public static final String EXTRA_TAB = "tab";
         public static final String TAB_MANAGEMENT = "management";
@@ -391,7 +392,7 @@ public class PackagesActivity extends BaseActivity {
         }
 
         public static String pageUrl(String identifier) {
-            // The page of a package: https://levimc.org/mods/<id>/ (its JSON is under /api/v4/mods/).
+            // The page of a package: https://levimc.org/mods/<id>/ (its JSON is under /api/v5/mods/).
             String json = Catalog.Index.detailUrl("https://levimc.org/mods/", identifier);
             if (json.isEmpty()) {
                 return "";
@@ -407,7 +408,8 @@ public class PackagesActivity extends BaseActivity {
             }
             String rest = raw.substring(hash + 1);
             int at = rest.indexOf('@');
-            return (at >= 0 ? rest.substring(0, at) : rest).trim();
+            // a legacy client variant ("client_lua", from an older link) is the variant it is folded into
+            return LegacyVariants.foldName((at >= 0 ? rest.substring(0, at) : rest).trim());
         }
     }
 }

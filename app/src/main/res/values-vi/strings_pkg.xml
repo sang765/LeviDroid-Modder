@@ -104,7 +104,7 @@
     <string name="pkg_err_cause_corrupt">Tệp đã tải xuống bị hỏng hoặc không đầy đủ. Hãy dọn bộ nhớ đệm gói trong cài đặt Trình quản lý gói rồi thử lại.</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">Mod LeviMC</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">Duyệt</string>
     <string name="pkg_tab_installed">Đã cài đặt</string>
     <string name="pkg_tab_details">Chi tiết</string>
@@ -127,7 +127,6 @@
     <string name="pkg_ll_all_versions">Tất cả phiên bản LeviLamina</string>
     <string name="pkg_sort_by">Sắp xếp theo</string>
     <string name="pkg_sort_relevance">Mức độ liên quan</string>
-    <string name="pkg_sort_stars">Số sao</string>
     <string name="pkg_sort_updated">Mới cập nhật</string>
     <string name="pkg_sort_newest">Mới nhất</string>
     <string name="pkg_license_permissive">Dễ dãi (permissive)</string>
@@ -144,6 +143,10 @@
     <plurals name="pkg_filters_show_results">
         <item quantity="other">Hiện %d kết quả</item>
     </plurals>
+    <string name="pkg_filters_category">Danh mục</string>
+    <string name="pkg_category_mod">Mod</string>
+    <string name="pkg_category_modpack">Modpack</string>
+    <string name="pkg_modpack_mark">Modpack</string>
     <string name="pkg_filters_tags">Thẻ</string>
     <string name="pkg_filters_other_tags">Thẻ khác</string>
     <string name="pkg_filters_tags_hint">Chạm vào thẻ để bao gồm, chạm lần nữa để loại trừ, và chạm thêm lần nữa để bỏ chọn.</string>
@@ -174,7 +177,6 @@
     <string name="pkg_no_description">Chưa có mô tả</string>
     <string name="pkg_view_details">Xem chi tiết của %1$s</string>
     <string name="pkg_open_project">Mở trang dự án</string>
-    <string name="pkg_page_of">Trang %1$d / %2$d</string>
     <string name="pkg_page_prev">Trước</string>
     <string name="pkg_page_next">Tiếp</string>
 
@@ -231,6 +233,17 @@
     <string name="pkg_notice_ll_missing">Phiên bản này chưa cài LeviLamina. Nhấn Đến Trình tải để mở mục Trình tải trong Cài đặt cho phiên bản và cài đặt LeviLamina ở đó trước.</string>
     <string name="pkg_notice_ll_incompatible">Phiên bản LeviLamina đã cài %1$s không tương thích với gói này. Vui lòng điều chỉnh LeviLamina thủ công trước.</string>
     <string name="pkg_notice_game_incompatible">Phiên bản %1$s không tương thích với phiên bản trò chơi %2$s.</string>
+    <string name="pkg_file_title_modpack">%1$s · Modpack</string>
+    <string name="pkg_notice_new_instance">%1$s chạy trên Minecraft %2$s với LeviLamina %3$s. Một phiên bản mới của trò chơi đó có thể chạy nó.</string>
+    <string name="pkg_notice_new_instance_sign_in">Tải trò chơi cần đăng nhập Google Play.</string>
+    <string name="pkg_action_new_instance">Phiên bản mới cho Minecraft %1$s</string>
+    <string name="pkg_new_instance_sign_in_redirect">Hãy đăng nhập Google Play ở trang Tải xuống để tải trò chơi, rồi thử lại.</string>
+    <string name="pkg_new_instance_title">Minecraft %1$s cho modpack</string>
+    <string name="pkg_new_instance_downloading">Đang tải trò chơi…</string>
+    <string name="pkg_new_instance_importing">Đang tạo phiên bản…</string>
+    <string name="pkg_new_instance_failed">Không thể tạo phiên bản: %1$s</string>
+    <string name="pkg_new_instance_done">Đã tạo phiên bản %1$s và cài modpack vào đó.</string>
+    <string name="pkg_new_instance_package_failed">Đã tạo phiên bản %1$s nhưng cài đặt thất bại: %2$s</string>
     <string name="pkg_notice_no_android_build">Phiên bản này không có bản dựng cho Android: nó chỉ được phát hành cho %1$s.</string>
     <string name="pkg_notice_platform_unspecified">Phiên bản này không khai báo nền tảng. Nó có thể chứa các tệp chỉ dành cho Windows và không hoạt động trên Android.</string>
     <string name="pkg_notice_package_state_failed">Không thể đọc phiên bản đã cài đặt: %1$s</string>
@@ -423,4 +436,40 @@
     <string name="pkg_settings_catalog_refresh">Làm mới danh mục ngay</string>
     <string name="pkg_settings_catalog_refreshing">Đang làm mới…</string>
     <string name="pkg_settings_catalog_refreshed">Đã làm mới danh sách gói: %1$d gói</string>
+    <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
+    <string name="pkg_modpack_export_title">Xuất thành modpack</string>
+    <string name="pkg_modpack_export_desc">Chia sẻ phiên bản này thành một tệp ZIP: phiên bản mod, cấu hình, gói và thế giới, không gồm tệp trò chơi.</string>
+    <string name="pkg_modpack_export_button">Xuất</string>
+    <string name="pkg_modpack_export_name">Tên</string>
+    <string name="pkg_modpack_export_id">ID</string>
+    <string name="pkg_modpack_export_version">Phiên bản</string>
+    <string name="pkg_modpack_export_section_deps">Phụ thuộc (tải xuống khi nhập)</string>
+    <string name="pkg_modpack_export_section_configs">Cấu hình mod</string>
+    <string name="pkg_modpack_export_section_mods">Mod thêm thủ công</string>
+    <string name="pkg_modpack_export_section_local">Gói cục bộ</string>
+    <string name="pkg_modpack_export_section_packs">Gói</string>
+    <string name="pkg_modpack_export_section_worlds">Thế giới</string>
+    <string name="pkg_modpack_export_required">bắt buộc</string>
+    <string name="pkg_modpack_export_total">Tệp được chia sẻ: %1$s</string>
+    <string name="pkg_modpack_export_kind_modpack">Một modpack: khi nhập sẽ tạo phiên bản mới với LeviLamina %1$s.</string>
+    <string name="pkg_modpack_export_kind_content">Một gói nội dung: không có LeviLamina, cài vào phiên bản trò chơi bất kỳ.</string>
+    <string name="pkg_modpack_export_no_isolation">Phiên bản này dùng chung thế giới và gói với phiên bản khác nên chúng không được xuất. Bật cách ly phiên bản để xuất chúng.</string>
+    <string name="pkg_modpack_export_invalid">Không phải gói hợp lệ: %1$s</string>
+    <string name="pkg_modpack_export_reading">Đang đọc phiên bản…</string>
+    <string name="pkg_modpack_export_writing">Đang ghi modpack…</string>
+    <string name="pkg_modpack_export_done_title">Đã xuất modpack</string>
+    <string name="pkg_modpack_export_done_body">Đã lưu %1$s.</string>
+    <string name="pkg_modpack_export_share">Chia sẻ</string>
+    <string name="pkg_modpack_export_failed">Xuất thất bại: %1$s</string>
+    <string name="pkg_modpack_export_nothing">Phiên bản này không có gì để chia sẻ.</string>
+    <string name="pkg_modpack_import_title">Nhập gói</string>
+    <string name="pkg_modpack_import_reading">Đang đọc tệp…</string>
+    <string name="pkg_modpack_import_failed">Không thể nhập tệp này: %1$s</string>
+    <string name="pkg_modpack_import_no_entry">Không có nội dung cho thiết bị này (client, %1$s).</string>
+    <string name="pkg_modpack_import_no_levilamina">Đây là modpack nhưng không phụ thuộc LeviLamina.</string>
+    <string name="pkg_modpack_import_no_game">Không có bản phát hành Minecraft nào trên trang Tải xuống chạy được LeviLamina %1$s.</string>
+    <string name="pkg_modpack_import_modpack_body">%1$s là modpack. Nó sẽ được thiết lập thành phiên bản Minecraft %2$s mới với LeviLamina %3$s.</string>
+    <string name="pkg_modpack_import_create">Tạo phiên bản</string>
+    <string name="pkg_modpack_import_no_instance">Không có phiên bản nào để cài vào.</string>
+    <string name="pkg_modpack_import_choose_title">Cài %1$s vào</string>
 </resources>

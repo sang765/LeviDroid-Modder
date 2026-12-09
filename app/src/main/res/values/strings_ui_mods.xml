@@ -15,11 +15,6 @@
     <string name="mods_empty">No mods installed</string>
     <string name="mods_empty_filtered">No mods match the filters</string>
     <string name="mods_sort_by_name">Sort by name</string>
-    <!-- External mods page -->
-    <string name="mods_external_join">Join community</string>
-    <string name="mods_external_compatible">Compatible only</string>
-    <string name="mods_external_sort">Sort: %1$s</string>
-    <string name="mods_external_author">by %1$s</string>
     <string name="mods_filter_packages">Package Mods</string>
     <string name="mods_filters">Filters</string>
     <string name="mods_filters_active">Filters (%1$d)</string>
@@ -28,6 +23,10 @@
     <string name="mods_status_enabled">Enabled</string>
     <string name="mods_status_disabled">Disabled</string>
     <string name="mods_sort">Sort mods</string>
+    <string name="mods_external_sort">Sort: %1$s</string>
+    <string name="mods_external_author">by %1$s</string>
+    <string name="mods_external_join">Join community</string>
+    <string name="mods_external_compatible">Compatible only</string>
     <string name="mods_sort_load_order">Load order</string>
     <string name="mods_sort_name_asc">Name: A–Z</string>
     <string name="mods_sort_name_desc">Name: Z–A</string>

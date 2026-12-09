@@ -59,7 +59,6 @@ public class ModManager {
             .setPrettyPrinting()
             .disableHtmlEscaping()
             .create();
-    private final ModConfigManager modConfigManager = new ModConfigManager();
     private List<ModDescriptor> descriptorCache = new ArrayList<>();
     private boolean descriptorCacheDirty = true;
 
@@ -219,7 +218,7 @@ public class ModManager {
      * that instance (same mods directory), else a detached manager of that
      * instance (no file observer; its change notifications reach nobody
      * else). Screens that work on another instance than the launcher's
-     * selected one (the Installed tab of LeviMC Mods) read and toggle its mods
+     * selected one (the Installed tab of the Marketplace) read and toggle its mods
      * through it without rebinding the app's manager. There is one detached manager
      * per mods directory, so concurrent callers (switch toggles, list
      * reloads, load-order fixes on worker threads) are serialized by its
@@ -713,7 +712,7 @@ public class ModManager {
             }
 
             File configDir = new File(modDirectory, ModConfigManager.CONFIG_DIR_NAME);
-            int configFileCount = modConfigManager.scanConfigFiles(modDirectory).size();
+            int configFileCount = ModConfigManager.listFiles(modDirectory).size();
             File iconFile = resolveSafeIconFile(modDirectory, parseOptionalString(manifest, "icon", DEFAULT_MOD_ICON));
             String description = parseOptionalString(manifest, "description", null);
 

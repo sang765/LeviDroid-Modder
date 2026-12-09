@@ -151,13 +151,11 @@ public class ModsFullscreenActivity extends BaseActivity {
     }
 
     private void setupViews() {
-        Button addModButton = findViewById(R.id.add_mod_fullscreen_button);
-        addModButton.setVisibility(View.VISIBLE);
+        MaterialButton addModButton = findViewById(R.id.add_mod_fullscreen_button);
+        UiKit.applyPrimary(addModButton);
         addModButton.setOnClickListener(v -> showAddModDialog());
-        DynamicAnim.applyPressScale(addModButton);
 
-        View getModsButton = findViewById(R.id.mods_get_button);
-        getModsButton.setOnClickListener(this::showGetModsMenu);
+        findViewById(R.id.mods_get_button).setOnClickListener(this::showGetModsMenu);
 
         modMenuSwitch = findViewById(R.id.mod_menu_switch);
         syncModMenuSwitch();
@@ -220,7 +218,6 @@ public class ModsFullscreenActivity extends BaseActivity {
         });
     }
 
-    /** "Get mods": LeviMC mods (package browser) or the external mod catalog. */
     private void showGetModsMenu(View anchor) {
         new LauncherPopup(anchor)
                 .section(getString(R.string.mods_get_mods))

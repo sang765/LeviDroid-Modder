@@ -53,16 +53,6 @@
     <init>();
 }
 
--keep class org.levimc.launcher.core.modcatalog.ModCatalog {
-    !static !transient <fields>;
-    <init>();
-}
-
--keep class org.levimc.launcher.core.modcatalog.ModCatalog$* {
-    !static !transient <fields>;
-    <init>();
-}
-
 -keep class org.levimc.launcher.core.news.NewsFeed {
     !static !transient <fields>;
     <init>();

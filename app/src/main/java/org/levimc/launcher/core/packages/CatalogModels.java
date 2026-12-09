@@ -34,6 +34,15 @@ public final class CatalogModels {
         public final String license;
         public final String licenseFamily;
         public final double stars;
+        /** Downloads as the catalogue counts them; 0 when unknown. */
+        public final long downloads;
+        /**
+         * The share of the whole catalogue index ranked above this package ({@link Popularity}): 0 is the most
+         * popular; 1 when unknown (a package fetched on its own).
+         */
+        public final double percentile;
+        /** The heat value shown with a flame ({@link Popularity}); -1 when unknown. */
+        public final long heat;
         public final String updated;
         /** {@link #updated} in epoch milliseconds; 0 when unknown. */
         public final long updatedMs;
@@ -49,6 +58,8 @@ public final class CatalogModels {
         /** The client variants for the device's platform, the preferred one first. */
         public final List<CatalogModels.Variant> variants;
         public final List<CatalogModels.PackageFile> files;
+        /** Whether the latest version is a modpack: as the catalogue index says, else an entry of it depends on "@modpack". */
+        public final boolean modpack;
 
         Pkg(Detail d, String identifier, String name, String description, String author, String license,
             Map<String, String> deps, CatalogModels.Variant preferred, List<CatalogModels.Variant> variants) {
@@ -65,6 +76,9 @@ public final class CatalogModels {
             this.license = license;
             this.licenseFamily = CatalogFacets.licenseFamily(license);
             this.stars = d.stars;
+            this.downloads = Math.max(0, Math.round(d.downloads));
+            this.percentile = d.catalogPercentile != null ? d.catalogPercentile : 1.0;
+            this.heat = d.catalogHeat != null ? d.catalogHeat : -1;
             this.updated = PackageService.trim(d.updated);
             this.updatedMs = Catalog.Search.updatedTime(updated);
             this.createdMs = Catalog.Search.updatedTime(d.created);
@@ -75,6 +89,7 @@ public final class CatalogModels {
             this.preferredVariant = preferred.key;
             this.variants = Collections.unmodifiableList(new ArrayList<>(variants));
             this.files = preferred.files;
+            this.modpack = d.catalogModpack != null ? d.catalogModpack : Catalog.Index.latestModpack(d);
         }
 
         public CatalogModels.Variant defaultVariant() {
@@ -110,7 +125,10 @@ public final class CatalogModels {
         }
     }
 
-    /** A catalogue document (levimc.org/api/v4/mods/&lt;id&gt;/index.json), bound by Gson. */
+    /**
+     * A catalogue document (levimc.org/api/v5/mods/&lt;id&gt;/index.json), bound by Gson, with a tooth.json
+     * version's legacy client variants folded ({@link #normalize}, {@link LegacyVariants}).
+     */
     public final static class Detail {
         /** An entry of a variant: its side ("server" or "client"), platform (a RID) and dependencies. */
         public static final class Entry {
@@ -121,6 +139,8 @@ public final class CatalogModels {
 
         public static final class Version {
             public String version;
+            /** 4 for a version read from a lip.toml; null for one read from a tooth.json (format 3 and older). */
+            public Integer format;
             /** Variant name ("" is the default variant) to its entries, in the document's order. */
             public Map<String, List<Entry>> variants;
         }
@@ -151,6 +171,7 @@ public final class CatalogModels {
         public String updated;
         public String created;
         public double stars;
+        public double downloads;
         public List<String> tags;
         public List<String> gameVersions;
         public Latest latest;
@@ -161,6 +182,12 @@ public final class CatalogModels {
         public List<Readme> readmes;
         /** Not in the document: the description the catalogue index lists. */
         public String catalogDescription;
+        /** Not in the document: the package's percentile over the catalogue index ({@link Popularity}); null when unknown. */
+        public Double catalogPercentile;
+        /** Not in the document: the package's heat value over the catalogue index ({@link Popularity}); null when unknown. */
+        public Long catalogHeat;
+        /** Not in the document: whether the catalogue index marks the package a modpack; null when it was not listed. */
+        public Boolean catalogModpack;
 
         public static Detail parse(String json) {
             try {
@@ -171,10 +198,21 @@ public final class CatalogModels {
                 if (d.id == null) {
                     d.id = "";
                 }
-                return d;
+                return d.normalize();
             } catch (RuntimeException e) {
                 throw new IllegalArgumentException("invalid catalogue document: " + e.getMessage(), e);
             }
+        }
+
+        /**
+         * Folds the legacy client variants of every version read from a tooth.json, as version 5 of the
+         * catalogue has them (version 4 does not; folding again changes nothing). Returns this.
+         */
+        public Detail normalize() {
+            for (Version v : list(versions)) {
+                if (v != null) v.variants = LegacyVariants.fold(v.format, v.variants);
+            }
+            return this;
         }
 
         static <T> List<T> list(List<T> l) {
@@ -182,11 +220,21 @@ public final class CatalogModels {
         }
     }
 
+    /** The virtual dependency that marks a modpack, and its only value (lip.toml(5), "Keys"). */
+    public static final String MODPACK_KEY = "@modpack", MODPACK_RANGE = "*";
+
+    /** Whether a key of "deps" is a virtual dependency: it starts with "@" and names no package. */
+    public static boolean isVirtualDependency(String key) {
+        return key != null && key.trim().startsWith("@");
+    }
+
     public final static class PackageFile {
         public final String version;
         public final Map<String, String> dependencies;
         public final List<String> llRanges;
         public final Map<String, String> otherDependencies;
+        /** Whether the version is a modpack: its deps have the virtual dependency "@modpack" (lip.toml(5), "Keys"). */
+        public final boolean modpack;
         /** The platforms of its client entries (none for a file built by hand: availability unknown). */
         private final Set<String> platforms;
 
@@ -196,10 +244,15 @@ public final class CatalogModels {
             Map<String, String> all = new LinkedHashMap<>();
             List<String> ll = new ArrayList<>();
             Map<String, String> other = new LinkedHashMap<>();
+            boolean modpack = false;
             for (Map.Entry<String, String> e : deps.entrySet()) {
                 String nk = PackageService.trim(e.getKey());
                 String rng = PackageService.trim(e.getValue());
                 if (nk.isEmpty() || rng.isEmpty()) {
+                    continue;
+                }
+                if (isVirtualDependency(nk)) {
+                    modpack |= MODPACK_KEY.equals(nk) && MODPACK_RANGE.equals(rng);
                     continue;
                 }
                 all.put(nk, rng);
@@ -214,6 +267,7 @@ public final class CatalogModels {
             this.dependencies = Collections.unmodifiableMap(all);
             this.llRanges = Collections.unmodifiableList(ll);
             this.otherDependencies = Collections.unmodifiableMap(other);
+            this.modpack = modpack;
             this.platforms = Collections.unmodifiableSet(new LinkedHashSet<>(platforms));
         }
 
@@ -476,17 +530,13 @@ public final class CatalogModels {
             return !target.isEmpty() && !normalizeSemverInput(modVersion).equalsIgnoreCase(normalizeSemverInput(target));
         }
 
+        /** A pre-release is a version with a "-" (a SemVer pre-release), as every LeviMC client reads it. */
         public static boolean isPrerelease(String v) {
-            SemVer s = parseSemver(v);
-            return s != null && s.isPrerelease() || isReleaseCandidate(v);
+            return PackageService.trim(v).contains("-");
         }
 
         public static boolean isStable(String v) {
-            return !PackageService.trim(v).contains("-");
-        }
-
-        public static boolean isReleaseCandidate(String v) {
-            return PackageService.key(v).contains("rc");
+            return !isPrerelease(v);
         }
     }
 

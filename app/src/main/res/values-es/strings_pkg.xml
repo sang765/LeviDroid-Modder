@@ -104,7 +104,7 @@
     <string name="pkg_err_cause_corrupt">El archivo descargado está dañado o incompleto. Limpia la caché de paquetes en los ajustes del Gestor de paquetes e inténtalo de nuevo.</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">Mods de LeviMC</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">Explorar</string>
     <string name="pkg_tab_installed">Instalados</string>
     <string name="pkg_tab_details">Detalles</string>
@@ -127,7 +127,6 @@
     <string name="pkg_ll_all_versions">Todas las versiones de LeviLamina</string>
     <string name="pkg_sort_by">Ordenar por</string>
     <string name="pkg_sort_relevance">Relevancia</string>
-    <string name="pkg_sort_stars">Estrellas</string>
     <string name="pkg_sort_updated">Actualizados</string>
     <string name="pkg_sort_newest">Más recientes</string>
     <string name="pkg_license_permissive">Permisiva</string>
@@ -145,6 +144,10 @@
         <item quantity="one">Mostrar %d resultado</item>
         <item quantity="other">Mostrar %d resultados</item>
     </plurals>
+    <string name="pkg_filters_category">Categoría</string>
+    <string name="pkg_category_mod">Mods</string>
+    <string name="pkg_category_modpack">Modpacks</string>
+    <string name="pkg_modpack_mark">Modpack</string>
     <string name="pkg_filters_tags">Etiquetas</string>
     <string name="pkg_filters_other_tags">Otras etiquetas</string>
     <string name="pkg_filters_tags_hint">Toca una etiqueta para incluirla, otra vez para excluirla y una vez más para quitarla.</string>
@@ -175,7 +178,6 @@
     <string name="pkg_no_description">No hay descripción disponible</string>
     <string name="pkg_view_details">Ver detalles de %1$s</string>
     <string name="pkg_open_project">Abrir página del proyecto</string>
-    <string name="pkg_page_of">Página %1$d / %2$d</string>
     <string name="pkg_page_prev">Anterior</string>
     <string name="pkg_page_next">Siguiente</string>
 
@@ -234,6 +236,17 @@
     <string name="pkg_notice_ll_missing">LeviLamina no está instalado en esta instancia. Toca Ir al cargador para abrir la sección Cargador en los Ajustes de la instancia e instálalo allí primero.</string>
     <string name="pkg_notice_ll_incompatible">La versión de LeviLamina instalada, %1$s, no es compatible con este paquete. Ajusta LeviLamina manualmente primero.</string>
     <string name="pkg_notice_game_incompatible">La versión %1$s no es compatible con la versión del juego %2$s.</string>
+    <string name="pkg_file_title_modpack">%1$s · Modpack</string>
+    <string name="pkg_notice_new_instance">%1$s funciona en Minecraft %2$s con LeviLamina %3$s. Una nueva instancia de ese juego puede ejecutarlo.</string>
+    <string name="pkg_notice_new_instance_sign_in">Descargar el juego requiere iniciar sesión en Google Play.</string>
+    <string name="pkg_action_new_instance">Nueva instancia de Minecraft %1$s</string>
+    <string name="pkg_new_instance_sign_in_redirect">Inicia sesión en Google Play en la página de descargas para descargar el juego y vuelve a intentarlo.</string>
+    <string name="pkg_new_instance_title">Minecraft %1$s para el modpack</string>
+    <string name="pkg_new_instance_downloading">Descargando el juego…</string>
+    <string name="pkg_new_instance_importing">Creando la instancia…</string>
+    <string name="pkg_new_instance_failed">No se pudo crear la instancia: %1$s</string>
+    <string name="pkg_new_instance_done">Se creó la instancia %1$s y se instaló el modpack en ella.</string>
+    <string name="pkg_new_instance_package_failed">Se creó la instancia %1$s, pero la instalación falló: %2$s</string>
     <string name="pkg_notice_no_android_build">Esta versión no tiene versión para Android: solo se publica para %1$s.</string>
     <string name="pkg_notice_platform_unspecified">Esta versión no declara una plataforma. Puede contener archivos solo para Windows que no funcionan en Android.</string>
     <string name="pkg_notice_package_state_failed">No se pudo leer la versión instalada: %1$s</string>
@@ -432,4 +445,40 @@
     <string name="pkg_settings_catalog_refresh">Actualizar la lista de paquetes ahora</string>
     <string name="pkg_settings_catalog_refreshing">Actualizando…</string>
     <string name="pkg_settings_catalog_refreshed">Lista de paquetes actualizada: %1$d paquetes</string>
+    <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
+    <string name="pkg_modpack_export_title">Exportar como modpack</string>
+    <string name="pkg_modpack_export_desc">Comparte esta instancia como un solo archivo ZIP: versiones de mods, configuración, paquetes y mundos, sin archivos del juego.</string>
+    <string name="pkg_modpack_export_button">Exportar</string>
+    <string name="pkg_modpack_export_name">Nombre</string>
+    <string name="pkg_modpack_export_id">ID</string>
+    <string name="pkg_modpack_export_version">Versión</string>
+    <string name="pkg_modpack_export_section_deps">Dependencias (se descargan al importar)</string>
+    <string name="pkg_modpack_export_section_configs">Configuración de mods</string>
+    <string name="pkg_modpack_export_section_mods">Mods añadidos a mano</string>
+    <string name="pkg_modpack_export_section_local">Paquetes locales</string>
+    <string name="pkg_modpack_export_section_packs">Paquetes</string>
+    <string name="pkg_modpack_export_section_worlds">Mundos</string>
+    <string name="pkg_modpack_export_required">obligatorio</string>
+    <string name="pkg_modpack_export_total">Archivos compartidos: %1$s</string>
+    <string name="pkg_modpack_export_kind_modpack">Un modpack: al importarlo se crea una instancia nueva con LeviLamina %1$s.</string>
+    <string name="pkg_modpack_export_kind_content">Un paquete de contenido: sin LeviLamina, se instala en una instancia de cualquier versión del juego.</string>
+    <string name="pkg_modpack_export_no_isolation">Esta instancia comparte sus mundos y paquetes con otras instancias, así que no se exportan. Activa el aislamiento de versión para exportarlos.</string>
+    <string name="pkg_modpack_export_invalid">No es un paquete válido: %1$s</string>
+    <string name="pkg_modpack_export_reading">Leyendo la instancia…</string>
+    <string name="pkg_modpack_export_writing">Escribiendo el modpack…</string>
+    <string name="pkg_modpack_export_done_title">Modpack exportado</string>
+    <string name="pkg_modpack_export_done_body">Se guardó %1$s.</string>
+    <string name="pkg_modpack_export_share">Compartir</string>
+    <string name="pkg_modpack_export_failed">Error al exportar: %1$s</string>
+    <string name="pkg_modpack_export_nothing">No hay nada que compartir en esta instancia.</string>
+    <string name="pkg_modpack_import_title">Importar paquete</string>
+    <string name="pkg_modpack_import_reading">Leyendo el archivo…</string>
+    <string name="pkg_modpack_import_failed">No se puede importar este archivo: %1$s</string>
+    <string name="pkg_modpack_import_no_entry">No tiene nada para este dispositivo (client, %1$s).</string>
+    <string name="pkg_modpack_import_no_levilamina">Es un modpack, pero no depende de LeviLamina.</string>
+    <string name="pkg_modpack_import_no_game">Ninguna versión de Minecraft de la página de descargas ejecuta LeviLamina %1$s.</string>
+    <string name="pkg_modpack_import_modpack_body">%1$s es un modpack. Se configurará como una instancia nueva de Minecraft %2$s con LeviLamina %3$s.</string>
+    <string name="pkg_modpack_import_create">Crear instancia</string>
+    <string name="pkg_modpack_import_no_instance">No hay ninguna instancia donde instalarlo.</string>
+    <string name="pkg_modpack_import_choose_title">Instalar %1$s en</string>
 </resources>

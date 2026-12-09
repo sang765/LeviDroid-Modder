@@ -105,7 +105,7 @@
     <string name="pkg_err_cause_corrupt">ไฟล์ดาวน์โหลดเสียหายหรือไม่สมบูรณ์ ล้างแคชแพ็กเกจในการตั้งค่าตัวจัดการแพ็กเกจแล้วลองใหม่</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">ม็อด LeviMC</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">เรียกดู</string>
     <string name="pkg_tab_installed">ติดตั้งแล้ว</string>
     <string name="pkg_tab_details">รายละเอียด</string>
@@ -128,7 +128,6 @@
     <string name="pkg_ll_all_versions">ทุกเวอร์ชัน LeviLamina</string>
     <string name="pkg_sort_by">จัดเรียงตาม</string>
     <string name="pkg_sort_relevance">ความเกี่ยวข้อง</string>
-    <string name="pkg_sort_stars">ดาว</string>
     <string name="pkg_sort_updated">อัปเดตแล้ว</string>
     <string name="pkg_sort_newest">ใหม่ล่าสุด</string>
     <string name="pkg_license_permissive">แบบอนุญาตกว้าง</string>
@@ -145,6 +144,10 @@
     <plurals name="pkg_filters_show_results">
         <item quantity="other">แสดงผลลัพธ์ %d รายการ</item>
     </plurals>
+    <string name="pkg_filters_category">หมวดหมู่</string>
+    <string name="pkg_category_mod">ม็อด</string>
+    <string name="pkg_category_modpack">ม็อดแพ็ก</string>
+    <string name="pkg_modpack_mark">ม็อดแพ็ก</string>
     <string name="pkg_filters_tags">แท็ก</string>
     <string name="pkg_filters_other_tags">แท็กอื่น</string>
     <string name="pkg_filters_tags_hint">แตะแท็กเพื่อรวม แตะอีกครั้งเพื่อยกเว้น และอีกครั้งเพื่อล้าง</string>
@@ -175,7 +178,6 @@
     <string name="pkg_no_description">ไม่มีคำอธิบาย</string>
     <string name="pkg_view_details">ดูรายละเอียดของ %1$s</string>
     <string name="pkg_open_project">เปิดหน้าโครงการ</string>
-    <string name="pkg_page_of">หน้า %1$d / %2$d</string>
     <string name="pkg_page_prev">ก่อนหน้า</string>
     <string name="pkg_page_next">ถัดไป</string>
 
@@ -232,6 +234,17 @@
     <string name="pkg_notice_ll_missing">ยังไม่ได้ติดตั้ง LeviLamina สำหรับอินสแตนซ์นี้ แตะไปยังตัวโหลดเพื่อเปิดส่วนตัวโหลดในการตั้งค่าอินสแตนซ์และติดตั้งก่อน</string>
     <string name="pkg_notice_ll_incompatible">LeviLamina เวอร์ชัน %1$s ที่ติดตั้งไม่เข้ากับแพ็กเกจนี้ โปรดปรับ LeviLamina ด้วยตนเองก่อน</string>
     <string name="pkg_notice_game_incompatible">เวอร์ชัน %1$s ไม่รองรับเกมเวอร์ชัน %2$s</string>
+    <string name="pkg_file_title_modpack">%1$s · ม็อดแพ็ก</string>
+    <string name="pkg_notice_new_instance">%1$s ทำงานบน Minecraft %2$s กับ LeviLamina %3$s อินสแตนซ์ใหม่ของเกมเวอร์ชันนั้นสามารถรันได้</string>
+    <string name="pkg_notice_new_instance_sign_in">การดาวน์โหลดเกมต้องลงชื่อเข้าใช้ Google Play</string>
+    <string name="pkg_action_new_instance">อินสแตนซ์ใหม่สำหรับ Minecraft %1$s</string>
+    <string name="pkg_new_instance_sign_in_redirect">ลงชื่อเข้าใช้ Google Play ในหน้าดาวน์โหลดเพื่อดาวน์โหลดเกม แล้วลองอีกครั้ง</string>
+    <string name="pkg_new_instance_title">Minecraft %1$s สำหรับม็อดแพ็ก</string>
+    <string name="pkg_new_instance_downloading">กำลังดาวน์โหลดเกม…</string>
+    <string name="pkg_new_instance_importing">กำลังสร้างอินสแตนซ์…</string>
+    <string name="pkg_new_instance_failed">สร้างอินสแตนซ์ไม่ได้: %1$s</string>
+    <string name="pkg_new_instance_done">สร้างอินสแตนซ์ %1$s และติดตั้งม็อดแพ็กแล้ว</string>
+    <string name="pkg_new_instance_package_failed">สร้างอินสแตนซ์ %1$s แล้ว แต่การติดตั้งล้มเหลว: %2$s</string>
     <string name="pkg_notice_no_android_build">เวอร์ชันนี้ไม่มีบิลด์ Android: เผยแพร่สำหรับ %1$s เท่านั้น</string>
     <string name="pkg_notice_platform_unspecified">เวอร์ชันนี้ไม่ได้ระบุแพลตฟอร์ม อาจมีไฟล์สำหรับ Windows เท่านั้นที่ใช้บน Android ไม่ได้</string>
     <string name="pkg_notice_package_state_failed">อ่านเวอร์ชันที่ติดตั้งไม่ได้: %1$s</string>
@@ -424,4 +437,40 @@
     <string name="pkg_settings_catalog_refresh">รีเฟรชแค็ตตาล็อกตอนนี้</string>
     <string name="pkg_settings_catalog_refreshing">กำลังรีเฟรช…</string>
     <string name="pkg_settings_catalog_refreshed">รีเฟรชรายการแพ็กเกจแล้ว: %1$d แพ็กเกจ</string>
+    <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
+    <string name="pkg_modpack_export_title">ส่งออกเป็นม็อดแพ็ก</string>
+    <string name="pkg_modpack_export_desc">แชร์อินสแตนซ์นี้เป็นไฟล์ ZIP ไฟล์เดียว: เวอร์ชันม็อด การตั้งค่า แพ็ก และโลก โดยไม่มีไฟล์เกม</string>
+    <string name="pkg_modpack_export_button">ส่งออก</string>
+    <string name="pkg_modpack_export_name">ชื่อ</string>
+    <string name="pkg_modpack_export_id">ID</string>
+    <string name="pkg_modpack_export_version">เวอร์ชัน</string>
+    <string name="pkg_modpack_export_section_deps">การพึ่งพา (ดาวน์โหลดเมื่อนำเข้า)</string>
+    <string name="pkg_modpack_export_section_configs">การตั้งค่าม็อด</string>
+    <string name="pkg_modpack_export_section_mods">ม็อดที่เพิ่มเอง</string>
+    <string name="pkg_modpack_export_section_local">แพ็กเกจในเครื่อง</string>
+    <string name="pkg_modpack_export_section_packs">แพ็ก</string>
+    <string name="pkg_modpack_export_section_worlds">โลก</string>
+    <string name="pkg_modpack_export_required">จำเป็น</string>
+    <string name="pkg_modpack_export_total">ไฟล์ที่แชร์: %1$s</string>
+    <string name="pkg_modpack_export_kind_modpack">ม็อดแพ็ก: การนำเข้าจะสร้างอินสแตนซ์ใหม่พร้อม LeviLamina %1$s</string>
+    <string name="pkg_modpack_export_kind_content">แพ็กเนื้อหา: ไม่มี LeviLamina ติดตั้งลงอินสแตนซ์ของเกมเวอร์ชันใดก็ได้</string>
+    <string name="pkg_modpack_export_no_isolation">อินสแตนซ์นี้ใช้โลกและแพ็กร่วมกับอินสแตนซ์อื่น จึงไม่ถูกส่งออก เปิดการแยกเวอร์ชันเพื่อส่งออก</string>
+    <string name="pkg_modpack_export_invalid">ไม่ใช่แพ็กเกจที่ถูกต้อง: %1$s</string>
+    <string name="pkg_modpack_export_reading">กำลังอ่านอินสแตนซ์…</string>
+    <string name="pkg_modpack_export_writing">กำลังเขียนม็อดแพ็ก…</string>
+    <string name="pkg_modpack_export_done_title">ส่งออกม็อดแพ็กแล้ว</string>
+    <string name="pkg_modpack_export_done_body">บันทึก %1$s แล้ว</string>
+    <string name="pkg_modpack_export_share">แชร์</string>
+    <string name="pkg_modpack_export_failed">ส่งออกไม่สำเร็จ: %1$s</string>
+    <string name="pkg_modpack_export_nothing">อินสแตนซ์นี้ไม่มีสิ่งที่แชร์ได้</string>
+    <string name="pkg_modpack_import_title">นำเข้าแพ็กเกจ</string>
+    <string name="pkg_modpack_import_reading">กำลังอ่านไฟล์…</string>
+    <string name="pkg_modpack_import_failed">นำเข้าไฟล์นี้ไม่ได้: %1$s</string>
+    <string name="pkg_modpack_import_no_entry">ไม่มีเนื้อหาสำหรับอุปกรณ์นี้ (client, %1$s)</string>
+    <string name="pkg_modpack_import_no_levilamina">เป็นม็อดแพ็ก แต่ไม่ได้พึ่งพา LeviLamina</string>
+    <string name="pkg_modpack_import_no_game">ไม่มี Minecraft รุ่นใดในหน้าดาวน์โหลดที่รัน LeviLamina %1$s ได้</string>
+    <string name="pkg_modpack_import_modpack_body">%1$s เป็นม็อดแพ็ก จะถูกตั้งค่าเป็นอินสแตนซ์ใหม่ของ Minecraft %2$s พร้อม LeviLamina %3$s</string>
+    <string name="pkg_modpack_import_create">สร้างอินสแตนซ์</string>
+    <string name="pkg_modpack_import_no_instance">ไม่มีอินสแตนซ์ให้ติดตั้ง</string>
+    <string name="pkg_modpack_import_choose_title">ติดตั้ง %1$s ลงใน</string>
 </resources>

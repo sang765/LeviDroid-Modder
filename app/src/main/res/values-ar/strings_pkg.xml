@@ -105,7 +105,7 @@
     <string name="pkg_err_cause_corrupt">الملف المنزّل تالف أو غير مكتمل. امسح ذاكرة الحزم المؤقتة في إعدادات مدير الحزم وأعد المحاولة.</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">مودات LeviMC</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">تصفح</string>
     <string name="pkg_tab_installed">مثبت</string>
     <string name="pkg_tab_details">التفاصيل</string>
@@ -128,7 +128,6 @@
     <string name="pkg_ll_all_versions">كل إصدارات LeviLamina</string>
     <string name="pkg_sort_by">الترتيب حسب</string>
     <string name="pkg_sort_relevance">الصلة</string>
-    <string name="pkg_sort_stars">النجوم</string>
     <string name="pkg_sort_updated">محدّث</string>
     <string name="pkg_sort_newest">الأحدث</string>
     <string name="pkg_license_permissive">متساهل</string>
@@ -150,6 +149,10 @@
         <item quantity="many">عرض النتائج (عددها: %d)</item>
         <item quantity="other">عرض النتائج (عددها: %d)</item>
     </plurals>
+    <string name="pkg_filters_category">الفئة</string>
+    <string name="pkg_category_mod">التعديلات</string>
+    <string name="pkg_category_modpack">حزم التعديلات</string>
+    <string name="pkg_modpack_mark">حزمة تعديلات</string>
     <string name="pkg_filters_tags">الوسوم</string>
     <string name="pkg_filters_other_tags">وسوم أخرى</string>
     <string name="pkg_filters_tags_hint">اضغط على وسم لتضمينه، ومجددًا لاستبعاده، ومرة أخرى لمسحه.</string>
@@ -180,7 +183,6 @@
     <string name="pkg_no_description">لا يوجد وصف متاح</string>
     <string name="pkg_view_details">عرض تفاصيل %1$s</string>
     <string name="pkg_open_project">فتح صفحة المشروع</string>
-    <string name="pkg_page_of">الصفحة %1$d / %2$d</string>
     <string name="pkg_page_prev">السابق</string>
     <string name="pkg_page_next">التالي</string>
 
@@ -247,6 +249,17 @@
     <string name="pkg_notice_ll_missing">LeviLamina غير مثبت لهذا المثيل. اضغط على الانتقال إلى المحمّل لفتح قسم المحمّل في إعدادات المثيل وثبّته أولًا.</string>
     <string name="pkg_notice_ll_incompatible">إصدار LeviLamina المثبت %1$s غير متوافق مع هذه الحزمة. اضبط LeviLamina يدويًا أولًا.</string>
     <string name="pkg_notice_game_incompatible">الإصدار %1$s غير متوافق مع إصدار اللعبة %2$s.</string>
+    <string name="pkg_file_title_modpack">%1$s · حزمة تعديلات</string>
+    <string name="pkg_notice_new_instance">يعمل %1$s على Minecraft %2$s مع LeviLamina %3$s. يمكن لنسخة جديدة من تلك اللعبة تشغيله.</string>
+    <string name="pkg_notice_new_instance_sign_in">يتطلب تنزيل اللعبة تسجيل الدخول إلى Google Play.</string>
+    <string name="pkg_action_new_instance">نسخة جديدة لـ Minecraft %1$s</string>
+    <string name="pkg_new_instance_sign_in_redirect">سجّل الدخول إلى Google Play في صفحة التنزيل لتنزيل اللعبة، ثم أعد المحاولة.</string>
+    <string name="pkg_new_instance_title">Minecraft %1$s لحزمة التعديلات</string>
+    <string name="pkg_new_instance_downloading">جارٍ تنزيل اللعبة…</string>
+    <string name="pkg_new_instance_importing">جارٍ إنشاء النسخة…</string>
+    <string name="pkg_new_instance_failed">تعذّر إنشاء النسخة: %1$s</string>
+    <string name="pkg_new_instance_done">تم إنشاء النسخة %1$s وتثبيت حزمة التعديلات فيها.</string>
+    <string name="pkg_new_instance_package_failed">تم إنشاء النسخة %1$s، لكن فشل التثبيت فيها: %2$s</string>
     <string name="pkg_notice_no_android_build">لا توجد بنية Android لهذا الإصدار؛ نُشر لـ %1$s فقط.</string>
     <string name="pkg_notice_platform_unspecified">لا يحدد هذا الإصدار منصة. قد يحتوي على ملفات خاصة بـ Windows لا تعمل على Android.</string>
     <string name="pkg_notice_package_state_failed">تعذرت قراءة الإصدار المثبت: %1$s</string>
@@ -469,4 +482,40 @@
     <string name="pkg_settings_catalog_refresh">تحديث الفهرس الآن</string>
     <string name="pkg_settings_catalog_refreshing">جارٍ التحديث…</string>
     <string name="pkg_settings_catalog_refreshed">تم تحديث قائمة الحزم: %1$d حزمة</string>
+    <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
+    <string name="pkg_modpack_export_title">تصدير كحزمة مودات</string>
+    <string name="pkg_modpack_export_desc">شارك هذا المثيل كملف ZIP واحد: إصدارات المودات والإعدادات والحزم والعوالم، دون ملفات اللعبة.</string>
+    <string name="pkg_modpack_export_button">تصدير</string>
+    <string name="pkg_modpack_export_name">الاسم</string>
+    <string name="pkg_modpack_export_id">المعرّف</string>
+    <string name="pkg_modpack_export_version">الإصدار</string>
+    <string name="pkg_modpack_export_section_deps">التبعيات (تُنزَّل عند الاستيراد)</string>
+    <string name="pkg_modpack_export_section_configs">إعدادات المودات</string>
+    <string name="pkg_modpack_export_section_mods">مودات مضافة يدويًا</string>
+    <string name="pkg_modpack_export_section_local">حزم محلية</string>
+    <string name="pkg_modpack_export_section_packs">الحزم</string>
+    <string name="pkg_modpack_export_section_worlds">العوالم</string>
+    <string name="pkg_modpack_export_required">مطلوب</string>
+    <string name="pkg_modpack_export_total">الملفات المشتركة: %1$s</string>
+    <string name="pkg_modpack_export_kind_modpack">حزمة مودات: استيرادها ينشئ مثيلًا جديدًا مع LeviLamina %1$s.</string>
+    <string name="pkg_modpack_export_kind_content">حزمة محتوى: بدون LeviLamina، تُثبَّت في مثيل بأي إصدار من اللعبة.</string>
+    <string name="pkg_modpack_export_no_isolation">هذا المثيل يشارك عوالمه وحزمه مع مثيلات أخرى، لذلك لا تُصدَّر. فعّل عزل الإصدار لتصديرها.</string>
+    <string name="pkg_modpack_export_invalid">ليست حزمة صالحة: %1$s</string>
+    <string name="pkg_modpack_export_reading">جارٍ قراءة المثيل…</string>
+    <string name="pkg_modpack_export_writing">جارٍ كتابة حزمة المودات…</string>
+    <string name="pkg_modpack_export_done_title">تم تصدير حزمة المودات</string>
+    <string name="pkg_modpack_export_done_body">تم حفظ %1$s.</string>
+    <string name="pkg_modpack_export_share">مشاركة</string>
+    <string name="pkg_modpack_export_failed">فشل التصدير: %1$s</string>
+    <string name="pkg_modpack_export_nothing">لا يوجد في هذا المثيل ما يمكن مشاركته.</string>
+    <string name="pkg_modpack_import_title">استيراد حزمة</string>
+    <string name="pkg_modpack_import_reading">جارٍ قراءة الملف…</string>
+    <string name="pkg_modpack_import_failed">لا يمكن استيراد هذا الملف: %1$s</string>
+    <string name="pkg_modpack_import_no_entry">لا يحتوي على شيء لهذا الجهاز (client، %1$s).</string>
+    <string name="pkg_modpack_import_no_levilamina">إنها حزمة مودات، لكنها لا تعتمد على LeviLamina.</string>
+    <string name="pkg_modpack_import_no_game">لا يوجد إصدار من Minecraft في صفحة التنزيل يشغّل LeviLamina %1$s.</string>
+    <string name="pkg_modpack_import_modpack_body">%1$s حزمة مودات. سيتم إعدادها كمثيل جديد من Minecraft %2$s مع LeviLamina %3$s.</string>
+    <string name="pkg_modpack_import_create">إنشاء مثيل</string>
+    <string name="pkg_modpack_import_no_instance">لا يوجد مثيل لتثبيتها فيه.</string>
+    <string name="pkg_modpack_import_choose_title">تثبيت %1$s في</string>
 </resources>

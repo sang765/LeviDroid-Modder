@@ -1,11 +1,12 @@
-<?xml version="1.0" encoding="utf-8"?>
+<?xml version='1.0' encoding='UTF-8'?>
 <!-- NOTE: Keep this file aligned with the English default (values/strings.xml):
      same resource keys and order, comments, sections, XML structure, and formatting
      (including indentation, spaces, and blank lines).
 
      Translations must remain grammatically and linguistically correct for the target
      language. Locale-specific plural forms may differ when required by the language.
-     Do not change placeholders or resource attributes. --><resources>
+     Do not change placeholders or resource attributes. -->
+<resources>
     <!-- Common -->
     <string name="app_name">LeviLauncher</string>
     <string name="minecraft">Minecraft</string>
@@ -15,16 +16,17 @@
     <string name="cursor">المؤشر</string>
     <string name="bedrock_edition">إصدار Bedrock</string>
     <string name="current_instance">المثيل الحالي</string>
+
     <!-- Mods -->
     <string name="mods_title">المودات (%d)</string>
     <string name="mods_section_title">المودات</string>
-    <string name="external_mods_label">المودات الخارجية</string>
     <string name="inbuilt_mods_label">المودات المدمجة</string>
     <string name="manage_mods">إدارة المودات</string>
     <string name="no_mods_found">لم يتم العثور على مودات</string>
     <string name="mod_load_order">ترتيب التحميل: %d</string>
     <string name="drag_to_reorder">اسحب لإعادة الترتيب</string>
     <string name="mod_reordered">تم تحديث ترتيب المودات</string>
+
     <!-- About -->
     <string name="about_title">☕ حول</string>
     <string name="copyright">©2024–2026 LeviMC. جميع الحقوق محفوظة.</string>
@@ -38,12 +40,14 @@
     <string name="import_apk_subtitle">تثبيت Minecraft من ملف APK أو APKS</string>
     <string name="ms_add_account">إضافة حساب</string>
     <string name="ms_add_account_subtitle">تسجيل الدخول باستخدام Microsoft</string>
+
     <!-- Dialogs -->
     <string name="content_detected_title">تم اكتشاف محتوى</string>
     <string name="content_detected_message">هل تريد تشغيل اللعبة الآن؟\n\nالملف: %s</string>
     <string name="launch_now">تشغيل الآن</string>
     <string name="launch_later">التشغيل لاحقًا</string>
     <string name="loading">جارٍ التحميل…</string>
+
     <string name="import_confirmation_title">استيراد المودات</string>
     <string name="import_confirmation_message">هل تريد استيراد ملفات المود المحددة وعددها %d؟</string>
     <string name="import_so_plugin_title">استيراد إضافة SO</string>
@@ -57,30 +61,42 @@
     <string name="skip">تخطي</string>
     <string name="confirm">تأكيد</string>
     <string name="retry">إعادة المحاولة</string>
+
     <string name="installed_packages">الحزم المثبتة</string>
     <string name="local_custom">مخصص محلي</string>
+
     <!-- Permissions -->
     <string name="grant_permission">منح الإذن</string>
     <string name="cancel">إلغاء</string>
+
     <!-- Feedback -->
     <string name="files_processed">تمت معالجة %d من ملفات المودات بنجاح</string>
     <string name="user_cancelled">ألغى المستخدم الاستيراد</string>
+
+
     <string name="exit">خروج</string>
+
     <string name="overlay_permission_message">يرجى منح إذن الظهور فوق التطبيقات الأخرى</string>
     <string name="overlay_permission_denied_message">يرجى منح إذن الظهور فوق التطبيقات الأخرى، وإلا فلن تظهر نافذة السجل.</string>
     <string name="overlay_permission_not_granted">لم يُمنح إذن الظهور فوق التطبيقات الأخرى</string>
+
     <string name="import_apk">استيراد APK</string>
     <string name="install">تثبيت</string>
     <string name="version_name">اسم الإصدار</string>
     <string name="name_invalid">لا يمكن استخدام هذا الاسم أو أنه مستخدم بالفعل!</string>
     <string name="install_done">اكتمل التثبيت، الإصدار: %1$s</string>
+
     <string name="illegal_apk_title">ملف APK غير صالح</string>
     <string name="not_mc_apk">ليس ملف APK للعبة Minecraft</string>
     <string name="not_apk_or_apks">يرجى اختيار ملف APK أو APKS</string>
+
     <string name="not_found_version">لم يتم العثور على إصدار</string>
+
     <string name="installing_title">جارٍ التثبيت…</string>
     <string name="installing_message">يرجى الانتظار، جارٍ تثبيت Minecraft</string>
+
     <string name="enable_debug_log">تفعيل سجل تصحيح الأخطاء</string>
+
     <string name="settings_title">الإعدادات</string>
     <string name="settings_desc">إعدادات المشغل</string>
     <string name="settings_subtitle">ضبط خيارات المشغل العامة</string>
@@ -95,8 +111,11 @@
     <string name="settings_personalize_wallpaper">الخلفية</string>
     <string name="settings_current_version">الإصدار الحالي</string>
     <string name="settings_theme_desc">اختر سمة التطبيق</string>
+
+
     <string name="unknown_sources_permission_title">إذن التثبيت</string>
     <string name="unknown_sources_permission_message">لتثبيت هذا التطبيق أو تحديثه، امنح إذن تثبيت التطبيقات غير المعروفة. اضغط على «منح الإذن» لفتح إعدادات النظام، ثم فعّل الإذن لهذا التطبيق وعد للمتابعة.</string>
+
     <string name="check_update">التحقق من التحديثات</string>
     <string name="version_prefix">الإصدار: </string>
     <string name="unknown_error">خطأ غير معروف</string>
@@ -108,6 +127,7 @@
     <string name="preloader_sigs_update_success">تم تحديث بيانات وقت التشغيل</string>
     <string name="preloader_sigs_update_failed">فشل تحديث بيانات وقت التشغيل: %1$s</string>
     <string name="preloader_sigs_no_remote_url">لم يُضبط رابط تحديث بيانات وقت التشغيل</string>
+
     <string name="dialog_title_no_version">لم يُحدد إصدار</string>
     <string name="dialog_message_no_version">يرجى اختيار إصدار اللعبة قبل التشغيل.</string>
     <string name="dialog_title_version_isolation">عزل الإصدار مطلوب</string>
@@ -123,10 +143,19 @@
     <string name="dialog_positive_ok">حسنًا</string>
     <string name="delete_account_title">حذف الحساب</string>
     <string name="delete_account_confirm">هل أنت متأكد من حذف هذا الحساب؟</string>
+
+
+    <string name="new_version_found">تم العثور على إصدار جديد: %1$s</string>
+    <string name="update_question">هل تريد تنزيل أحدث إصدار وتثبيته؟</string>
+    <string name="download_update">تنزيل التحديث</string>
+    <string name="ignore_this_version">تجاهل هذا الإصدار</string>
+    <string name="update_progress">تقدم التنزيل: %1$d%%</string>
     <string name="update_failed">فشل التنزيل: %1$s</string>
     <string name="install_failed">تعذر تثبيت التحديث: %1$s</string>
     <string name="already_latest_version">أنت تستخدم أحدث إصدار (%1$s)</string>
+    <string name="version_ignored">تم تجاهل هذا الإصدار</string>
     <string name="downloading_update">جارٍ تنزيل التحديث…</string>
+
     <string name="repair_libs_in_progress">جارٍ إصلاح ملفات مكتبات اللعبة…</string>
     <string name="repair_completed">اكتمل الإصلاح</string>
     <string name="repair_libs_success_message">تم إصلاح ملفات مكتبات اللعبة بنجاح. يمكنك الآن تشغيل اللعبة.</string>
@@ -147,12 +176,14 @@
     <string name="theme_follow_system">اتباع النظام</string>
     <string name="theme_light">الوضع الفاتح</string>
     <string name="theme_dark">الوضع الداكن</string>
+
     <string name="error_no_browser">لا يوجد متصفح متاح</string>
     <!-- License & Security -->
     <string name="eula_title">اتفاقية ترخيص LeviLauncher</string>
     <string name="eula_message"><b>مرحبًا بك في LeviLauncher</b>\n\nباستخدام هذا البرنامج، توافق على ما يلي:\n\n• هذا مشغل <b>غير رسمي</b> للعبة Minecraft\n• يجب أن تمتلك نسخة <b>مرخصة</b> من Minecraft\n• يُحظر أي شكل من أشكال القرصنة أو الغش\n• تستخدم المودات وحزم الموارد على مسؤوليتك الخاصة\n• لا توجد صلة بـ Mojang/Microsoft\n\nيُعد استمرار الاستخدام موافقة على الاتفاقية</string>
     <string name="eula_agree">قبول</string>
     <string name="eula_exit">رفض</string>
+
     <string name="allow_unknown_sources">يرجى السماح بالتثبيت من مصادر غير معروفة قبل المتابعة</string>
     <!-- Version Management -->
     <string name="dialog_title_delete_version">حذف الإصدار</string>
@@ -170,8 +201,10 @@
     <string name="invalid_mcmod_package_message">يحتوي ملف .mcmod على محتويات mods/&lt;name&gt;/ فقط: ملف manifest.json في الجذر، مع “name” اسم المجلد و“type”: “preload-native” وملف .so في “entry”.</string>
     <string name="mod_import_refused_by_packages">تعذر الاستيراد إلى mods/%1$s: %2$s. استخدم مدير الحزم لتحديثه أو إزالته بدلًا من ذلك.</string>
     <string name="error_versions">إصدارات بها أخطاء</string>
+
     <string name="dialog_title_delete_mod">إلغاء تثبيت المود</string>
     <string name="dialog_message_delete_mod">هل تريد إلغاء تثبيت هذا المود؟</string>
+
     <string name="version_isolation">عزل الإصدار</string>
     <string name="launch_vertically">التشغيل عموديًا</string>
     <string name="launch_vertically_desc">فرض تشغيل اللعبة بالوضع العمودي</string>
@@ -232,6 +265,7 @@
     <string name="instance_restore_success_message">تمت الاستعادة: %1$s</string>
     <string name="instance_restore_failed_title">فشلت الاستعادة</string>
     <string name="instance_restore_failed_message">تعذرت استعادة النسخة الاحتياطية:\n%1$s</string>
+
     <!-- Language Setting -->
     <!-- Keep English at the top (default language). -->
     <!-- Sort all other languages alphabetically by their display name. -->
@@ -251,6 +285,7 @@
     <string name="spanish">Español (Spanish)</string>
     <string name="turkish">Türkçe (Turkish)</string>
     <string name="vietnamese">Tiếng Việt (Vietnamese)</string>
+
     <!-- Version Rename -->
     <string name="rename_version_title">إعادة تسمية الإصدار</string>
     <string name="rename_version_message">أدخل اسمًا جديدًا لهذا الإصدار:</string>
@@ -259,6 +294,7 @@
     <string name="rename_success">تمت إعادة تسمية الإصدار بنجاح</string>
     <string name="rename_failed">فشلت إعادة التسمية: %1$s</string>
     <string name="cannot_rename_installed">لا يمكن إعادة تسمية الإصدارات المثبتة</string>
+
     <!-- Content Management -->
     <string name="content_management">إدارة المحتوى</string>
     <string name="worlds_title">العوالم</string>
@@ -290,6 +326,7 @@
     <string name="import_success">اكتمل الاستيراد بنجاح</string>
     <string name="import_failed">فشل الاستيراد</string>
     <string name="import_addon_success">تم استيراد الإضافة: حزم الموارد %1$d، وحزم السلوك %2$d</string>
+
     <!-- World Management -->
     <string name="world_size">الحجم: %s</string>
     <string name="world_last_played">آخر لعب: %s</string>
@@ -301,6 +338,7 @@
     <string name="backup">نسخ احتياطي</string>
     <string name="delete">حذف</string>
     <string name="delete_pack">حذف</string>
+
     <!-- Resource Pack Management -->
     <string name="import_resource_pack">استيراد حزمة موارد</string>
     <string name="import_behavior_pack">استيراد حزمة سلوك</string>
@@ -308,6 +346,7 @@
     <string name="delete_resource_pack">حذف حزمة الموارد</string>
     <string name="delete_skin_pack">حذف حزمة المظاهر</string>
     <string name="delete_behavior_pack">حذف حزمة السلوك</string>
+
     <!-- Content Operations -->
     <string name="confirm_delete_world">هل تريد حذف هذا العالم؟ لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="confirm_delete_resource_pack">هل تريد حذف حزمة الموارد هذه؟ لا يمكن التراجع عن هذا الإجراء.</string>
@@ -322,6 +361,7 @@
     <string name="adding_server">جارٍ إضافة الخادم…</string>
     <string name="deleting_screenshot">جارٍ حذف لقطة الشاشة…</string>
     <string name="deleting_server">جارٍ حذف الخادم…</string>
+
     <!-- World Editor -->
     <string name="edit_world">تحرير العالم</string>
     <string name="edit">تحرير</string>
@@ -337,6 +377,7 @@
     <string name="unsaved_changes">تغييرات غير محفوظة</string>
     <string name="discard_changes_message">لديك تغييرات غير محفوظة. هل تريد تجاهلها؟</string>
     <string name="discard">تجاهل</string>
+
     <!-- Custom Flat World -->
     <string name="custom_flat_world">عالم مسطح مخصص</string>
     <string name="world_name">اسم العالم</string>
@@ -368,51 +409,22 @@
         <item quantity="many">عدد الطبقات: %1$d • من الأسفل إلى الأعلى</item>
         <item quantity="other">عدد الطبقات: %1$d • من الأسفل إلى الأعلى</item>
     </plurals>
+
+    <!-- Play Store Validation -->
+    <string name="minecraft_playstore_required_title">إصدار Play Store مطلوب</string>
+    <string name="minecraft_playstore_required_message">يعمل هذا المشغل فقط مع تطبيق Minecraft الرسمي من Google Play Store. ثبّت إصدار المتجر للمتابعة.</string>
+    <string name="buy_minecraft">الحصول على Minecraft</string>
     <string name="minecraft_not_installed_title">Minecraft غير مثبتة</string>
     <string name="minecraft_not_installed_message">Minecraft غير مثبتة على جهازك. ثبّتها من Google Play Store لاستخدام هذا المشغل.</string>
     <string name="install_minecraft">تثبيت Minecraft</string>
     <string name="genuine_badge_label">لم يتم التحقق من الترخيص</string>
     <string name="invalid_license_detected_toast">تم اكتشاف نسخة Minecraft غير أصلية. تأكد من الحصول عليها من Google Play Store.</string>
+
     <string name="full_mods_title">المودات</string>
     <string name="total_mods">إجمالي المودات:</string>
     <string name="enabled_mods">المفعّلة:</string>
     <string name="add_mod">إضافة مود</string>
-    <string name="external_mods">المودات الخارجية</string>
-    <string name="external_mods_subtitle">مودات المجتمع للعبة Minecraft %1$s</string>
-    <string name="external_mods_no_version">اختر إصدار Minecraft قبل تثبيت المودات</string>
-    <string name="external_mods_search_hint">ابحث عن المودات أو المؤلفين أو الإصدارات…</string>
-    <string name="external_mods_compatible_only">المتوافقة فقط</string>
-    <string name="external_mods_all_versions">كل إصدارات Minecraft</string>
-    <string name="external_mods_sort_newest">الأحدث</string>
-    <string name="external_mods_sort_name">الاسم A–Z</string>
-    <string name="external_mods_empty">لا توجد مودات تطابق هذه المرشحات</string>
-    <string name="external_mods_load_failed">تعذر تحديث الفهرس. يتم عرض النسخة المحفوظة.</string>
-    <string name="external_mods_refresh">تحديث الفهرس</string>
-    <string name="external_mods_refreshed">تم تحديث الفهرس</string>
-    <string name="external_mods_join_discord">انضم إلى Discord الخاص بالمجتمع</string>
-    <string name="external_mods_discord_open_failed">لا يوجد تطبيق لفتح دعوة Discord</string>
-    <string name="external_mods_download">جارٍ تنزيل %1$s</string>
-    <string name="external_mods_choose_download">اختر التنزيل</string>
-    <string name="external_mods_download_file">مود %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">فشل التحقق من التنزيل</string>
-    <string name="external_mods_importing">جارٍ استيراد المود…</string>
-    <string name="external_mods_installed">تم تثبيت %1$s</string>
-    <string name="external_mods_install_failed">تعذر تثبيت %1$s: %2$s</string>
-    <string name="external_mods_open_failed">لا يوجد متصفح لفتح هذا التنزيل</string>
-    <string name="external_mods_direct_download">تنزيل مباشر</string>
-    <string name="external_mods_ad_download">تنزيل عبر إعلان</string>
-    <string name="external_mods_external_link">رابط خارجي</string>
-    <string name="external_mods_open_link">فتح الرابط</string>
-    <string name="external_mods_external_dialog_title">تنزيل خارجي</string>
-    <string name="external_mods_ad_dialog_title">تنزيل مدعوم بالإعلانات</string>
-    <string name="external_mods_external_dialog_message">يستخدم %1$s صفحة تنزيل خارج LeviLauncher.\n\n1. اضغط على فتح الرابط ونزّل ملف .levipack أو .so.\n2. عد إلى LeviLauncher وافتح المودات.\n3. اضغط على فحص.\n4. اضغط على إضافة بجوار المود الذي تريد استيراده.\n\nيفحص البحث مجلد Downloads الرئيسي فقط. انقل الملف إليه إذا حفظه المتصفح في مكان آخر.</string>
-    <string name="external_mods_ad_dialog_message">يستخدم %1$s صفحة تنزيل مدعومة بالإعلانات اختارها المطور. لا يتحكم LeviLauncher في الصفحة أو إعلاناتها.\n\n1. اضغط على فتح الرابط ونزّل ملف .levipack أو .so.\n2. عد إلى LeviLauncher وافتح المودات.\n3. اضغط على فحص.\n4. اضغط على إضافة بجوار المود المراد استيراده.\n\nيفحص البحث مجلد Downloads الرئيسي فقط. نزّل ملف المود وحده؛ لا تثبّت تطبيقات غير مرتبطة ولا تسمح بالإشعارات.</string>
-    <string name="external_mods_by_author">بواسطة %1$s</string>
-    <string name="external_mods_version">مود %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">تحديث</string>
-    <string name="external_mods_installed_button">مثبت</string>
-    <string name="external_mods_incompatible">غير متوافق</string>
+
     <!-- Mod Detail -->
     <string name="mod_detail_title">تفاصيل المود</string>
     <string name="delete_mod">إلغاء تثبيت المود</string>
@@ -444,21 +456,35 @@
     <string name="mod_config_save_failed">فشل حفظ الإعدادات</string>
     <string name="mod_config_saved">تم حفظ الإعدادات</string>
     <string name="mod_config_restart_hint">تم حفظ ملف الإعدادات والاحتفاظ بملف .backup. أعد تشغيل اللعبة أو تحميلها لتطبيق التغييرات.</string>
-    <string name="mod_config_validation_failed">فشل التحقق من الإعدادات</string>
-    <string name="mod_config_invalid_json">JSON غير صالح</string>
     <string name="mod_config_expand">توسيع</string>
     <string name="mod_config_collapse">طي</string>
-    <string name="mod_config_raw_json">تحرير JSON الخام</string>
-    <string name="mod_config_raw_json_short">JSON</string>
     <string name="mod_config_item_label">العنصر %1$s</string>
     <string name="mod_config_object_desc">مجموعة إعدادات مرتبطة</string>
     <string name="mod_config_array_desc">قائمة القيم</string>
-    <string name="mod_config_range_prefix">النطاق</string>
-    <string name="mod_config_error_number">يجب أن تكون %1$s قيمة رقمية</string>
-    <string name="mod_config_error_minimum">يجب ألا تقل %1$s عن %2$s</string>
-    <string name="mod_config_error_maximum">يجب ألا تزيد %1$s على %2$s</string>
-    <string name="mod_config_error_boolean">يجب أن تكون %1$s مفعّلة أو معطّلة</string>
-    <string name="mod_config_error_string">يجب أن تكون %1$s نصًا</string>
+    <string name="mod_config_parse_failed">لا يمكن تحرير هذا الملف: %s</string>
+    <string name="mod_config_schema_unused">لا يتم استخدام المخطط: %s</string>
+    <string name="mod_config_change_rejected">لم يتم تطبيق التغيير</string>
+    <string name="mod_config_toml_no_null">لا يمكن لملفات TOML أن تحتوي على null.</string>
+    <string name="mod_config_name_exists">يوجد إعداد باسم \"%s\" بالفعل.</string>
+    <string name="mod_config_name_empty">لا يمكن أن يكون الاسم فارغًا.</string>
+    <string name="mod_config_read_only_message">هذه القيمة للقراءة فقط.</string>
+    <string name="mod_config_edit_failed">تعذّر تطبيق التغيير.</string>
+    <string name="mod_config_invalid_number">\"%s\" ليس رقمًا صالحًا.</string>
+    <string name="mod_config_change_type">تغيير النوع</string>
+    <string name="mod_config_type_string">نص</string>
+    <string name="mod_config_type_number">رقم</string>
+    <string name="mod_config_type_boolean">تشغيل/إيقاف</string>
+    <string name="mod_config_type_object">مجموعة</string>
+    <string name="mod_config_type_array">قائمة</string>
+    <string name="mod_config_type_null">Null</string>
+    <string name="mod_config_add_member">إضافة إعداد</string>
+    <string name="mod_config_add_item">إضافة عنصر</string>
+    <string name="mod_config_member_name">الاسم</string>
+    <string name="mod_config_value_hint">القيمة</string>
+    <string name="mod_config_value">القيمة</string>
+    <string name="mod_config_discard_title">تغييرات غير محفوظة</string>
+    <string name="mod_config_discard_message">هل تريد تجاهل التغييرات غير المحفوظة؟</string>
+    <string name="mod_config_discard">تجاهل</string>
     <!-- Mod Configuration -->
     <plurals name="mod_config_files_count">
         <item quantity="zero">عدد ملفات الإعداد القابلة للتحرير: %d</item>
@@ -468,14 +494,6 @@
         <item quantity="many">عدد ملفات الإعداد القابلة للتحرير: %d</item>
         <item quantity="other">عدد ملفات الإعداد القابلة للتحرير: %d</item>
     </plurals>
-    <plurals name="mod_config_choices_count">
-        <item quantity="zero">عدد الخيارات: %d</item>
-        <item quantity="one">عدد الخيارات: %d</item>
-        <item quantity="two">عدد الخيارات: %d</item>
-        <item quantity="few">عدد الخيارات: %d</item>
-        <item quantity="many">عدد الخيارات: %d</item>
-        <item quantity="other">عدد الخيارات: %d</item>
-    </plurals>
     <plurals name="mod_config_items_count">
         <item quantity="zero">عدد العناصر: %d</item>
         <item quantity="one">عدد العناصر: %d</item>
@@ -484,9 +502,11 @@
         <item quantity="many">عدد العناصر: %d</item>
         <item quantity="other">عدد العناصر: %d</item>
     </plurals>
+
     <!-- Game Version Select Dialog -->
     <string name="game_version_select_title">اختر إصدار اللعبة</string>
     <string name="back">رجوع</string>
+
     <!-- Splash -->
     <string name="splash_logo_desc">شعار الورقة</string>
     <string name="minecraft_loading_title">جارٍ بدء Minecraft</string>
@@ -500,6 +520,7 @@
     <string name="launcher_restart_title">العودة إلى المشغل</string>
     <string name="launcher_restart_subtitle">لحظات قليلة للعودة إلى المشغل</string>
     <string name="launcher_restart_status">أوشكنا على الانتهاء…</string>
+
     <!-- Accounts & Microsoft Login -->
     <string name="accounts_title">الحسابات</string>
     <string name="microsoft_accounts">حسابات Microsoft</string>
@@ -509,6 +530,7 @@
     <string name="sign_in">تسجيل الدخول</string>
     <string name="sign_out">تسجيل الخروج</string>
     <string name="accounts_active_privilege">تم تسجيل الدخول</string>
+
     <string name="ms_login_title">حساب Microsoft</string>
     <string name="ms_login_header_subtitle">تسجيل الدخول الآمن إلى Minecraft</string>
     <string name="ms_login_starting">جارٍ بدء تسجيل الدخول إلى Microsoft…</string>
@@ -549,6 +571,7 @@
     <string name="ms_login_ssl_failed">تعذر التحقق من صفحة تسجيل الدخول الآمنة إلى Microsoft.</string>
     <string name="ms_login_state_failed">تعذر التحقق من استجابة تسجيل الدخول إلى Microsoft. ابدأ تسجيل الدخول مجددًا.</string>
     <string name="ms_login_missing_code">لم يُرجع Microsoft رمز تسجيل الدخول. ابدأ مجددًا أو استخدم تسجيل الدخول برمز الجهاز.</string>
+
     <string name="ms_set_active">تعيين كنشط</string>
     <string name="ms_delete">حذف</string>
     <string name="ms_active_badge">نشط</string>
@@ -559,9 +582,11 @@
     <string name="dialog_message_login_required">إدارة تسجيل الدخول عبر المشغل مفعّلة، لكن لا يوجد حساب مسجل الدخول. انتقل إلى الحسابات لتسجيل الدخول.</string>
     <string name="go_to_accounts">الحسابات</string>
     <string name="disable_launcher_login_and_continue">إغلاق</string>
+
     <string name="ms_feature_disabled_title">الميزة معطلة</string>
     <string name="ms_feature_disabled_desc">فعّل «تسجيل الدخول إلى Minecraft باستخدام LeviLauncher» في الإعدادات لإدارة حسابات Microsoft.</string>
     <string name="ms_activated">تم التفعيل</string>
+
     <!-- Popup labels -->
     <string name="label_current_account">الحساب الحالي</string>
     <string name="label_other_accounts">الحسابات الأخرى</string>
@@ -592,6 +617,12 @@
     <string name="foreground_service_channel">حماية Minecraft في الخلفية</string>
     <string name="foreground_service_notification_title">يتم إبقاء Minecraft نشطة</string>
     <string name="foreground_service_notification_text">وضع الخلفية في Minecraft نشط. يتم إبقاء وحدة المعالجة المركزية وإمكانية الوصول إلى الشبكة متاحتين للجلسة الحالية.</string>
+
+
+
+
+
+
     <string name="logcat_live">Logcat: <b>مباشر</b></string>
     <string name="logcat_paused">Logcat: متوقف مؤقتًا</string>
     <!-- Logcat Overlay i18n -->
@@ -605,6 +636,7 @@
     <string name="logcat_close">إغلاق</string>
     <string name="logcat_corner_bottom_left">تغيير الحجم: أسفل اليسار</string>
     <string name="logcat_corner_bottom_right">تغيير الحجم: أسفل اليمين</string>
+
     <!-- Inbuilt Mods -->
     <string name="inbuilt_mods">المودات المدمجة</string>
     <string name="inbuilt_mods_title">المودات المدمجة</string>
@@ -614,6 +646,7 @@
     <string name="inbuilt_mod_removed">تمت إزالة %s من المودات</string>
     <string name="add">إضافة</string>
     <string name="remove">إزالة</string>
+
     <!-- Inbuilt Mods -->
     <string name="inbuilt_mod_quick_drop">إسقاط سريع</string>
     <string name="inbuilt_mod_quick_drop_desc">إسقاط العناصر بسرعة</string>
@@ -663,6 +696,7 @@
     <string name="overlay_button_lock">قفل الموضع</string>
     <string name="overlay_button_lock_desc">منع السحب والتفعيل غير المقصود</string>
     <string name="settings">الإعدادات</string>
+
     <!-- Extract Structures -->
     <string name="extract_structures">استخراج الهياكل</string>
     <string name="no_structures_found">لم يتم العثور على هياكل في هذا العالم</string>
@@ -676,6 +710,7 @@
     <string name="extract">استخراج</string>
     <string name="structures_found_title">تم العثور على هياكل</string>
     <string name="structures_found_count">تم العثور على %d من الهياكل في هذا العالم</string>
+
     <!-- Mod Menu -->
     <string name="mod_menu">قائمة المودات</string>
     <string name="mod_menu_modules">الوحدات</string>
@@ -747,6 +782,7 @@
     <string name="mod_config_color_hex_hint" formatted="false">#AARRGGBB</string>
     <string name="hud_editor_drag_hint">اسحب لتحريك اللوحة</string>
     <string name="hud_editor_drag_description">محرر HUD. اسحب هذه المنطقة لتحريك اللوحة.</string>
+
     <!-- Options Editor -->
     <string name="edit_options">تحرير الخيارات</string>
     <string name="options_file_not_found">لم يتم العثور على ملف الخيارات</string>
@@ -755,6 +791,7 @@
     <string name="no_matching_options">لا توجد خيارات مطابقة</string>
     <string name="error_loading_options">خطأ في تحميل الخيارات</string>
     <string name="options_saved">تم حفظ الخيارات بنجاح</string>
+
     <!-- Quick Launch -->
     <string name="quick_launch_title">تشغيل سريع</string>
     <string name="quick_launch_subtitle">شغّل Minecraft بإجراءات محددة باستخدام بروتوكول URI</string>
@@ -782,6 +819,7 @@
     <string name="quick_launch_command_desc">تنفيذ أمر شرطة مائلة داخل اللعبة</string>
     <string name="quick_launch_custom_uri">URI مخصص</string>
     <string name="quick_launch_custom_uri_desc">أدخل URI مخصصًا من نوع minecraft://</string>
+
     <!-- Quick Launch Dialogs -->
     <string name="server_ip_hint">عنوان IP للخادم</string>
     <string name="server_port_hint">المنفذ (الافتراضي: 19132)</string>
@@ -793,6 +831,7 @@
     <string name="uri_hint">minecraft://…</string>
     <string name="custom_uri_hint">أدخل URI كاملًا من نوع minecraft://. أمثلة:\nminecraft://openStore\nminecraft://?showStoreOffer=UUID</string>
     <string name="select_tab">اختر التبويب:</string>
+
     <!-- Quick Launch Validation -->
     <string name="server_ip_required">عنوان IP للخادم مطلوب</string>
     <string name="server_details_required">اسم الخادم وعنوان IP مطلوبان</string>
@@ -801,14 +840,17 @@
     <string name="world_name_required">اسم العالم مطلوب</string>
     <string name="command_required">الأمر مطلوب</string>
     <string name="invalid_minecraft_uri">URI من نوع minecraft:// غير صالح</string>
+
     <!-- Quick Launch Actions -->
     <string name="connect">اتصال</string>
     <string name="join">انضمام</string>
     <string name="load">تحميل</string>
     <string name="execute">تنفيذ</string>
+
     <!-- Quick Actions Menu -->
     <string name="quick_launch">تشغيل سريع</string>
     <string name="quick_launch_menu_subtitle">التشغيل بإجراءات URI</string>
+
     <!-- CurseForge -->
     <string name="curseforge_title">CurseForge</string>
     <string name="curseforge_subtitle">تصفح المحتوى ونزّله</string>
@@ -818,6 +860,7 @@
     <string name="curseforge_importing">جارٍ الاستيراد…</string>
     <string name="curseforge_download_failed">فشل التنزيل</string>
     <string name="curseforge_available_files">الملفات المتاحة</string>
+
     <!-- Navigation Bar -->
     <string name="nav_launch">تشغيل</string>
     <string name="nav_download">تنزيل</string>
@@ -825,6 +868,7 @@
     <string name="nav_instances">المثيلات</string>
     <string name="nav_about">حول</string>
     <string name="nav_settings">الإعدادات</string>
+
     <string name="search_instances_hint">بحث…</string>
     <string name="instances_label">المثيلات</string>
     <string name="select_instance_title">اختر مثيلًا</string>
@@ -834,6 +878,7 @@
     <string name="tag_installed">مثبت</string>
     <string name="tag_custom">مخصص</string>
     <string name="vanilla_prefix">Vanilla %s</string>
+
     <string name="about_page_title">حول</string>
     <string name="about_subtitle">LeviLauncher — مشغل حديث للعبة Minecraft Bedrock</string>
     <string name="about_authors_title">👥 المؤلفون والمشرفون</string>
@@ -850,6 +895,7 @@
     <string name="about_contribute_desc">نرحب بالمساهمات عبر Issues أو Pull Requests لتحسين LeviLauncher.</string>
     <string name="about_issues">مشكلة</string>
     <string name="about_star_fork">نجمة / تفرع</string>
+
     <string-array name="launcher_tips">
         <item>تتيح لك الإعدادات ضبط السمة والألوان والخلفية وخيارات المظهر الأخرى بما يناسب إعداداتك.</item>
         <item>LeviLauncher مفتوح المصدر. استخدم GitHub Issues للإبلاغ عن المشكلات أو اقتراح التحسينات.</item>
@@ -866,7 +912,6 @@
         <item>غيّر أيقونة النسخة المثبتة من إعداداتها.</item>
         <item>أضف نجمة للوحدات في قائمة التعديلات لتجدها ضمن المفضلة.</item>
         <item>اسحب عنوان قائمة التعديلات لنقلها، أو اسحب زاويتها السفلية اليمنى لتغيير حجمها.</item>
-        <item>استخدم خيار المتوافقة فقط في التعديلات الخارجية لتصفية التعديلات حسب إصدار Minecraft لديك.</item>
         <item>أنشئ نسخة احتياطية من عالمك قبل تعديل بيانات NBT الخاصة به.</item>
     </string-array>
     <!-- Personalization -->
@@ -884,8 +929,10 @@
     <string name="bg_image_brightness_value">%1$d%%</string>
     <string name="select_image">اختر صورة</string>
     <string name="clear">مسح</string>
+
     <string name="unsupported_version_title">إصدار غير مدعوم</string>
     <string name="unsupported_version_msg">لا يدعم هذا المشغل إصدارات Minecraft الأقدم من 1.21.80.</string>
+
     <!-- Generic UI strings added during localization cleanup -->
     <string name="close">إغلاق</string>
     <string name="previous">السابق</string>
@@ -936,6 +983,7 @@
     <string name="custom_color_hint">#RRGGBB أو R,G,B</string>
     <string name="screenshot_name_placeholder">اسم لقطة الشاشة</string>
     <string name="screenshot_date_placeholder">التاريخ: 2024-01-01 12:00:00</string>
+
     <!-- More Buttons editor -->
     <string name="more_buttons_intro">أنشئ أزرار شاشة بأسلوب Minecraft، يعيّن كل منها مفتاحًا واحدًا فقط. لا تشغّل الأزرار وحدات ماكرو أو تسلسلات مفاتيح أو تكرارًا تلقائيًا أو نقرًا تلقائيًا.</string>
     <string name="more_buttons_add_button">إضافة زر</string>
@@ -993,6 +1041,8 @@
     <string name="more_buttons_save_failed">تعذر حفظ هذا الزر.</string>
     <string name="more_buttons_no_svg_selected">لم يتم اختيار SVG</string>
     <string name="more_buttons_default_name">زر</string>
+
+
     <!-- Hotbar Slot -->
     <string name="inbuilt_mod_hotbar_slot">خانة شريط الأدوات</string>
     <string name="inbuilt_mod_hotbar_slot_desc">يضيف أزرارًا منفصلة من 1 إلى 9 لاختيار خانات شريط الأدوات</string>

@@ -105,7 +105,7 @@
     <string name="pkg_err_cause_corrupt">다운로드 파일이 손상되었거나 불완전합니다. 패키지 관리자 설정에서 캐시를 지우고 다시 시도하세요.</string>
 
     <!-- Browse and package screens (PackagesActivity, BrowseFragment, PackageActivity, InstallDialog) -->
-    <string name="pkg_title_mods">LeviMC 모드</string>
+    <string name="pkg_title_mods">LeviMC</string>
     <string name="pkg_tab_browse">탐색</string>
     <string name="pkg_tab_installed">설치됨</string>
     <string name="pkg_tab_details">세부 정보</string>
@@ -128,7 +128,6 @@
     <string name="pkg_ll_all_versions">모든 LeviLamina 버전</string>
     <string name="pkg_sort_by">정렬 기준</string>
     <string name="pkg_sort_relevance">관련성</string>
-    <string name="pkg_sort_stars">스타</string>
     <string name="pkg_sort_updated">업데이트됨</string>
     <string name="pkg_sort_newest">최신순</string>
     <string name="pkg_license_permissive">허용적 라이선스</string>
@@ -145,6 +144,10 @@
     <plurals name="pkg_filters_show_results">
         <item quantity="other">결과 %d개 표시</item>
     </plurals>
+    <string name="pkg_filters_category">카테고리</string>
+    <string name="pkg_category_mod">모드</string>
+    <string name="pkg_category_modpack">모드팩</string>
+    <string name="pkg_modpack_mark">모드팩</string>
     <string name="pkg_filters_tags">태그</string>
     <string name="pkg_filters_other_tags">기타 태그</string>
     <string name="pkg_filters_tags_hint">태그를 탭하여 포함하고 다시 탭하여 제외한 뒤 한 번 더 탭하여 해제하세요.</string>
@@ -175,7 +178,6 @@
     <string name="pkg_no_description">설명 없음</string>
     <string name="pkg_view_details">%1$s 세부 정보 보기</string>
     <string name="pkg_open_project">프로젝트 페이지 열기</string>
-    <string name="pkg_page_of">%1$d / %2$d 페이지</string>
     <string name="pkg_page_prev">이전</string>
     <string name="pkg_page_next">다음</string>
 
@@ -232,6 +234,17 @@
     <string name="pkg_notice_ll_missing">이 인스턴스에 LeviLamina가 설치되지 않았습니다. 로더로 이동을 눌러 인스턴스 설정의 로더에서 먼저 설치하세요.</string>
     <string name="pkg_notice_ll_incompatible">설치된 LeviLamina 버전 %1$s은(는) 이 패키지와 호환되지 않습니다. 먼저 수동으로 LeviLamina를 조정하세요.</string>
     <string name="pkg_notice_game_incompatible">버전 %1$s은(는) 게임 버전 %2$s과(와) 호환되지 않습니다.</string>
+    <string name="pkg_file_title_modpack">%1$s · 모드팩</string>
+    <string name="pkg_notice_new_instance">%1$s은(는) Minecraft %2$s + LeviLamina %3$s에서 실행됩니다. 해당 게임 버전의 새 인스턴스에서 실행할 수 있습니다.</string>
+    <string name="pkg_notice_new_instance_sign_in">게임을 다운로드하려면 Google Play 로그인이 필요합니다.</string>
+    <string name="pkg_action_new_instance">Minecraft %1$s 새 인스턴스</string>
+    <string name="pkg_new_instance_sign_in_redirect">다운로드 페이지에서 Google Play에 로그인해 게임을 다운로드한 뒤 다시 시도하세요.</string>
+    <string name="pkg_new_instance_title">모드팩용 Minecraft %1$s</string>
+    <string name="pkg_new_instance_downloading">게임을 다운로드하는 중…</string>
+    <string name="pkg_new_instance_importing">인스턴스를 만드는 중…</string>
+    <string name="pkg_new_instance_failed">인스턴스를 만들 수 없습니다: %1$s</string>
+    <string name="pkg_new_instance_done">인스턴스 %1$s을(를) 만들고 모드팩을 설치했습니다.</string>
+    <string name="pkg_new_instance_package_failed">인스턴스 %1$s을(를) 만들었지만 설치에 실패했습니다: %2$s</string>
     <string name="pkg_notice_no_android_build">이 버전에는 Android 빌드가 없으며 %1$s용으로만 게시되었습니다.</string>
     <string name="pkg_notice_platform_unspecified">이 버전은 플랫폼을 명시하지 않습니다. Android에서 작동하지 않는 Windows 전용 파일이 포함될 수 있습니다.</string>
     <string name="pkg_notice_package_state_failed">설치된 버전을 읽을 수 없습니다: %1$s</string>
@@ -424,4 +437,40 @@
     <string name="pkg_settings_catalog_refresh">지금 카탈로그 새로 고침</string>
     <string name="pkg_settings_catalog_refreshing">새로 고치는 중…</string>
     <string name="pkg_settings_catalog_refreshed">패키지 목록 갱신 완료: %1$d개</string>
+    <!-- Modpack export and import (LiteLDev/LeviLauncher#311) -->
+    <string name="pkg_modpack_export_title">모드팩으로 내보내기</string>
+    <string name="pkg_modpack_export_desc">이 인스턴스를 ZIP 파일 하나로 공유합니다: 모드 버전, 설정, 팩, 월드(게임 파일 제외).</string>
+    <string name="pkg_modpack_export_button">내보내기</string>
+    <string name="pkg_modpack_export_name">이름</string>
+    <string name="pkg_modpack_export_id">ID</string>
+    <string name="pkg_modpack_export_version">버전</string>
+    <string name="pkg_modpack_export_section_deps">종속성(가져올 때 다운로드)</string>
+    <string name="pkg_modpack_export_section_configs">모드 설정</string>
+    <string name="pkg_modpack_export_section_mods">직접 추가한 모드</string>
+    <string name="pkg_modpack_export_section_local">로컬 패키지</string>
+    <string name="pkg_modpack_export_section_packs">팩</string>
+    <string name="pkg_modpack_export_section_worlds">월드</string>
+    <string name="pkg_modpack_export_required">필수</string>
+    <string name="pkg_modpack_export_total">공유할 파일: %1$s</string>
+    <string name="pkg_modpack_export_kind_modpack">모드팩: 가져오면 LeviLamina %1$s가 설치된 새 인스턴스를 만듭니다.</string>
+    <string name="pkg_modpack_export_kind_content">콘텐츠 팩: LeviLamina가 없어 어떤 게임 버전의 인스턴스에도 설치할 수 있습니다.</string>
+    <string name="pkg_modpack_export_no_isolation">이 인스턴스는 월드와 팩을 다른 인스턴스와 공유하므로 내보내지 않습니다. 버전 격리를 켜면 내보낼 수 있습니다.</string>
+    <string name="pkg_modpack_export_invalid">올바른 패키지가 아닙니다: %1$s</string>
+    <string name="pkg_modpack_export_reading">인스턴스를 읽는 중…</string>
+    <string name="pkg_modpack_export_writing">모드팩을 쓰는 중…</string>
+    <string name="pkg_modpack_export_done_title">모드팩을 내보냈습니다</string>
+    <string name="pkg_modpack_export_done_body">%1$s을(를) 저장했습니다.</string>
+    <string name="pkg_modpack_export_share">공유</string>
+    <string name="pkg_modpack_export_failed">내보내기 실패: %1$s</string>
+    <string name="pkg_modpack_export_nothing">이 인스턴스에는 공유할 항목이 없습니다.</string>
+    <string name="pkg_modpack_import_title">패키지 가져오기</string>
+    <string name="pkg_modpack_import_reading">파일을 읽는 중…</string>
+    <string name="pkg_modpack_import_failed">이 파일을 가져올 수 없습니다: %1$s</string>
+    <string name="pkg_modpack_import_no_entry">이 기기(client, %1$s)용 항목이 없습니다.</string>
+    <string name="pkg_modpack_import_no_levilamina">모드팩이지만 LeviLamina에 의존하지 않습니다.</string>
+    <string name="pkg_modpack_import_no_game">다운로드 페이지에 LeviLamina %1$s를 실행할 수 있는 Minecraft 정식 버전이 없습니다.</string>
+    <string name="pkg_modpack_import_modpack_body">%1$s은(는) 모드팩입니다. Minecraft %2$s의 새 인스턴스에 LeviLamina %3$s와 함께 설정됩니다.</string>
+    <string name="pkg_modpack_import_create">인스턴스 만들기</string>
+    <string name="pkg_modpack_import_no_instance">설치할 인스턴스가 없습니다.</string>
+    <string name="pkg_modpack_import_choose_title">%1$s 설치 위치</string>
 </resources>

@@ -1,6 +1,8 @@
 package org.levimc.launcher.core.packages.engine;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.fail;
@@ -111,6 +113,53 @@ public class ManifestTest {
                 fail("accepted:\n" + s);
             } catch (PackageException e) {
                 assertEquals(PackageException.Kind.INVALID_PACKAGE, e.kind);
+            }
+        }
+    }
+
+    @Test
+    public void readsTheModpackVirtualDependency() throws Exception {
+        String head = "format = 4\nid = \"github.com/a/b\"\nversion = \"1.0.0\"\n[[variants.\"\"]]\nside = \"client\"\nplatform = \"android-arm64\"\n";
+        Manifest.Entry e = parse(head + "deps = { \"@modpack\" = \"*\", \"github.com/x/y\" = \"^1.0.0\" }").entry("", "client", "android-arm64");
+        assertTrue(e.modpack);
+        assertEquals(java.util.Collections.singletonMap("github.com/x/y", "^1.0.0"), e.deps);
+        assertFalse(parse(head + "deps = { \"github.com/x/y\" = \"*\" }").entry("", "client", "android-arm64").modpack);
+        for (String bad : new String[] {"\"@modpack\" = \"^1.0.0\"", "\"@Modpack\" = \"*\"", "\"@foo\" = \"*\""}) {
+            try {
+                parse(head + "deps = { " + bad + " }");
+                fail("accepted " + bad);
+            } catch (PackageException ex) {
+                assertEquals(PackageException.Kind.INVALID_PACKAGE, ex.kind);
+            }
+        }
+    }
+
+    @Test
+    public void readsEmbeddedAssets() throws Exception {
+        String head = "format = 4\nid = \"modpack.local/p\"\nversion = \"1.0.0\"\n[[variants.\"\"]]\nside = \"client\"\nplatform = \"android-arm64\"\n";
+        Manifest.Entry e = parse(head + "assets = [{ type = \"mcpack\", src = \"content/packs/a.mcpack\" },"
+                + " { type = \"mcworld\", urls = [\"https://example.com/w.mcworld\"] }, { type = \"mcaddon\", src = \"a.mcaddon\" },"
+                + " { type = \"mcmod\", src = \"mods/m.zip\" }]").entry("", "client", "android-arm64");
+        assertEquals("content/packs/a.mcpack", e.assets.get(0).src);
+        assertTrue(e.assets.get(0).embedded() && e.assets.get(0).bedrock() && e.assets.get(0).urls.isEmpty());
+        assertFalse(e.assets.get(1).embedded());
+        assertEquals("https://example.com/w.mcworld", e.assets.get(1).urls.get(0));
+        assertTrue(e.hasPacks());
+        assertEquals("mods/m.zip", e.mcmod().src);
+        String[] bad = {
+                "{ type = \"mcpack\" }", // neither
+                "{ type = \"mcpack\", src = \"a.mcpack\", urls = [\"https://example.com/a\"] }", // both
+                "{ type = \"mcworld\", src = \"worlds/\" }", "{ type = \"mcworld\", src = \"w/*.mcworld\" }",
+                "{ type = \"mcworld\", src = \"w[1].mcworld\" }", "{ type = \"mcworld\", src = \"\" }",
+                "{ type = \"mcworld\", src = \"/w.mcworld\" }", "{ type = \"mcworld\", src = \"../w.mcworld\" }",
+                "{ type = \"mcpack\", src = \"a.mcpack\", place = [{ src = \"a\", dest = \"b\" }] }",
+                "{ type = \"zip\", src = \"a.zip\" }", "{ type = \"skin\", urls = [\"https://example.com/a\"] }"};
+        for (String asset : bad) {
+            try {
+                parse(head + "assets = [" + asset + "]");
+                fail("accepted " + asset);
+            } catch (PackageException ex) {
+                assertEquals(PackageException.Kind.INVALID_PACKAGE, ex.kind);
             }
         }
     }

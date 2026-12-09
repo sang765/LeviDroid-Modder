@@ -17,7 +17,7 @@
     <string name="home_view_all">Показать всё</string>
     <string name="home_mods_empty">Моды ещё не установлены</string>
     <string name="home_mods_none_enabled">Нет включённых модов</string>
-    <string name="home_content_download">Загрузка контента</string>
+    <string name="home_content_download">Центр ресурсов</string>
     <string name="home_launch_options">Другие параметры запуска</string>
     <string name="content_import_preparing">Подготовка импорта в Minecraft…</string>
     <string name="content_import_failed">Не удалось подготовить импорт: %1$s</string>
@@ -152,8 +152,7 @@
     <string name="crumb_instance_settings">Настройки экземпляра</string>
     <string name="crumb_content">Управление контентом</string>
     <string name="crumb_mods">Моды</string>
-    <string name="crumb_levimc_mods">Моды LeviMC</string>
-    <string name="crumb_external_mods">Внешние моды</string>
+    <string name="crumb_levimc_mods">LeviMC</string>
     <string name="crumb_settings">Настройки</string>
     <string name="crumb_about">О приложении</string>
     <string name="crumb_news">Новости лаунчера</string>
@@ -233,7 +232,6 @@
     <string name="catalog_cf_downloads">Скачиваний: %1$s</string>
     <string name="catalog_cf_no_results">Ничего не найдено</string>
     <string name="catalog_view">Открыть</string>
-    <string name="catalog_order">Порядок</string>
     <string name="catalog_instance_tag">Экземпляр: %1$s</string>
     <string name="mods_empty_levimc">Моды LeviMC не установлены</string>
     <string name="mods_empty_levimc_help">Здесь отображаются моды, установленные из LeviMC. Откройте «Найти моды» для просмотра каталога.</string>
@@ -255,10 +253,6 @@
     <string name="mods_empty">Моды не установлены</string>
     <string name="mods_empty_filtered">Нет модов, соответствующих фильтрам</string>
     <string name="mods_sort_by_name">Сортировать по имени</string>
-    <string name="mods_external_join">Присоединиться к сообществу</string>
-    <string name="mods_external_compatible">Только совместимые</string>
-    <string name="mods_external_sort">Порядок: %1$s</string>
-    <string name="mods_external_author">Автор: %1$s</string>
     <string name="mods_status_disabled">Выключено</string>
     <string name="mods_sort">Сортировка модов</string>
     <string name="mods_sort_load_order">Порядок загрузки</string>
@@ -369,7 +363,6 @@
     <string name="mw_count_enabled">Включено: %1$d</string>
     <string name="mw_module_config_hint">Нажмите на модуль для настройки</string>
     <string name="mw_menu_size_hint">Перетащите заголовок для перемещения · Угол — размер</string>
-    <string name="external_mods_results">Показано: %1$d из %2$d</string>
     <string name="options_editor_subtitle">Измените параметры Minecraft и сохраните изменения.</string>
     <string name="options_editor_results">Показано: %1$d из %2$d</string>
     <string name="options_editor_value_for">Значение для %1$s</string>
@@ -409,8 +402,6 @@
     <string name="catalog_cf_game_version">Версия игры</string>
     <string name="catalog_cf_all_versions">Все версии</string>
     <string name="catalog_cf_sort_name">Название</string>
-    <string name="catalog_order_desc">По убыванию</string>
-    <string name="catalog_order_asc">По возрастанию</string>
     <string name="catalog_retry">Повторить</string>
     <string name="mods_ingame_menu">Внутриигровое меню модов</string>
     <string name="mods_filter_all">Все</string>
