@@ -145,15 +145,9 @@
     <string name="delete_account_confirm">Bu hesabı silmek istediğinizden emin misiniz?</string>
 
 
-    <string name="new_version_found">Yeni sürüm bulundu: %1$s</string>
-    <string name="update_question">En son sürümü indirip yüklemek istiyor musunuz?</string>
-    <string name="download_update">Güncellemeyi İndir</string>
-    <string name="ignore_this_version">Bu sürümü yoksay</string>
-    <string name="update_progress">İndirme ilerlemesi: %1$d%%</string>
     <string name="update_failed">İndirme başarısız: %1$s</string>
     <string name="install_failed">Güncelleme yüklenemiyor: %1$s</string>
     <string name="already_latest_version">Zaten en son sürüm (%1$s)</string>
-    <string name="version_ignored">Bu sürüm yoksayıldı</string>
     <string name="downloading_update">Güncelleme indiriliyor…</string>
 
     <string name="repair_libs_in_progress">Oyun kütüphane dosyaları onarılıyor…</string>
@@ -407,9 +401,6 @@
     </plurals>
 
     <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Play Store Sürümü Gerekli</string>
-    <string name="minecraft_playstore_required_message">Bu başlatıcı yalnızca Google Play Store\'daki resmi Minecraft uygulamasıyla çalışır. Devam etmek için Play Store sürümünü yükleyin.</string>
-    <string name="buy_minecraft">Minecraft\'ı Edin</string>
     <string name="minecraft_not_installed_title">Minecraft Yüklü Değil</string>
     <string name="minecraft_not_installed_message">Cihazınızda Minecraft yüklü değil. Bu başlatıcıyı kullanmak için Google Play Store\'dan yükleyin.</string>
     <string name="install_minecraft">Minecraft\'ı Yükle</string>

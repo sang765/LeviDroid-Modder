@@ -145,15 +145,9 @@
     <string name="delete_account_confirm">이 계정을 삭제하시겠습니까?</string>
 
 
-    <string name="new_version_found">새 버전 발견: %1$s</string>
-    <string name="update_question">최신 버전을 다운로드하고 설치하시겠습니까?</string>
-    <string name="download_update">업데이트 다운로드</string>
-    <string name="ignore_this_version">이 버전 무시</string>
-    <string name="update_progress">다운로드 진행률: %1$d%%</string>
     <string name="update_failed">다운로드 실패: %1$s</string>
     <string name="install_failed">업데이트 설치 실패: %1$s</string>
     <string name="already_latest_version">이미 최신 버전입니다 (%1$s)</string>
-    <string name="version_ignored">이 버전을 무시했습니다.</string>
     <string name="downloading_update">업데이트 다운로드 중…</string>
 
     <string name="repair_libs_in_progress">게임 라이브러리 파일 복구 중…</string>
@@ -406,9 +400,6 @@
     </plurals>
 
     <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Play Store 버전 필요</string>
-    <string name="minecraft_playstore_required_message">이 런처는 Google Play Store의 공식 Minecraft 앱에서만 작동합니다. 계속하려면 Play Store 버전을 설치하세요.</string>
-    <string name="buy_minecraft">Minecraft 받기</string>
     <string name="minecraft_not_installed_title">Minecraft가 설치되지 않음</string>
     <string name="minecraft_not_installed_message">기기에 Minecraft가 설치되어 있지 않습니다. 이 런처를 사용하려면 Google Play Store에서 설치하세요.</string>
     <string name="install_minecraft">Minecraft 설치</string>

@@ -145,15 +145,9 @@
     <string name="delete_account_confirm">¿Seguro que quieres eliminar esta cuenta?</string>
 
 
-    <string name="new_version_found">Nueva versión encontrada: %1$s</string>
-    <string name="update_question">¿Quieres descargar e instalar la última versión?</string>
-    <string name="download_update">Descargar actualización</string>
-    <string name="ignore_this_version">Ignorar esta versión</string>
-    <string name="update_progress">Progreso de descarga: %1$d%%</string>
     <string name="update_failed">Descarga fallida: %1$s</string>
     <string name="install_failed">No se puede instalar la actualización: %1$s</string>
     <string name="already_latest_version">Ya tienes la última versión (%1$s)</string>
-    <string name="version_ignored">Esta versión ha sido ignorada</string>
     <string name="downloading_update">Descargando actualización…</string>
 
     <string name="repair_libs_in_progress">Reparando archivos de bibliotecas del juego…</string>
@@ -407,9 +401,6 @@
     </plurals>
 
     <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Se requiere versión de Play Store</string>
-    <string name="minecraft_playstore_required_message">Este launcher solo funciona con la app oficial de Minecraft desde Google Play Store. Por favor instálala para continuar.</string>
-    <string name="buy_minecraft">Obtener Minecraft</string>
     <string name="minecraft_not_installed_title">Minecraft no instalado</string>
     <string name="minecraft_not_installed_message">Minecraft no está instalado en tu dispositivo. Por favor instálalo desde Google Play Store para usar este launcher.</string>
     <string name="install_minecraft">Instalar Minecraft</string>

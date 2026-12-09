@@ -145,15 +145,9 @@
     <string name="delete_account_confirm">هل أنت متأكد من حذف هذا الحساب؟</string>
 
 
-    <string name="new_version_found">تم العثور على إصدار جديد: %1$s</string>
-    <string name="update_question">هل تريد تنزيل أحدث إصدار وتثبيته؟</string>
-    <string name="download_update">تنزيل التحديث</string>
-    <string name="ignore_this_version">تجاهل هذا الإصدار</string>
-    <string name="update_progress">تقدم التنزيل: %1$d%%</string>
     <string name="update_failed">فشل التنزيل: %1$s</string>
     <string name="install_failed">تعذر تثبيت التحديث: %1$s</string>
     <string name="already_latest_version">أنت تستخدم أحدث إصدار (%1$s)</string>
-    <string name="version_ignored">تم تجاهل هذا الإصدار</string>
     <string name="downloading_update">جارٍ تنزيل التحديث…</string>
 
     <string name="repair_libs_in_progress">جارٍ إصلاح ملفات مكتبات اللعبة…</string>
@@ -411,9 +405,6 @@
     </plurals>
 
     <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">إصدار Play Store مطلوب</string>
-    <string name="minecraft_playstore_required_message">يعمل هذا المشغل فقط مع تطبيق Minecraft الرسمي من Google Play Store. ثبّت إصدار المتجر للمتابعة.</string>
-    <string name="buy_minecraft">الحصول على Minecraft</string>
     <string name="minecraft_not_installed_title">Minecraft غير مثبتة</string>
     <string name="minecraft_not_installed_message">Minecraft غير مثبتة على جهازك. ثبّتها من Google Play Store لاستخدام هذا المشغل.</string>
     <string name="install_minecraft">تثبيت Minecraft</string>

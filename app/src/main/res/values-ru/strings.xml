@@ -145,15 +145,9 @@
     <string name="delete_account_confirm">Вы уверены, что хотите удалить эту учётную запись?</string>
 
 
-    <string name="new_version_found">Найдена новая версия: %1$s</string>
-    <string name="update_question">Вы хотите скачать и установить последнюю версию?</string>
-    <string name="download_update">Скачать обновление</string>
-    <string name="ignore_this_version">Игнорировать эту версию</string>
-    <string name="update_progress">Прогресс скачивания: %1$d%%</string>
     <string name="update_failed">Не удалось скачать: %1$s</string>
     <string name="install_failed">Не удалось установить обновление: %1$s</string>
     <string name="already_latest_version">Уже последняя версия (%1$s)</string>
-    <string name="version_ignored">Эта версия была проигнорирована</string>
     <string name="downloading_update">Скачивание обновления…</string>
 
     <string name="repair_libs_in_progress">Восстановление файлов библиотеки игры…</string>
@@ -409,9 +403,6 @@
     </plurals>
 
     <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Требуется версия из Play Маркета</string>
-    <string name="minecraft_playstore_required_message">Этот лаунчер работает только с официальным приложением Minecraft из Google Play Маркета. Пожалуйста, установите версию из Play Маркета, чтобы продолжить.</string>
-    <string name="buy_minecraft">Получить Minecraft</string>
     <string name="minecraft_not_installed_title">Minecraft не установлен</string>
     <string name="minecraft_not_installed_message">Похоже, что Minecraft не установлен на вашем устройстве. Пожалуйста, установите его из Google Play Маркета, чтобы использовать этот лаунчер.</string>
     <string name="install_minecraft">Установить Minecraft</string>

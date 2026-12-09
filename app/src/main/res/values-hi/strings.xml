@@ -145,15 +145,9 @@
     <string name="delete_account_confirm">क्या आप वाकई यह खाता हटाना चाहते हैं?</string>
 
 
-    <string name="new_version_found">नया संस्करण मिला: %1$s</string>
-    <string name="update_question">क्या आप नवीनतम संस्करण डाउनलोड और इंस्टॉल करना चाहते हैं?</string>
-    <string name="download_update">अपडेट डाउनलोड करें</string>
-    <string name="ignore_this_version">इस संस्करण को अनदेखा करें</string>
-    <string name="update_progress">डाउनलोड प्रगति: %1$d%%</string>
     <string name="update_failed">डाउनलोड विफल: %1$s</string>
     <string name="install_failed">अपडेट इंस्टॉल करने में असमर्थ: %1$s</string>
     <string name="already_latest_version">पहले से ही नवीनतम संस्करण (%1$s)</string>
-    <string name="version_ignored">इस संस्करण को अनदेखा कर दिया गया है</string>
     <string name="downloading_update">अपडेट डाउनलोड हो रहा है…</string>
 
     <string name="repair_libs_in_progress">गेम लाइब्रेरी फ़ाइलों की मरम्मत हो रही है…</string>
@@ -407,9 +401,6 @@
     </plurals>
 
     <!-- Play Store Validation -->
-    <string name="minecraft_playstore_required_title">Play Store संस्करण आवश्यक है</string>
-    <string name="minecraft_playstore_required_message">यह लॉन्चर केवल Google Play Store से आधिकारिक Minecraft ऐप के साथ काम करता है। कृपया जारी रखने के लिए Play Store संस्करण इंस्टॉल करें।</string>
-    <string name="buy_minecraft">Minecraft प्राप्त करें</string>
     <string name="minecraft_not_installed_title">Minecraft इंस्टॉल नहीं है</string>
     <string name="minecraft_not_installed_message">आपके डिवाइस पर Minecraft इंस्टॉल नहीं है। कृपया इस लॉन्चर का उपयोग करने के लिए इसे Google Play Store से इंस्टॉल करें।</string>
     <string name="install_minecraft">Minecraft इंस्टॉल करें</string>
