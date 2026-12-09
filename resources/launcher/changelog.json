@@ -1,27 +1,53 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.2-modder.3",
-  "summary": "Two rough edges smoothed out: the update screens no longer let the camera notch clip their content, and Settings now says so when Discord Rich Presence needs a re-login instead of quietly dropping the session.",
+  "headline": "LeviLauncher Modder v1.7.3-modder.1",
+  "summary": "Upstream v1.7.3 brings modpacks: export an instance as one and install one into a fresh instance of the right game version. Mod configuration is now edited as a tree checked against its JSON Schema, the Marketplace follows the shared LeviMC spec, and inbuilt mods support Minecraft 26.70.",
   "sections": [
     {
-      "title": "Update screen",
+      "title": "Modpacks",
       "items": [
         {
-          "text": "The update prompt and the update details screen keep their content clear of the camera notch in landscape, instead of letting the left card sit under it.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/bb01fd587dc58a924115803c5be47f8b27f2c2a1"
+          "text": "Export an instance as a modpack and import one back, so a whole setup travels as a single file.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/c08f72e9473919a53d9d177132b036317be6af78"
+        },
+        {
+          "text": "Installing a modpack creates a new instance on the game version it runs on, instead of dropping its files into whichever version happens to be selected.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/45092af6d21666623de641c502a0934a229688bc"
         }
       ]
     },
     {
-      "title": "Settings",
+      "title": "Mod configuration",
       "items": [
         {
-          "text": "When the Discord session can no longer be refreshed, Settings shows a warning under the Rich Presence toggle with a \"Log in again\" button, instead of leaving you with a toggle that silently does nothing.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/ff03dcb04a7d3b582971c762296ae25d753188ce"
+          "text": "Configuration files of a mod are edited as a tree, described and checked by their JSON Schema, so a value that would break the file is refused before it is written.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/114d219bedd638343e23ed0678af8b5fb8ee815f"
+        }
+      ]
+    },
+    {
+      "title": "Marketplace",
+      "items": [
+        {
+          "text": "The Marketplace follows the shared LeviMC spec, and Content Download is now the Resource Hub with LeviMC listed before CurseForge.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/a12add0e00bae1ee7ae6fc8aee8776c69cf751bc"
         },
         {
-          "text": "A dropped Discord connection because of a flaky network reconnects on its own and does not ask you to log in again; only an expired or revoked session does.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/ff03dcb04a7d3b582971c762296ae25d753188ce"
+          "text": "The catalogue reads version 5, and a tooth.json's legacy client variants no longer show up as if they were versions you could install.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/dd42d5ae8f7a4bc99549e32ff053f40b2f75768a"
+        }
+      ]
+    },
+    {
+      "title": "In-game menu",
+      "items": [
+        {
+          "text": "Inbuilt mods and the in-game menu support Minecraft 26.70, with signature rules updated so the menu keeps opening on that build.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/661f766477666dc4123f7a5b3862c86c580dc063"
+        },
+        {
+          "text": "Overlay buttons are drawn inside the game window instead of spilling over its edge.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/e7f8879e870bd6b0aaf2aaa67a4417cf9f7c67d9"
         }
       ]
     },
@@ -29,7 +55,8 @@
       "title": "Modder",
       "items": [
         {
-          "text": "The fork keeps its own theme system, its Vietnamese and Indonesian locale wording, and the background service policy tuned for MIUI devices."
+          "text": "The fork keeps its external mods catalog, its Xbox friends card and its theme system, and its Vietnamese wording stays the one you read.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/1dc7782b9e4db2169c0669e88e315eb49b6bc092"
         }
       ]
     }
