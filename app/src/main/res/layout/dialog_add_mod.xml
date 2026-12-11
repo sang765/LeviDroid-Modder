@@ -138,6 +138,8 @@
                 android:textColor="@color/text_secondary"
                 android:fontFamily="@font/misans" />
         </LinearLayout>
+    </LinearLayout>
+
     <LinearLayout
         android:id="@+id/import_option_folder"
         android:layout_width="match_parent"
