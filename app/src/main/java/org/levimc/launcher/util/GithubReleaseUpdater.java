@@ -1,24 +1,17 @@
 package org.levimc.launcher.util;
 
-import android.app.DownloadManager;
-import android.database.Cursor;
-import android.os.Environment;
-import org.levimc.launcher.ui.activities.UpdateInstallActivity;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.zip.ZipFile;
-import org.json.JSONArray;
-import org.json.JSONObject;
-import java.util.Locale;
 import android.app.Activity;
+import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
+import android.os.Environment;
 import android.util.Log;
 import android.widget.Toast;
-
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.core.content.FileProvider;
 
@@ -27,10 +20,14 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.packages.engine.SemVer;
 import org.levimc.launcher.settings.FeatureSettings;
+import org.levimc.launcher.ui.activities.UpdateDetailsActivity;
+import org.levimc.launcher.ui.activities.UpdateInstallActivity;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
 
 import java.io.File;
@@ -38,11 +35,14 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.TimeUnit;
-
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.zip.ZipFile;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
+import rikka.shizuku.Shizuku;
 
 public class GithubReleaseUpdater {
     private static final String TAG = "GithubReleaseUpdater";
