@@ -439,7 +439,10 @@ public class ModsFullscreenActivity extends BaseActivity {
             applyFilters();
         });
         // Swiping a mod away deletes it. The load order is not edited by hand: dependencies first, then by name.
-        ItemTouchHelper.SimpleCallback callback = new ItemTouchHelper.SimpleCallback(0, ItemTouchHelper.LEFT) {
+        ItemTouchHelper.SimpleCallback callback = new ItemTouchHelper.SimpleCallback(
+                ItemTouchHelper.UP | ItemTouchHelper.DOWN, ItemTouchHelper.LEFT) {
+            private RecyclerView.ViewHolder reorderedHolder;
+
             @Override
             public boolean onMove(@NonNull RecyclerView recycler, @NonNull RecyclerView.ViewHolder from,
                                   @NonNull RecyclerView.ViewHolder to) {

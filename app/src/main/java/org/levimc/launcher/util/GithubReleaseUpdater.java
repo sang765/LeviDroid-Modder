@@ -1,14 +1,21 @@
 package org.levimc.launcher.util;
 
-import android.app.Activity;
 import android.app.DownloadManager;
+import android.database.Cursor;
+import android.os.Environment;
+import org.levimc.launcher.ui.activities.UpdateInstallActivity;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.zip.ZipFile;
+import org.json.JSONArray;
+import org.json.JSONObject;
+import java.util.Locale;
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
-import android.os.Environment;
 import android.util.Log;
 import android.widget.Toast;
 
@@ -20,26 +27,18 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 
-import org.json.JSONArray;
-import org.json.JSONObject;
 import org.levimc.launcher.R;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.packages.engine.SemVer;
 import org.levimc.launcher.settings.FeatureSettings;
-import org.levimc.launcher.ui.activities.UpdateDetailsActivity;
-import org.levimc.launcher.ui.activities.UpdateInstallActivity;
-
-import rikka.shizuku.Shizuku;
+import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
 
 import java.io.File;
 import java.io.IOException;
-import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.atomic.AtomicBoolean;
 
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
@@ -63,18 +62,10 @@ public class GithubReleaseUpdater {
     private final OkHttpClient client = new OkHttpClient.Builder()
             .connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build();
     private ActivityResultLauncher<Intent> permissionResultLauncher;
-    private final AtomicBoolean UPDATE_FLOW_ACTIVE = new AtomicBoolean(false);
+    private static final AtomicBoolean UPDATE_FLOW_ACTIVE = new AtomicBoolean(false);
     private final AtomicBoolean DOWNLOAD_ACTIVE = new AtomicBoolean(false);
     private volatile long downloadId = -1L;
     private static final long PROGRESS_INTERVAL_MS = 250;
-
-    public interface DownloadListener {
-        void onProgress(long downloaded, long total);
-
-        void onComplete(File apkFile);
-
-        void onError(String message);
-    }
 
     public GithubReleaseUpdater(Activity activity, String owner, String repo,
                                 ActivityResultLauncher<Intent> permissionResultLauncher) {
@@ -140,16 +131,10 @@ public class GithubReleaseUpdater {
     /** A release to update to: its tag and the download URL of its APK. */
     static final class Release {
         final String version, apkUrl;
-        final String title;
-        final String notes;
-        final long apkSize;
 
-        Release(String version, String apkUrl, String title, String notes, long apkSize) {
+        Release(String version, String apkUrl) {
             this.version = version;
             this.apkUrl = apkUrl;
-            this.title = title;
-            this.notes = notes;
-            this.apkSize = apkSize;
         }
     }
 
@@ -166,30 +151,21 @@ public class GithubReleaseUpdater {
             if (!r.has("tag_name") || !r.get("tag_name").isJsonPrimitive()) continue;
             String tag = r.get("tag_name").getAsString();
             String apk = null;
-            long apkSize = -1L;
             if (r.get("assets") instanceof JsonArray) {
                 for (JsonElement a : r.getAsJsonArray("assets")) {
                     JsonObject asset = a.isJsonObject() ? a.getAsJsonObject() : null;
                     if (asset != null && asset.has("name") && asset.get("name").getAsString().endsWith(APK_ASSET_KEYWORD)
                             && asset.has("browser_download_url")) {
                         apk = asset.get("browser_download_url").getAsString();
-                        if (asset.has("size") && asset.get("size").isJsonPrimitive()) {
-                            apkSize = asset.get("size").getAsLong();
-                        }
                         break;
                     }
                 }
             }
             if (apk == null) continue;
             try {
-                if (compareVersion(tag, localVersion) > 0) {
-                    String title = r.has("name") && r.get("name").isJsonPrimitive()
-                            ? r.get("name").getAsString() : tag;
-                    String notes = r.has("body") && r.get("body").isJsonPrimitive()
-                            ? r.get("body").getAsString() : "";
-                    return new Release(tag, apk, title.isEmpty() ? tag : title, notes, apkSize);
-                }
+                if (compareVersion(tag, localVersion) > 0) return new Release(tag, apk);
             } catch (RuntimeException ignored) {
+                // not a version
             }
         }
         return null;
@@ -229,7 +205,7 @@ public class GithubReleaseUpdater {
                 String localVersion = localVersion();
                 Release r = fetch(localVersion);
                 if (r != null) {
-                    openUpdateDetails(r.title, r.notes, r.apkUrl, r.apkSize, false);
+                    showUpdateDialog(r.version, r.apkUrl);
                 } else {
                     activity.runOnUiThread(() ->
                             Toast.makeText(activity, activity.getString(R.string.already_latest_version, localVersion), Toast.LENGTH_SHORT).show());
@@ -250,11 +226,40 @@ public class GithubReleaseUpdater {
                 if (r == null) return;
                 SharedPreferences prefs = activity.getSharedPreferences("no_update_version", Context.MODE_PRIVATE);
                 String ignoredVersion = prefs.getString(PREF_IGNORED_VERSION, "");
-                if (!ignoredVersion.equals(r.version)) openUpdateDetails(r.title, r.notes, r.apkUrl, r.apkSize, false);
+                if (!ignoredVersion.equals(r.version)) showUpdateDialogWithIgnore(r.version, r.apkUrl);
             } catch (Exception e) {
                 Log.e(TAG, "Update check failed: " + e.getMessage());
             }
         }, "update-check").start();
+    }
+
+    private void showUpdateDialog(String version, String url) {
+        activity.runOnUiThread(() -> {
+            CustomAlertDialog dialog = new CustomAlertDialog(activity);
+            dialog.setTitleText(activity.getString(R.string.new_version_found, version));
+            dialog.setMessage(activity.getString(R.string.update_question));
+            dialog.setPositiveButton(activity.getString(R.string.download_update), (d) -> downloadAndInstall(url, version, null));
+            dialog.setNegativeButton(activity.getString(R.string.cancel), null);
+            dialog.show();
+        });
+    }
+
+    private void showUpdateDialogWithIgnore(String version, String url) {
+        activity.runOnUiThread(() -> {
+            CustomAlertDialog dialog = new CustomAlertDialog(activity);
+            dialog.setTitleText(activity.getString(R.string.new_version_found, version));
+            dialog.setMessage(activity.getString(R.string.update_question));
+            dialog.setPositiveButton(activity.getString(R.string.download_update), (d) -> downloadAndInstall(url, version, null));
+            dialog.setNegativeButton(activity.getString(R.string.cancel), null);
+            dialog.setNeutralButton(activity.getString(R.string.ignore_this_version), (d) -> ignoreThisVersion(version));
+            dialog.show();
+        });
+    }
+
+    private void ignoreThisVersion(String version) {
+        SharedPreferences prefs = activity.getSharedPreferences("no_update_version", Context.MODE_PRIVATE);
+        prefs.edit().putString(PREF_IGNORED_VERSION, version).apply();
+        activity.runOnUiThread(() -> Toast.makeText(activity, activity.getString(R.string.version_ignored), Toast.LENGTH_SHORT).show());
     }
 
     public static void releaseUpdateFlow() {
@@ -300,28 +305,99 @@ public class GithubReleaseUpdater {
         new Thread(() -> pollDownload(dm, id, listener, apkFile)).start();
     }
 
-    private void download(String url, File apkFile) throws IOException {
-        try (Response response = client.newCall(new Request.Builder().url(url).build()).execute()) {
-            if (!response.isSuccessful()) throw new IOException("HTTP " + response.code() + " from " + url);
-            long total = response.body().contentLength();
-            long downloaded = 0, lastToastTime = 0;
-            byte[] buf = new byte[65536];
-            try (InputStream is = response.body().byteStream(); FileOutputStream fos = new FileOutputStream(apkFile)) {
-                for (int len; (len = is.read(buf)) > 0; ) {
-                    fos.write(buf, 0, len);
-                    downloaded += len;
-                    long now = System.currentTimeMillis();
-                    if (now - lastToastTime > 500 && total > 0) {
-                        int percent = (int) (downloaded * 100 / total);
-                        activity.runOnUiThread(() ->
-                                Toast.makeText(activity, activity.getString(R.string.update_progress, percent), Toast.LENGTH_SHORT).show());
-                        lastToastTime = now;
-                    }
+    private void pollDownload(DownloadManager dm, long id, DownloadListener listener, File apkFile) {
+        while (true) {
+            try {
+                Thread.sleep(PROGRESS_INTERVAL_MS);
+            } catch (InterruptedException e) {
+                cancelDownload();
+                return;
+            }
+            Cursor cursor = dm.query(new DownloadManager.Query().setFilterById(id));
+            if (cursor == null) {
+                cancelDownload();
+                return;
+            }
+            int status = -1;
+            long bytes = 0;
+            long total = -1;
+            try {
+                if (cursor.moveToFirst()) {
+                    int statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS);
+                    int bytesIndex = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR);
+                    int totalIndex = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES);
+                    if (statusIndex >= 0) status = cursor.getInt(statusIndex);
+                    if (bytesIndex >= 0) bytes = cursor.getLong(bytesIndex);
+                    if (totalIndex >= 0) total = cursor.getLong(totalIndex);
+                }
+            } finally {
+                cursor.close();
+            }
+            final int currentStatus = status;
+            final long progressBytes = bytes;
+            final long totalBytes = total;
+            notifyListener(listener, () -> listener.onProgress(progressBytes, totalBytes));
+            if (currentStatus == DownloadManager.STATUS_SUCCESSFUL) {
+                downloadId = -1L;
+                DOWNLOAD_ACTIVE.set(false);
+                if (listener != null) safeRunUi(() -> listener.onComplete(apkFile));
+                try {
+                    installApk(apkFile, true);
+                } catch (Exception installError) {
+                    activity.runOnUiThread(() -> {
+                        if (activity.isFinishing() || activity.isDestroyed()) return;
+                        Toast.makeText(activity, activity.getString(R.string.install_failed, installError.getMessage()), Toast.LENGTH_LONG).show();
+                    });
                 }
                 return;
             }
-            if (total >= 0 && downloaded != total) throw new IOException("the download of " + url + " was cut off");
+            if (currentStatus == DownloadManager.STATUS_FAILED || currentStatus < 0) {
+                cancelDownload();
+                notifyListener(listener, () -> listener.onError("download failed, status " + currentStatus));
+                return;
+            }
         }
+    }
+
+    private void installFromCache(File apkFile, DownloadListener listener) {
+        DOWNLOAD_ACTIVE.set(false);
+        if (listener != null) safeRunUi(() -> listener.onComplete(apkFile));
+        try {
+            installApk(apkFile, true);
+        } catch (Exception installError) {
+            activity.runOnUiThread(() -> {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
+                Toast.makeText(activity, activity.getString(R.string.install_failed, installError.getMessage()), Toast.LENGTH_LONG).show();
+            });
+        }
+    }
+
+    private static boolean isValidApk(File file) {
+        if (file == null || !file.exists() || file.length() <= 0) return false;
+        try {
+            try (ZipFile zip = new ZipFile(file)) {
+                return zip.getEntry("AndroidManifest.xml") != null;
+            }
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    private static String sanitizeFileName(String releaseTitle) {
+        String name = releaseTitle == null ? "" : releaseTitle.trim();
+        return name.replaceAll("[\\\\/:*?\"<>|]", "");
+    }
+
+    private void notifyListener(DownloadListener listener, Runnable action) {
+        if (listener == null) return;
+        safeRunUi(action);
+    }
+
+    private void safeRunUi(Runnable action) {
+        activity.runOnUiThread(() -> {
+            if (activity.isFinishing() || activity.isDestroyed()) return;
+            action.run();
+        });
     }
 
     private static JSONObject pickApkAsset(JSONArray assets) {

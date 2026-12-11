@@ -33,12 +33,14 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
 
     private List<Mod> mods = new ArrayList<>();
     private OnModEnableChangeListener onModEnableChangeListener;
+    private OnModReorderListener onModReorderListener;
     private OnModClickListener onModClickListener;
     private OnModUninstallListener onModUninstallListener;
     private String currentVersionCode;
     private Map<String, String> updateVersions = Collections.emptyMap();
     private OnPkgUpdateClickListener onPkgUpdateClickListener;
     private Map<String, InstalledFragment.Model.Row> pkgRows = Collections.emptyMap();
+    private boolean reorderEnabled = true;
     /**
      * Whether positions are the load order (dependencies first, then by name): false while the list is filtered or
      * sorted. The load order is not edited by hand.
@@ -52,6 +54,10 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
 
     public interface OnModClickListener {
         void onModClick(Mod mod, int position, View sharedView);
+    }
+
+    public interface OnModReorderListener {
+        void onModsReordered(List<Mod> reorderedMods);
     }
 
     public interface OnModUninstallListener {
@@ -74,6 +80,20 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
 
     public void setOnModClickListener(OnModClickListener listener) {
         this.onModClickListener = listener;
+    }
+
+    public void setOnModReorderListener(OnModReorderListener listener) {
+        this.onModReorderListener = listener;
+    }
+
+    public void setReorderEnabled(boolean enabled) {
+        if (reorderEnabled == enabled) return;
+        reorderEnabled = enabled;
+        notifyDataSetChanged();
+    }
+
+    public boolean isReorderEnabled() {
+        return reorderEnabled;
     }
 
     public void setUpdateVersions(Map<String, String> updates) {

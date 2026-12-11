@@ -108,6 +108,7 @@ public class ModManager {
             this.configFileCount = configFileCount;
             this.githubRepo = githubRepo;
             this.githubAsset = githubAsset;
+            this.enabled = enabled;
         }
     }
 
