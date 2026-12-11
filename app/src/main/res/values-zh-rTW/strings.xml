@@ -417,9 +417,6 @@
     <string name="reorder_layer">重新排序此層</string>
     <string name="delete_layer">刪除此層</string>
     <string name="block_id_hint">minecraft:stone</string>
-    <string name="minecraft_playstore_required_title">需要 Play 商店版本</string>
-    <string name="minecraft_playstore_required_message">此啟動器僅適用於從 Google Play 商店下載的官方 Minecraft。請安裝 Play 商店版本後再繼續。</string>
-    <string name="buy_minecraft">取得 Minecraft</string>
     <string name="minecraft_not_installed_title">未安裝 Minecraft</string>
     <string name="minecraft_not_installed_message">您的裝置上似乎沒有安裝 Minecraft。請先從 Google Play 商店安裝以使用此啟動器。</string>
     <string name="install_minecraft">安裝 Minecraft</string>

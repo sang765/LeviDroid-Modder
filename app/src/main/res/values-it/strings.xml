@@ -417,9 +417,6 @@
     <string name="reorder_layer">Riordina strato</string>
     <string name="delete_layer">Elimina strato</string>
     <string name="block_id_hint">minecraft:stone</string>
-    <string name="minecraft_playstore_required_title">Versione Play Store richiesta</string>
-    <string name="minecraft_playstore_required_message">Questo launcher funziona solo con l\'app ufficiale di Minecraft del Google Play Store. Installa la versione del Play Store per continuare.</string>
-    <string name="buy_minecraft">Ottieni Minecraft</string>
     <string name="minecraft_not_installed_title">Minecraft non installato</string>
     <string name="minecraft_not_installed_message">Minecraft non è installato sul tuo dispositivo. Installalo dal Google Play Store per usare questo launcher.</string>
     <string name="install_minecraft">Installa Minecraft</string>
