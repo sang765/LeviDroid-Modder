@@ -67,6 +67,14 @@ public class GithubReleaseUpdater {
     private volatile long downloadId = -1L;
     private static final long PROGRESS_INTERVAL_MS = 250;
 
+    public interface DownloadListener {
+        void onProgress(long downloaded, long total);
+
+        void onComplete(File apkFile);
+
+        void onError(String message);
+    }
+
     public GithubReleaseUpdater(Activity activity, String owner, String repo,
                                 ActivityResultLauncher<Intent> permissionResultLauncher) {
         this.activity = activity;
