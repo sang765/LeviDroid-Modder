@@ -165,7 +165,6 @@ public class GithubReleaseUpdater {
             try {
                 if (compareVersion(tag, localVersion) > 0) return new Release(tag, apk);
             } catch (RuntimeException ignored) {
-                // not a version
             }
         }
         return null;
