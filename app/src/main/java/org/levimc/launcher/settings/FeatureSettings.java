@@ -15,6 +15,7 @@ public class FeatureSettings {
     private Boolean crashUploadEnabled = true;
     private boolean discordRichPresenceEnabled = true;
     private String pkgMirrorMode;
+    private boolean betaUpdatesEnabled = false;
     private Boolean pkgRunScripts = true;
 
     public enum StorageType {
@@ -72,6 +73,9 @@ public class FeatureSettings {
 
     public String getPkgMirrorMode() { return pkgMirrorMode; }
     public void setPkgMirrorMode(String mode) { this.pkgMirrorMode = mode; autoSave(); }
+
+    public boolean isBetaUpdatesEnabled() { return betaUpdatesEnabled; }
+    public void setBetaUpdatesEnabled(boolean enabled) { this.betaUpdatesEnabled = enabled; autoSave(); }
 
     public boolean isPkgRunScripts() { return pkgRunScripts == null || pkgRunScripts; }
     public void setPkgRunScripts(boolean enabled) { this.pkgRunScripts = enabled; autoSave(); }

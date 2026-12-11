@@ -70,15 +70,12 @@ import org.levimc.launcher.util.StorageAccess;
 import org.levimc.launcher.util.PermissionsHandler;
 import org.levimc.launcher.util.PersonalizationManager;
 import org.levimc.launcher.util.PlayStoreValidator;
-import org.levimc.launcher.util.ResourcepackHandler;
 
 import org.levimc.launcher.util.UIHelper;
 import org.levimc.launcher.core.content.ContentManager;
 import java.util.ArrayList;
 
 import java.util.List;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
 
 import android.widget.Button;
 import android.view.Gravity;
@@ -279,10 +276,9 @@ public class MainActivity extends BaseActivity {
     private void handleVersionDependentIntent() {
         if (versionManager == null || fileHandler == null) return;
         if (handleInstanceShortcutLaunch()) return;
-        if (!forwardIncomingMinecraftResourceToRunningGame()) {
-            checkResourcepack();
-            handleIncomingFiles();
-        }
+        // Packs, addons and worlds opened with the launcher are installed into the instance as content packages
+        // (FileHandler), as any file it imports, instead of being handed to the game.
+        handleIncomingFiles();
         handleMinecraftUriLaunch();
     }
 
@@ -357,13 +353,6 @@ public class MainActivity extends BaseActivity {
         if (selectedVersion != null) {
             viewModel.setCurrentVersion(selectedVersion);
         }
-    }
-
-    private void checkResourcepack() {
-        ExecutorService executorService = Executors.newSingleThreadExecutor();
-        new ResourcepackHandler(
-                this, minecraftLauncher, executorService
-        ).checkIntentForResourcepack();
     }
 
     private void repairNeededVersions() {
@@ -1121,9 +1110,6 @@ public class MainActivity extends BaseActivity {
     private void handleIncomingFiles() {
         if (fileHandler == null) return;
         Intent intent = getIntent();
-        if (MinecraftImportIntents.isMinecraftResourceIntent(this, intent)) {
-            return;
-        }
         if (intent != null && intent.getData() != null) {
             Uri data = intent.getData();
             if ("minecraft".equals(data.getScheme())) {
@@ -1149,24 +1135,6 @@ public class MainActivity extends BaseActivity {
                 if (binding != null) binding.progressLoader.setProgress(progress);
             }
         }, false);
-    }
-
-    private boolean forwardIncomingMinecraftResourceToRunningGame() {
-        Intent intent = getIntent();
-        if (!MinecraftImportIntents.isMinecraftResourceIntent(this, intent)) {
-            return false;
-        }
-        if (!MinecraftImportIntents.forwardToRunningMinecraft(this, intent)) {
-            return false;
-        }
-
-        clearIncomingIntent();
-        return true;
-    }
-
-    private void clearIncomingIntent() {
-        Intent cleanIntent = new Intent(this, MainActivity.class);
-        setIntent(cleanIntent);
     }
 
     private void handleMinecraftUriLaunch() {

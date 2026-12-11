@@ -7,6 +7,7 @@ import android.os.Handler;
 import android.os.Looper;
 
 import org.levimc.launcher.R;
+import org.levimc.launcher.core.packages.CatalogModels;
 import org.levimc.launcher.core.packages.InstallPlanner;
 import org.levimc.launcher.core.packages.LeviLamina;
 import org.levimc.launcher.core.packages.LocalSources;
@@ -25,15 +26,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
-import java.util.Map;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipInputStream;
 
 /**
  * Imports a package file, such as a modpack exported by a launcher (LiteLDev/LeviLauncher#311). A modpack (with
- * "@modpack") is set up as lip sets up a pack: a new instance of the game it runs on, LeviLamina, then the package.
- * Any other package is installed into an instance the user picks.
+ * "@modpack") is set up as lip sets up a pack: a new instance of the game it runs on (its game dependency
+ * github.com/LiteLDev/minecraft, else its LeviLamina), LeviLamina when it depends on it, then the package.
+ * Any other package is installed into an instance the user picks. A {@code .mcmodpack} file must be a modpack.
  */
 public final class ModpackImport {
     private ModpackImport() {
@@ -59,11 +59,16 @@ public final class ModpackImport {
         PackageEngine.PackageInfo info;
         InstallPlanner.SetupTarget target;
         List<String> llRanges = new ArrayList<>();
+        /** The ranges of its game dependency (the client game). */
+        List<String> gameRanges = new ArrayList<>();
         String error;
     }
 
-    /** Reads the package at uri, then asks how to import it. */
-    public static void start(Activity a, Uri uri) {
+    /**
+     * Reads the package at uri, then asks how to import it. When {@code fileName} has the modpack extension, a file
+     * that is not a modpack (no lip.toml, or a client entry without "@modpack" or the game dependency) is rejected.
+     */
+    public static void start(Activity a, Uri uri, String fileName) {
         if (a.isFinishing() || a.isDestroyed()) return;
         InstallProgressDialog progress = new InstallProgressDialog(a);
         progress.setTitleText(a.getString(R.string.pkg_modpack_import_title));
@@ -73,7 +78,7 @@ public final class ModpackImport {
         Context app = a.getApplicationContext();
         Handler ui = new Handler(Looper.getMainLooper());
         PackageService.EXECUTOR.execute(() -> {
-            Read r = read(app, uri);
+            Read r = read(app, uri, ModpackExport.isModpackFile(fileName) ? fileName : null, isPackageFile(fileName));
             ui.post(() -> {
                 progress.dismiss();
                 if (a.isFinishing() || a.isDestroyed()) return;
@@ -91,10 +96,23 @@ public final class ModpackImport {
         });
     }
 
-    private static Read read(Context app, Uri uri) {
+    /** Whether a file name is of a package file on its own (a lip.toml, any name ending in ".toml"). */
+    static boolean isPackageFile(String fileName) {
+        return fileName != null && fileName.trim().toLowerCase(java.util.Locale.ROOT).endsWith(".toml");
+    }
+
+    /**
+     * Reads the package at uri; {@code modpackFile} is the name of a .mcmodpack, which must be a modpack, or null;
+     * {@code packageFile} reads it as a package file on its own (a lip.toml), the package of a folder with only it.
+     */
+    private static Read read(Context app, Uri uri, String modpackFile, boolean packageFile) {
         Read r = new Read();
+        if (modpackFile != null && !isPackage(app, uri)) {
+            r.error = app.getString(R.string.pkg_not_a_modpack, modpackFile);
+            return r;
+        }
         try {
-            r.file = LocalSources.Saf.importDocument(app, uri);
+            r.file = packageFile ? importPackageFile(app, uri) : LocalSources.Saf.importDocument(app, uri);
             r.info = PackageEngine.readPackage(r.file, PackageService.rid());
         } catch (IOException | PackageException | RuntimeException e) {
             r.error = String.valueOf(e.getMessage());
@@ -104,27 +122,51 @@ public final class ModpackImport {
             r.error = app.getString(R.string.pkg_modpack_import_no_entry, PackageService.rid());
             return r;
         }
-        if (!r.info.modpack) return r;
-        for (Map.Entry<String, String> d : r.info.deps.entrySet()) {
-            String id = d.getKey();
-            int hash = id.indexOf('#');
-            if (hash >= 0) id = id.substring(0, hash);
-            if (id.toLowerCase(Locale.ROOT).equals(ModpackExport.LEVILAMINA_ID.toLowerCase(Locale.ROOT))) r.llRanges.add(d.getValue());
+        CatalogModels.PackageFile deps = CatalogModels.PackageFile.of(r.info.version, r.info.deps);
+        r.llRanges.addAll(deps.llRanges);
+        r.gameRanges.addAll(deps.gameRanges);
+        if (modpackFile != null && (!r.info.modpack || r.gameRanges.isEmpty())) {
+            r.error = app.getString(R.string.pkg_not_a_modpack, modpackFile);
+            return r;
         }
-        if (r.llRanges.isEmpty()) {
-            r.error = app.getString(R.string.pkg_modpack_import_no_levilamina);
+        if (!r.info.modpack) return r;
+        // The game is set up from the game dependency, or from what LeviLamina runs on; one of them is enough.
+        if (r.gameRanges.isEmpty() && r.llRanges.isEmpty()) {
+            r.error = app.getString(R.string.pkg_modpack_import_no_game_dependency);
             return r;
         }
         LeviLamina.Db db = null;
-        try {
-            db = LeviLamina.DbClient.get().load(new org.levimc.launcher.core.packages.engine.Cancel(), false).db;
-        } catch (PackageService.Failure | RuntimeException e) {
-            PackageService.warn("modpack import: LeviLamina database unavailable: " + e.getMessage());
+        if (!r.llRanges.isEmpty()) {
+            try {
+                db = LeviLamina.DbClient.get().load(new org.levimc.launcher.core.packages.engine.Cancel(), false).db;
+            } catch (PackageService.Failure | RuntimeException e) {
+                PackageService.warn("modpack import: LeviLamina database unavailable: " + e.getMessage());
+            }
         }
         List<GameRelease> releases = new VersionCatalog(app).cached();
-        r.target = InstallPlanner.setupTarget(r.llRanges, db, releases);
-        if (r.target == null) r.error = app.getString(R.string.pkg_modpack_import_no_game, String.join(" ", r.llRanges));
+        r.target = InstallPlanner.setupTarget(r.llRanges, r.gameRanges, db, releases);
+        if (r.target != null) return r;
+        String ll = String.join(" ", r.llRanges), game = String.join(" || ", r.gameRanges);
+        if (r.gameRanges.isEmpty()) r.error = app.getString(R.string.pkg_modpack_import_no_game, ll);
+        else if (r.llRanges.isEmpty()) r.error = app.getString(R.string.pkg_modpack_import_no_game_release, game);
+        else r.error = app.getString(R.string.pkg_modpack_import_no_release_loader, game, ll);
         return r;
+    }
+
+    /** Copies a package file into the local store as the lip.toml of a folder of its own; returns the folder. */
+    private static File importPackageFile(Context app, Uri uri) throws IOException {
+        File tmp = new File(LocalSources.localDir(PackageService.get().dataDir()), ".tmp-" + java.util.UUID.randomUUID());
+        File dir = new File(tmp, "package");
+        if (!dir.mkdirs()) throw new IOException("cannot create " + dir);
+        try {
+            try (InputStream in = app.getContentResolver().openInputStream(uri)) {
+                if (in == null) throw new IOException("cannot open " + uri);
+                java.nio.file.Files.copy(in, new File(dir, "lip.toml").toPath());
+            }
+            return LocalSources.importDirectory(PackageService.get().dataDir(), LocalSources.fileNode(dir));
+        } finally {
+            org.levimc.launcher.core.packages.engine.Config.delete(tmp);
+        }
     }
 
     private static String title(PackageEngine.PackageInfo info) {
@@ -134,7 +176,9 @@ public final class ModpackImport {
 
     private static void confirmModpack(Activity a, Read r) {
         InstallPlanner.SetupTarget t = r.target;
-        String body = a.getString(R.string.pkg_modpack_import_modpack_body, title(r.info), t.game.versionName, t.loaderVersion);
+        String body = t.needsLoader()
+                ? a.getString(R.string.pkg_modpack_import_modpack_body, title(r.info), t.game.versionName, t.loaderVersion)
+                : a.getString(R.string.pkg_modpack_import_modpack_body_game, title(r.info), t.game.versionName);
         if (!org.levimc.launcher.core.packages.ModpackSetup.canDownload(a)) {
             body += "\n\n" + a.getString(R.string.pkg_notice_new_instance_sign_in);
         }

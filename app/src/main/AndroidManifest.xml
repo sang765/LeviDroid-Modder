@@ -365,6 +365,13 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="minecraft" />
             </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="levimc" />
+            </intent-filter>
             
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -377,6 +384,7 @@
                 <data android:mimeType="application/x-zip" />
                 <data android:mimeType="application/x-zip-compressed" />
                 <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/toml" />
             </intent-filter>
 
             <intent-filter>
@@ -407,6 +415,16 @@
                 <data android:pathPattern="/.*\\..*\\..*\\.mcmod" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\.mcmod" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.mcmod" />
+                <data android:pathPattern="/.*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\.toml" />
+                <data android:pathPattern="/.*\\..*\\.toml" />
+                <data android:pathPattern="/.*\\..*\\..*\\.toml" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.toml" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.toml" />
                 <data android:pathPattern="/.*\\.so" />
                 <data android:pathPattern="/.*\\..*\\.so" />
                 <data android:pathPattern="/.*\\..*\\..*\\.so" />
@@ -436,6 +454,8 @@
                 <data android:pathSuffix=".levibackup" />
                 <data android:pathSuffix=".levipack" />
                 <data android:pathSuffix=".mcmod" />
+                <data android:pathSuffix=".mcmodpack" />
+                <data android:pathSuffix=".toml" />
                 <data android:pathSuffix=".so" />
                 <data android:pathSuffix=".mcworld" />
                 <data android:pathSuffix=".mcpack" />
@@ -472,6 +492,16 @@
                 <data android:pathPattern="/.*\\..*\\..*\\.mcmod" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\.mcmod" />
                 <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.mcmod" />
+                <data android:pathPattern="/.*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.mcmodpack" />
+                <data android:pathPattern="/.*\\.toml" />
+                <data android:pathPattern="/.*\\..*\\.toml" />
+                <data android:pathPattern="/.*\\..*\\..*\\.toml" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\.toml" />
+                <data android:pathPattern="/.*\\..*\\..*\\..*\\..*\\.toml" />
                 <data android:pathPattern="/.*\\.so" />
                 <data android:pathPattern="/.*\\..*\\.so" />
                 <data android:pathPattern="/.*\\..*\\..*\\.so" />
@@ -501,6 +531,8 @@
                 <data android:pathSuffix=".levibackup" />
                 <data android:pathSuffix=".levipack" />
                 <data android:pathSuffix=".mcmod" />
+                <data android:pathSuffix=".mcmodpack" />
+                <data android:pathSuffix=".toml" />
                 <data android:pathSuffix=".so" />
                 <data android:pathSuffix=".mcworld" />
                 <data android:pathSuffix=".mcpack" />
@@ -518,6 +550,7 @@
                 <data android:mimeType="application/x-zip" />
                 <data android:mimeType="application/x-zip-compressed" />
                 <data android:mimeType="application/octet-stream" />
+                <data android:mimeType="application/toml" />
             </intent-filter>
             <intent-filter>
                 <action android:name="xbox_live_game_invite" />

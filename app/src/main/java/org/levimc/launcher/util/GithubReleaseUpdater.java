@@ -6,7 +6,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
-import android.database.Cursor;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Environment;
@@ -16,9 +15,17 @@ import android.widget.Toast;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.core.content.FileProvider;
 
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 import org.levimc.launcher.R;
+import org.levimc.launcher.core.packages.PackageService;
+import org.levimc.launcher.core.packages.engine.SemVer;
+import org.levimc.launcher.settings.FeatureSettings;
 import org.levimc.launcher.ui.activities.UpdateDetailsActivity;
 import org.levimc.launcher.ui.activities.UpdateInstallActivity;
 
@@ -26,29 +33,40 @@ import rikka.shizuku.Shizuku;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.InputStream;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.zip.ZipFile;
 
-import okhttp3.Call;
-import okhttp3.Callback;
 import okhttp3.OkHttpClient;
 import okhttp3.Request;
 import okhttp3.Response;
 
 public class GithubReleaseUpdater {
     private static final String TAG = "GithubReleaseUpdater";
-    private static final String GITHUB_LATEST_API = "https://api.github.com/repos/%s/%s/releases/latest";
+    private static final String GITHUB_RELEASES_API = "https://api.github.com/repos/%s/%s/releases";
     private static final String APK_ASSET_KEYWORD = ".apk";
-    private static final long PROGRESS_INTERVAL_MS = 250;
-    private static final AtomicBoolean UPDATE_FLOW_ACTIVE = new AtomicBoolean(false);
-    private static final AtomicBoolean DOWNLOAD_ACTIVE = new AtomicBoolean(false);
+    private static final String PREF_IGNORED_VERSION = "update_ignored_version";
+    /**
+     * The GitHub proxies the release list and the APK are fetched through when GitHub cannot be reached, as the
+     * desktop's update.go does: tried after GitHub, or before it when mirroring (mainland China).
+     */
+    static final String[] RELEASE_API_PROXIES = {
+            "https://ghproxy.vip/", "https://cdn.gh-proxy.org/", "https://v4.gh-proxy.org/", "https://v6.gh-proxy.org/",
+            "https://gh-proxy.org/"};
     private final Activity activity;
     private final String owner;
     private final String repo;
-    private final OkHttpClient client = new OkHttpClient();
-    private volatile long downloadId = -1L;
+    private final OkHttpClient client = new OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS).readTimeout(30, TimeUnit.SECONDS).build();
     private ActivityResultLauncher<Intent> permissionResultLauncher;
+    private final AtomicBoolean UPDATE_FLOW_ACTIVE = new AtomicBoolean(false);
+    private final AtomicBoolean DOWNLOAD_ACTIVE = new AtomicBoolean(false);
+    private volatile long downloadId = -1L;
+    private static final long PROGRESS_INTERVAL_MS = 250;
 
     public interface DownloadListener {
         void onProgress(long downloaded, long total);
@@ -66,121 +84,177 @@ public class GithubReleaseUpdater {
         this.permissionResultLauncher = permissionResultLauncher;
     }
 
+    /** Compares two versions ("v1.2.3", "1.2.3-beta.1") by SemVer precedence; numeric dotted versions otherwise. */
     public static int compareVersion(String a, String b) {
-        String[] x = tokenizeVersion(a);
-        String[] y = tokenizeVersion(b);
-        int len = Math.max(x.length, y.length);
+        a = a.startsWith("v") ? a.substring(1) : a;
+        b = b.startsWith("v") ? b.substring(1) : b;
+        SemVer x = SemVer.parse(a), y = SemVer.parse(b);
+        if (x != null && y != null) return Integer.signum(x.compareTo(y));
+        String[] p = a.split("[.-]");
+        String[] q = b.split("[.-]");
+        int len = Math.max(p.length, q.length);
         for (int i = 0; i < len; i++) {
-            int vi = i < x.length ? Integer.parseInt(x[i]) : 0;
-            int vj = i < y.length ? Integer.parseInt(y[i]) : 0;
-            if (vi > vj) return 1;
-            if (vi < vj) return -1;
+            int vi = i < p.length ? leadingNumber(p[i]) : 0;
+            int vj = i < q.length ? leadingNumber(q[i]) : 0;
+            if (vi != vj) return vi > vj ? 1 : -1;
         }
         return 0;
     }
 
-    // Tags like "v1.5.27-modder.21" carry non-numeric suffixes that crash a
-    // plain dot-split parseInt; compare the embedded numeric tokens instead.
-    private static String[] tokenizeVersion(String v) {
-        String[] raw = v.split("\\D+");
-        int start = 0;
-        while (start < raw.length && raw[start].isEmpty()) start++;
-        return java.util.Arrays.copyOfRange(raw, start, raw.length);
+    private static int leadingNumber(String s) {
+        int n = 0;
+        for (int i = 0; i < s.length() && Character.isDigit(s.charAt(i)) && n < 100_000_000; i++) n = n * 10 + (s.charAt(i) - '0');
+        return n;
+    }
+
+    /** Whether updates include prereleases: the beta setting is on, or this build is itself a prerelease. */
+    static boolean acceptBeta(boolean betaSetting, String localVersion) {
+        if (betaSetting) return true;
+        String v = localVersion == null ? "" : localVersion.startsWith("v") ? localVersion.substring(1) : localVersion;
+        SemVer local = SemVer.parse(v);
+        return local != null && local.isPrerelease();
+    }
+
+    /** The URLs of the release list, GitHub first or (when mirroring) last. */
+    static List<String> releaseApiUrls(String api, boolean mirror) {
+        List<String> urls = new ArrayList<>();
+        urls.add(api);
+        for (String p : RELEASE_API_PROXIES) urls.add(p + api);
+        if (mirror) Collections.reverse(urls);
+        return urls;
+    }
+
+    /** The URLs of a release asset: GitHub, then the proxies; the proxies first when mirroring. */
+    static List<String> downloadUrls(String url, boolean mirror) {
+        List<String> urls = new ArrayList<>();
+        if (!url.startsWith("https://github.com/")) return Collections.singletonList(url);
+        for (String p : new String[] {"https://gh-proxy.org/", "https://v4.gh-proxy.org/", "https://v6.gh-proxy.org/",
+                "https://gh.bibk.top/"}) {
+            urls.add(p + url);
+        }
+        if (mirror) urls.add(url);
+        else urls.add(0, url);
+        return urls;
+    }
+
+    /** A release to update to: its tag and the download URL of its APK. */
+    static final class Release {
+        final String version, apkUrl;
+        final String title;
+        final String notes;
+        final long apkSize;
+
+        Release(String version, String apkUrl, String title, String notes, long apkSize) {
+            this.version = version;
+            this.apkUrl = apkUrl;
+            this.title = title;
+            this.notes = notes;
+            this.apkSize = apkSize;
+        }
+    }
+
+    /**
+     * The newest release of the list (newest first, as GitHub lists them) newer than {@code localVersion} that has an
+     * APK, skipping prereleases unless {@code acceptBeta}; null when none.
+     */
+    static Release select(JsonArray releases, String localVersion, boolean acceptBeta) {
+        for (JsonElement e : releases) {
+            if (!e.isJsonObject()) continue;
+            JsonObject r = e.getAsJsonObject();
+            if (r.has("draft") && r.get("draft").getAsBoolean()) continue;
+            if (r.has("prerelease") && r.get("prerelease").getAsBoolean() && !acceptBeta) continue;
+            if (!r.has("tag_name") || !r.get("tag_name").isJsonPrimitive()) continue;
+            String tag = r.get("tag_name").getAsString();
+            String apk = null;
+            long apkSize = -1L;
+            if (r.get("assets") instanceof JsonArray) {
+                for (JsonElement a : r.getAsJsonArray("assets")) {
+                    JsonObject asset = a.isJsonObject() ? a.getAsJsonObject() : null;
+                    if (asset != null && asset.has("name") && asset.get("name").getAsString().endsWith(APK_ASSET_KEYWORD)
+                            && asset.has("browser_download_url")) {
+                        apk = asset.get("browser_download_url").getAsString();
+                        if (asset.has("size") && asset.get("size").isJsonPrimitive()) {
+                            apkSize = asset.get("size").getAsLong();
+                        }
+                        break;
+                    }
+                }
+            }
+            if (apk == null) continue;
+            try {
+                if (compareVersion(tag, localVersion) > 0) {
+                    String title = r.has("name") && r.get("name").isJsonPrimitive()
+                            ? r.get("name").getAsString() : tag;
+                    String notes = r.has("body") && r.get("body").isJsonPrimitive()
+                            ? r.get("body").getAsString() : "";
+                    return new Release(tag, apk, title.isEmpty() ? tag : title, notes, apkSize);
+                }
+            } catch (RuntimeException ignored) {
+            }
+        }
+        return null;
+    }
+
+    private String localVersion() throws PackageManager.NameNotFoundException {
+        return activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).versionName;
+    }
+
+    /** The release to update to, read through GitHub or its proxies (blocking); null when up to date. */
+    private Release fetch(String localVersion) throws IOException {
+        boolean beta = acceptBeta(FeatureSettings.getInstance().isBetaUpdatesEnabled(), localVersion);
+        IOException last = null;
+        for (String url : releaseApiUrls(String.format(GITHUB_RELEASES_API, owner, repo), PackageService.mirrorEnabled())) {
+            try (Response response = client.newCall(new Request.Builder().url(url + "?per_page=30").build()).execute()) {
+                if (!response.isSuccessful()) {
+                    last = new IOException("HTTP " + response.code() + " from " + url);
+                    continue;
+                }
+                JsonElement json = JsonParser.parseString(response.body().string());
+                if (!json.isJsonArray() || json.getAsJsonArray().size() == 0) {
+                    last = new IOException("no release list from " + url);
+                    continue;
+                }
+                return select(json.getAsJsonArray(), localVersion, beta);
+            } catch (IOException | RuntimeException e) {
+                last = e instanceof IOException ? (IOException) e : new IOException(e.getMessage(), e);
+                Log.w(TAG, "Release list from " + url + " failed: " + e.getMessage());
+            }
+        }
+        throw last != null ? last : new IOException("no release list");
     }
 
     public void checkUpdate() {
-        if (!UPDATE_FLOW_ACTIVE.compareAndSet(false, true)) {
-            activity.runOnUiThread(() ->
-                    Toast.makeText(activity, R.string.update_check_in_progress, Toast.LENGTH_SHORT).show());
-            return;
-        }
-        String url = String.format(GITHUB_LATEST_API, owner, repo);
-        Request request = new Request.Builder().url(url).build();
-        client.newCall(request).enqueue(new Callback() {
-            @Override
-            public void onFailure(Call call, IOException e) {
-                Log.e(TAG, "Request failed: " + e.getMessage());
-                releaseUpdateFlow();
-                activity.runOnUiThread(() ->
-                        Toast.makeText(activity, activity.getString(R.string.update_check_failed, e.getMessage()), Toast.LENGTH_LONG).show());
-            }
-
-            @Override
-            public void onResponse(Call call, Response response) {
-                try {
-                    String body = response.body().string();
-                    JSONObject json = new JSONObject(body);
-                    String latestVersion = json.getString("tag_name");
-                    String releaseTitle = json.optString("name", latestVersion);
-                    String releaseNotes = json.optString("body", "");
-                    JSONArray assets = json.getJSONArray("assets");
-                    JSONObject apkAsset = pickApkAsset(assets);
-                    if (apkAsset == null) {
-                        Log.e(TAG, "No APK asset found in release.");
-                        releaseUpdateFlow();
-                        return;
-                    }
-                    String downloadUrl = apkAsset.optString("browser_download_url");
-                    long apkSize = apkAsset.optLong("size", -1L);
-                    String localVersion = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).versionName;
-                    if (compareVersion(latestVersion, localVersion) > 0) {
-                        openUpdateDetails(releaseTitle, releaseNotes, downloadUrl, apkSize, false);
-                    } else {
-                        releaseUpdateFlow();
-                        activity.runOnUiThread(() ->
-                                Toast.makeText(activity, activity.getString(R.string.already_latest_version, localVersion), Toast.LENGTH_SHORT).show());
-                    }
-                } catch (Exception e) {
-                    Log.e(TAG, "Parse error: " + e.getMessage());
-                    releaseUpdateFlow();
+        new Thread(() -> {
+            try {
+                String localVersion = localVersion();
+                Release r = fetch(localVersion);
+                if (r != null) {
+                    openUpdateDetails(r.title, r.notes, r.apkUrl, r.apkSize, false);
+                } else {
                     activity.runOnUiThread(() ->
-                            Toast.makeText(activity, activity.getString(R.string.update_check_failed, e.getMessage()), Toast.LENGTH_LONG).show());
+                            Toast.makeText(activity, activity.getString(R.string.already_latest_version, localVersion), Toast.LENGTH_SHORT).show());
                 }
+            } catch (Exception e) {
+                Log.e(TAG, "Update check failed: " + e.getMessage());
+                activity.runOnUiThread(() ->
+                        Toast.makeText(activity, activity.getString(R.string.update_failed, e.getMessage()), Toast.LENGTH_SHORT).show());
             }
-        });
+        }, "update-check").start();
     }
 
     public void checkUpdateOnLaunch() {
-        if (!UPDATE_FLOW_ACTIVE.compareAndSet(false, true)) return;
-        String url = String.format(GITHUB_LATEST_API, owner, repo);
-        Request request = new Request.Builder().url(url).build();
-        client.newCall(request).enqueue(new Callback() {
-            @Override
-            public void onFailure(Call call, IOException e) {
-                Log.e(TAG, "Request failed: " + e.getMessage());
-                releaseUpdateFlow();
+        new Thread(() -> {
+            try {
+                String localVersion = localVersion();
+                Release r = fetch(localVersion);
+                if (r == null) return;
+                SharedPreferences prefs = activity.getSharedPreferences("no_update_version", Context.MODE_PRIVATE);
+                String ignoredVersion = prefs.getString(PREF_IGNORED_VERSION, "");
+                if (!ignoredVersion.equals(r.version)) openUpdateDetails(r.title, r.notes, r.apkUrl, r.apkSize, false);
+            } catch (Exception e) {
+                Log.e(TAG, "Update check failed: " + e.getMessage());
             }
-
-            @Override
-            public void onResponse(Call call, Response response) {
-                try {
-                    String body = response.body().string();
-                    JSONObject json = new JSONObject(body);
-                    String latestVersion = json.getString("tag_name");
-                    String releaseTitle = json.optString("name", latestVersion);
-                    String releaseNotes = json.optString("body", "");
-                    JSONArray assets = json.getJSONArray("assets");
-                    JSONObject apkAsset = pickApkAsset(assets);
-                    if (apkAsset == null) {
-                        Log.e(TAG, "No APK asset found in release.");
-                        releaseUpdateFlow();
-                        return;
-                    }
-                    String downloadUrl = apkAsset.optString("browser_download_url");
-                    long apkSize = apkAsset.optLong("size", -1L);
-                    String localVersion = activity.getPackageManager().getPackageInfo(activity.getPackageName(), 0).versionName;
-
-                    if (compareVersion(latestVersion, localVersion) > 0) {
-                        openUpdateDetails(releaseTitle, releaseNotes, downloadUrl, apkSize, true);
-                    } else {
-                        releaseUpdateFlow();
-                    }
-                } catch (Exception e) {
-                    Log.e(TAG, "Parse error: " + e.getMessage());
-                    releaseUpdateFlow();
-                }
-            }
-        });
+        }, "update-check").start();
     }
 
     public static void releaseUpdateFlow() {
@@ -226,99 +300,28 @@ public class GithubReleaseUpdater {
         new Thread(() -> pollDownload(dm, id, listener, apkFile)).start();
     }
 
-    private void pollDownload(DownloadManager dm, long id, DownloadListener listener, File apkFile) {
-        while (true) {
-            try {
-                Thread.sleep(PROGRESS_INTERVAL_MS);
-            } catch (InterruptedException e) {
-                cancelDownload();
-                return;
-            }
-            Cursor cursor = dm.query(new DownloadManager.Query().setFilterById(id));
-            if (cursor == null) {
-                cancelDownload();
-                return;
-            }
-            int status = -1;
-            long bytes = 0;
-            long total = -1;
-            try {
-                if (cursor.moveToFirst()) {
-                    int statusIndex = cursor.getColumnIndex(DownloadManager.COLUMN_STATUS);
-                    int bytesIndex = cursor.getColumnIndex(DownloadManager.COLUMN_BYTES_DOWNLOADED_SO_FAR);
-                    int totalIndex = cursor.getColumnIndex(DownloadManager.COLUMN_TOTAL_SIZE_BYTES);
-                    if (statusIndex >= 0) status = cursor.getInt(statusIndex);
-                    if (bytesIndex >= 0) bytes = cursor.getLong(bytesIndex);
-                    if (totalIndex >= 0) total = cursor.getLong(totalIndex);
-                }
-            } finally {
-                cursor.close();
-            }
-            final int currentStatus = status;
-            final long progressBytes = bytes;
-            final long totalBytes = total;
-            notifyListener(listener, () -> listener.onProgress(progressBytes, totalBytes));
-            if (currentStatus == DownloadManager.STATUS_SUCCESSFUL) {
-                downloadId = -1L;
-                DOWNLOAD_ACTIVE.set(false);
-                if (listener != null) safeRunUi(() -> listener.onComplete(apkFile));
-                try {
-                    installApk(apkFile, true);
-                } catch (Exception installError) {
-                    activity.runOnUiThread(() -> {
-                        if (activity.isFinishing() || activity.isDestroyed()) return;
-                        Toast.makeText(activity, activity.getString(R.string.install_failed, installError.getMessage()), Toast.LENGTH_LONG).show();
-                    });
+    private void download(String url, File apkFile) throws IOException {
+        try (Response response = client.newCall(new Request.Builder().url(url).build()).execute()) {
+            if (!response.isSuccessful()) throw new IOException("HTTP " + response.code() + " from " + url);
+            long total = response.body().contentLength();
+            long downloaded = 0, lastToastTime = 0;
+            byte[] buf = new byte[65536];
+            try (InputStream is = response.body().byteStream(); FileOutputStream fos = new FileOutputStream(apkFile)) {
+                for (int len; (len = is.read(buf)) > 0; ) {
+                    fos.write(buf, 0, len);
+                    downloaded += len;
+                    long now = System.currentTimeMillis();
+                    if (now - lastToastTime > 500 && total > 0) {
+                        int percent = (int) (downloaded * 100 / total);
+                        activity.runOnUiThread(() ->
+                                Toast.makeText(activity, activity.getString(R.string.update_progress, percent), Toast.LENGTH_SHORT).show());
+                        lastToastTime = now;
+                    }
                 }
                 return;
             }
-            if (currentStatus == DownloadManager.STATUS_FAILED || currentStatus < 0) {
-                cancelDownload();
-                notifyListener(listener, () -> listener.onError("download failed, status " + currentStatus));
-                return;
-            }
+            if (total >= 0 && downloaded != total) throw new IOException("the download of " + url + " was cut off");
         }
-    }
-
-    private void installFromCache(File apkFile, DownloadListener listener) {
-        DOWNLOAD_ACTIVE.set(false);
-        if (listener != null) safeRunUi(() -> listener.onComplete(apkFile));
-        try {
-            installApk(apkFile, true);
-        } catch (Exception installError) {
-            activity.runOnUiThread(() -> {
-                if (activity.isFinishing() || activity.isDestroyed()) return;
-                Toast.makeText(activity, activity.getString(R.string.install_failed, installError.getMessage()), Toast.LENGTH_LONG).show();
-            });
-        }
-    }
-
-    private static boolean isValidApk(File file) {
-        if (file == null || !file.exists() || file.length() <= 0) return false;
-        try {
-            try (ZipFile zip = new ZipFile(file)) {
-                return zip.getEntry("AndroidManifest.xml") != null;
-            }
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
-    private static String sanitizeFileName(String releaseTitle) {
-        String name = releaseTitle == null ? "" : releaseTitle.trim();
-        return name.replaceAll("[\\\\/:*?\"<>|]", "");
-    }
-
-    private void notifyListener(DownloadListener listener, Runnable action) {
-        if (listener == null) return;
-        safeRunUi(action);
-    }
-
-    private void safeRunUi(Runnable action) {
-        activity.runOnUiThread(() -> {
-            if (activity.isFinishing() || activity.isDestroyed()) return;
-            action.run();
-        });
     }
 
     private static JSONObject pickApkAsset(JSONArray assets) {
