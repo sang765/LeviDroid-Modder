@@ -129,6 +129,12 @@
     <string name="update_check_failed">Kiểm tra cập nhật thất bại: %1$s</string>
     <string name="install_failed">Không thể cài đặt bản cập nhật: %1$s</string>
     <string name="already_latest_version">Đang ở phiên bản mới nhất (%1$s)</string>
+    <string name="new_version_found">Có bản mới rồi: %1$s</string>
+    <string name="update_question">Tải về và cài bản mới nhất luôn không?</string>
+    <string name="download_update">Tải bản mới</string>
+    <string name="ignore_this_version">Bỏ qua bản này</string>
+    <string name="version_ignored">Đã bỏ qua bản này</string>
+    <string name="update_progress">Đang tải: %1$d%%</string>
     <string name="downloading_update">Đang tải bản cập nhật…</string>
     <string name="install_method_title">Phương pháp cài đặt</string>
     <string name="install_method_button">Phương thức cài đặt cập nhật: %1$s</string>
