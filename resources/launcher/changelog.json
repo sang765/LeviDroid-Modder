@@ -58,6 +58,27 @@
           "url": "https://github.com/sang765/LeviDroid-Modder/commit/adf0777a4e8a600b3c008dc0a32b1e4aba1d898a"
         }
       ]
+    },
+    {
+      "title": "Upstream v1.7.4\u2013v1.7.7 fixes",
+      "items": [
+        {
+          "text": "Direct imports for packs, add-ons and worlds are restored, deleted packs and worlds come back on re-import, and missing Minecraft workspaces are recovered during mod import.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/95355de0ad74c1d52b0ba9a1d62ce26fba4e1e6a"
+        },
+        {
+          "text": "Package manager regressions, launch failures and mod load order are fixed; the launch path now holds the package workspace lock so package writes cannot race the game.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/1cc2e0e0e2c1e22e40cdd9e93c41edf4a0a3d45c"
+        },
+        {
+          "text": "The mod menu no longer crashes on Android 9.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/f87b0671e6f2e27d0f90e04a1f0fe0eb63e77457"
+        },
+        {
+          "text": "Touch input dispatches unbuffered (optional lower-latency mode), the header back button stays live on the home screen, runtime data reports when it is already up to date, and seasonal snowfall appears on the Starting Minecraft screen.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/8482e2664b394452ba7f61a94bbd15116e3a2a97"
+        }
+      ]
     }
   ]
 }

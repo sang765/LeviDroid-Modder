@@ -43,6 +43,8 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.Month;
 import java.util.UUID;
 import java.util.concurrent.atomic.AtomicInteger;
 
@@ -59,6 +61,7 @@ public class PersonalizationManager {
     private static final String KEY_TAB_SWIPE_NAV = "tab_swipe_nav";
     private static final String KEY_BG_ANIMATION = "bg_animation";
     private static final String KEY_BG_OPACITY = "bg_opacity";
+    private static final String KEY_SEASONAL_SNOWFALL = "seasonal_snowfall";
 
     public static final int BG_BLUR_MIN = 0;
     public static final int BG_BLUR_MAX = 25;
@@ -101,6 +104,20 @@ public class PersonalizationManager {
         }
     }
 
+    public static boolean isSnowfallSeason(LocalDate date) {
+        return date.getMonth() == Month.DECEMBER
+                || (date.getMonth() == Month.JANUARY && date.getDayOfMonth() <= 15);
+    }
+
+    public boolean isSnowfallEnabled() {
+        return prefs.getBoolean(KEY_SEASONAL_SNOWFALL, true);
+    }
+
+    public void setSnowfallEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_SEASONAL_SNOWFALL, enabled).apply();
+    }
+
+    /** Theme color of the mode in use. Light and dark modes keep their own color, as on Windows. */
     public int getAccentColor() {
         if (prefs.contains(KEY_ACCENT_COLOR)) {
             return prefs.getInt(KEY_ACCENT_COLOR, PRESET_COLORS[0]);

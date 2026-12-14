@@ -1,6 +1,7 @@
 package org.levimc.launcher.core.mods;
 
 import android.os.FileObserver;
+import android.util.AtomicFile;
 import android.util.Log;
 
 import androidx.lifecycle.MutableLiveData;
@@ -12,7 +13,6 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import org.levimc.launcher.core.packages.InstalledPackages;
-import org.levimc.launcher.core.packages.LegacyVariants;
 import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.core.mods.config.ModConfigManager;
@@ -23,11 +23,13 @@ import java.io.FileReader;
 import java.io.FileWriter;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
@@ -41,9 +43,10 @@ public class ModManager {
     /**
      * The file that earlier versions kept the enabled state and a manual load order of mods in. Read once
      * ({@link #migrateLegacyConfig}): its disabled mods get {@link #DISABLED_MANIFEST_FILE_NAME}, and it is renamed
-     * to {@code mods_config.json.migrated}; the load order is no longer manual.
+     * to {@code mods_config.json.migrated}, where its load order is still available.
      */
     private static final String LEGACY_CONFIG_FILE_NAME = "mods_config.json";
+    private static final String LOAD_ORDER_FILE_NAME = "mods_load_order.json";
     private static final String PRELOAD_NATIVE_TYPE = "preload-native";
     /**
      * @deprecated The game versions a mod's manifest.json names: replaced by the package's dependency on the client
@@ -200,8 +203,6 @@ public class ModManager {
         if (version != null && version.modsDir != null) {
             modsDir = version.modsDir;
             modsDir.mkdirs();
-            migrateLegacyConfig();
-            reconcileModsState();
             initFileObserver();
         } else {
             modsDir = null;
@@ -270,7 +271,6 @@ public class ModManager {
         invalidateDescriptorCache();
         if (version != null && version.modsDir != null && version.modsDir.isDirectory()) {
             modsDir = version.modsDir;
-            migrateLegacyConfig();
             reconcileModsState();
         } else {
             modsDir = null;
@@ -278,9 +278,12 @@ public class ModManager {
     }
 
     public synchronized List<Mod> getMods() {
-        if (modsDir == null) return new ArrayList<>();
-
         reconcileModsState();
+        return readMods();
+    }
+
+    private List<Mod> readMods() {
+        if (modsDir == null) return new ArrayList<>();
         List<ModDescriptor> descriptors = discoverMods();
         Map<String, ModDescriptor> descriptorMap = new LinkedHashMap<>();
         for (ModDescriptor descriptor : descriptors) {
@@ -320,19 +323,88 @@ public class ModManager {
         return mods;
     }
 
-    /**
-     * The load order of the mod folders {@code byName} (sorted by name): every package's mods after the mods of the
-     * packages it depends on, by name otherwise ({@link InstalledPackages#order}). By name alone when the package state
-     * cannot be read.
-     */
     private List<String> loadOrder(List<String> byName) {
         File workspace = modsDir == null ? null : modsDir.getParentFile();
         if (workspace == null || byName.size() < 2) return byName;
+        AtomicFile file = new AtomicFile(new File(modsDir, LOAD_ORDER_FILE_NAME));
+        List<String> saved = new ArrayList<>();
+        if (file.getBaseFile().isFile()) {
+            try (java.io.InputStreamReader reader = new java.io.InputStreamReader(file.openRead(), StandardCharsets.UTF_8)) {
+                JsonElement result = gson.fromJson(reader, JsonElement.class);
+                if (result != null && result.isJsonArray()) {
+                    for (JsonElement item : result.getAsJsonArray()) {
+                        if (item.isJsonPrimitive() && item.getAsJsonPrimitive().isString()) saved.add(item.getAsString());
+                    }
+                }
+            } catch (IOException | RuntimeException e) {
+                Log.w(TAG, "Cannot read the mod load order", e);
+            }
+        } else {
+            saved = legacyLoadOrder(new File(modsDir, LEGACY_CONFIG_FILE_NAME + ".migrated"));
+            if (saved.isEmpty()) saved = legacyLoadOrder(new File(modsDir, LEGACY_CONFIG_FILE_NAME));
+        }
+        Set<String> present = new LinkedHashSet<>(byName);
+        Set<String> preferred = new LinkedHashSet<>();
+        for (String id : saved) if (present.contains(id)) preferred.add(id);
+        preferred.addAll(present);
+        List<String> order = new ArrayList<>(preferred);
         try {
-            return InstalledPackages.order(byName, InstalledPackages.read(workspace));
+            return InstalledPackages.order(order, InstalledPackages.read(workspace));
         } catch (PackageService.Failure | RuntimeException e) {
-            Log.w(TAG, "Loading mods by name: the package state cannot be read: " + e.getMessage());
-            return byName;
+            return order;
+        }
+    }
+
+    static List<String> legacyLoadOrder(File legacy) {
+        Map<String, Integer> order = new LinkedHashMap<>();
+        if (!legacy.isFile()) return new ArrayList<>();
+        try (FileReader reader = new FileReader(legacy)) {
+            JsonElement root = new Gson().fromJson(reader, JsonElement.class);
+            if (root != null && root.isJsonArray()) {
+                for (JsonElement item : root.getAsJsonArray()) {
+                    if (!item.isJsonObject()) continue;
+                    JsonElement name = item.getAsJsonObject().get("name"), index = item.getAsJsonObject().get("order");
+                    if (name == null || !name.isJsonPrimitive() || !name.getAsJsonPrimitive().isString()
+                            || index == null || !index.isJsonPrimitive() || !index.getAsJsonPrimitive().isNumber()) continue;
+                    order.put(name.getAsString(), index.getAsInt());
+                }
+            }
+        } catch (IOException | RuntimeException e) {
+            Log.w(TAG, "Cannot read the previous mod load order", e);
+        }
+        List<String> result = new ArrayList<>(order.keySet());
+        result.sort(Comparator.comparingInt(order::get));
+        return result;
+    }
+
+    public synchronized boolean reorderMods(GameVersion expected, List<Mod> moved) {
+        if (expected == null || currentVersion != expected || modsDir == null) return false;
+        AtomicFile file = new AtomicFile(new File(modsDir, LOAD_ORDER_FILE_NAME));
+        FileOutputStream out = null;
+        try (PackageService.Held held = PackageService.get().tryLock(modsDir.getParentFile())) {
+            if (held == null || org.levimc.launcher.core.packages.engine.PackageEngine.hasJournal(modsDir.getParentFile())) {
+                return false;
+            }
+            List<Mod> all = readMods();
+            Set<String> visible = new HashSet<>();
+            for (Mod mod : moved) visible.add(mod.getId());
+            Set<String> present = new HashSet<>();
+            for (Mod mod : all) present.add(mod.getId());
+            if (visible.size() != moved.size() || !present.containsAll(visible)) return false;
+
+            List<String> order = new ArrayList<>();
+            java.util.Iterator<Mod> next = moved.iterator();
+            for (Mod mod : all) order.add(visible.contains(mod.getId()) ? next.next().getId() : mod.getId());
+
+            out = file.startWrite();
+            out.write(gson.toJson(order).getBytes(StandardCharsets.UTF_8));
+            file.finishWrite(out);
+            notifyModsChanged();
+            return true;
+        } catch (IOException e) {
+            if (out != null) file.failWrite(out);
+            Log.w(TAG, "Cannot save the mod load order", e);
+            return false;
         }
     }
 
@@ -340,21 +412,32 @@ public class ModManager {
      * Enables or disables the mod folder modId by renaming its manifest.json to {@link #DISABLED_MANIFEST_FILE_NAME}
      * and back, as the desktop launcher does; false when the folder has no such manifest or it cannot be renamed.
      */
-    public synchronized boolean setModEnabled(String modId, boolean enabled) {
-        if (modsDir == null || modId == null || modId.isEmpty() || modId.contains("/") || modId.contains("\\")
-                || modId.equals(".") || modId.equals("..")) {
-            return false;
+    public boolean setModEnabled(String modId, boolean enabled) {
+        if (modId == null || modId.isEmpty() || modId.contains("/") || modId.contains("\\")
+                || modId.equals(".") || modId.equals("..")) return false;
+        File target;
+        synchronized (this) {
+            target = modsDir;
         }
-        File dir = new File(modsDir, modId);
-        File open = new File(dir, MANIFEST_FILE_NAME), closed = new File(dir, DISABLED_MANIFEST_FILE_NAME);
-        boolean ok;
-        if (enabled) {
-            ok = open.isFile() && !closed.exists() || closed.isFile() && !open.exists() && closed.renameTo(open);
-        } else {
-            ok = closed.isFile() && !open.exists() || open.isFile() && !closed.exists() && open.renameTo(closed);
+        if (target == null || target.getParentFile() == null) return false;
+        boolean ok = false;
+        try (PackageService.Held held = PackageService.get().waitWorkspace(target.getParentFile(),
+                new org.levimc.launcher.core.packages.engine.Cancel().withTimeout(30_000L))) {
+            synchronized (this) {
+                if (!target.equals(modsDir)) return false;
+                File dir = new File(target, modId);
+                File open = new File(dir, MANIFEST_FILE_NAME), closed = new File(dir, DISABLED_MANIFEST_FILE_NAME);
+                if (enabled) {
+                    ok = open.isFile() && !closed.exists() || closed.isFile() && !open.exists() && closed.renameTo(open);
+                } else {
+                    ok = closed.isFile() && !open.exists() || open.isFile() && !closed.exists() && open.renameTo(closed);
+                }
+                invalidateDescriptorCache();
+            }
+        } catch (IOException | org.levimc.launcher.core.packages.engine.PackageException e) {
+            Log.w(TAG, "Cannot change the state of " + modId, e);
         }
         if (!ok) Log.w(TAG, "Cannot " + (enabled ? "enable" : "disable") + " the mod " + modId);
-        invalidateDescriptorCache();
         notifyModsChanged();
         return ok;
     }
@@ -362,7 +445,7 @@ public class ModManager {
     /**
      * Moves the enabled state of the mods of the folder from mods_config.json, which earlier versions kept, to their
      * manifests: a mod it disables gets {@link #DISABLED_MANIFEST_FILE_NAME}. Then the file is renamed, so this
-     * happens once; its manual load order is dropped.
+     * happens once.
      */
     private void migrateLegacyConfig() {
         if (modsDir == null) return;
@@ -436,49 +519,21 @@ public class ModManager {
     public synchronized boolean deleteMod(String modId) {
         if (modsDir == null) return false;
 
-        String pkgRefusal = pkgDeleteRefusal(modId);
-        if (pkgRefusal != null) {
-            Log.w(TAG, "Not deleting mod " + modId + ": " + pkgRefusal);
+        boolean deleted;
+        File workspace = modsDir.getParentFile();
+        try (PackageService.Held held = PackageService.get().tryLock(workspace)) {
+            if (held == null || org.levimc.launcher.core.packages.engine.PackageEngine.hasJournal(workspace)) return false;
+            if (InstalledPackages.read(workspace).ownerOf(modId) != null) return false;
+            deleted = deleteModFolder(modsDir, modId);
+        } catch (PackageService.Failure e) {
             return false;
         }
-
-        File modDirectory = new File(modsDir, modId);
-        boolean deleted = modDirectory.isDirectory() && deleteRecursively(modDirectory);
 
         if (deleted) {
             invalidateDescriptorCache();
             notifyModsChanged();
         }
         return deleted;
-    }
-
-    /** Why the package manager forbids deleting mod folder modId, or null when it does not. */
-    private String pkgDeleteRefusal(String modId) {
-        return packageRefusal(modsDir, modId);
-    }
-
-    /**
-     * Why the package manager forbids changing mod folder {@code modId} of {@code modsDir}
-     * (deleting it, or importing files into it), or null when it does not.
-     */
-    public static String packageRefusal(File modsDir, String modId) {
-        File workspace = modsDir.getParentFile();
-        if (workspace == null) {
-            return null;
-        }
-        // While a package operation runs (or an interrupted one awaits recovery)
-        // the state file does not list the folders it is placing yet.
-        String busy = PackageService.get().busyReason(workspace);
-        if (busy != null) {
-            return busy;
-        }
-        try {
-            InstalledPackages ws = InstalledPackages.read(workspace);
-            InstalledPackages.Pkg owner = ws.ownerOf(modId);
-            return owner == null ? null : "it belongs to the package " + LegacyVariants.displayIdentity(owner.identity);
-        } catch (PackageService.Failure e) {
-            return "the package state cannot be read: " + PackageService.message(e);
-        }
     }
 
     private void notifyModsChanged() {
@@ -505,9 +560,26 @@ public class ModManager {
     }
 
     private void reconcileModsState() {
+        if (modsDir == null || modsDir.getParentFile() == null) return;
+        PackageService service = PackageService.get();
+        try (PackageService.Held held = service.tryLock(modsDir.getParentFile())) {
+            if (held == null || org.levimc.launcher.core.packages.engine.PackageEngine.hasJournal(modsDir.getParentFile())) return;
+            reconcileLockedModsState();
+        }
+    }
+
+    private void reconcileLockedModsState() {
+        migrateLegacyConfig();
         boolean changed = migrateTopLevelSoMods();
         changed |= keepDisabledAfterReinstall();
         if (changed) invalidateDescriptorCache();
+    }
+
+    public synchronized List<Mod> reloadModsForLaunch(GameVersion version) {
+        setCurrentVersion(version);
+        invalidateDescriptorCache();
+        if (modsDir != null) reconcileLockedModsState();
+        return readMods();
     }
 
     /**
@@ -522,8 +594,12 @@ public class ModManager {
         for (File dir : dirs) {
             File open = new File(dir, MANIFEST_FILE_NAME), closed = new File(dir, DISABLED_MANIFEST_FILE_NAME);
             if (!open.isFile() || !closed.isFile()) continue;
-            if (PackageService.get().busyReason(modsDir.getParentFile()) != null) return changed;
-            if (closed.delete() && open.renameTo(closed)) changed = true;
+            try {
+                java.nio.file.Files.move(open.toPath(), closed.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                changed = true;
+            } catch (IOException e) {
+                Log.w(TAG, "Cannot preserve disabled state of " + dir.getName(), e);
+            }
         }
         return changed;
     }
@@ -560,13 +636,6 @@ public class ModManager {
             return false;
         }
 
-        // A loose library a package placed is the package's file. While a package
-        // operation runs, the state does not list the files it is placing.
-        String pkgBusy = PackageService.get().busyReason(modsDir.getParentFile());
-        if (pkgBusy != null) {
-            Log.i(TAG, "Not migrating loose mod libraries now: " + pkgBusy);
-            return false;
-        }
         InstalledPackages pkgWorkspace;
         try {
             pkgWorkspace = InstalledPackages.read(modsDir.getParentFile());
@@ -794,7 +863,15 @@ public class ModManager {
         }
     }
 
-    private boolean deleteRecursively(File file) {
+    public static boolean deleteModFolder(File modsDir, String modId) {
+        if (modsDir == null || modId == null || modId.isEmpty() || modId.contains("/") || modId.contains("\\")
+                || modId.equals(".") || modId.equals("..") || java.nio.file.Files.isSymbolicLink(modsDir.toPath())) return false;
+        File folder = new File(modsDir, modId);
+        return deleteRecursively(folder);
+    }
+
+    private static boolean deleteRecursively(File file) {
+        if (java.nio.file.Files.isSymbolicLink(file.toPath())) return file.delete();
         if (!file.exists()) {
             return true;
         }

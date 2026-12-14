@@ -12,6 +12,7 @@ public class FeatureSettings {
     private boolean appLevelLoggingEnabled = false;
     private boolean foregroundServiceEnabled = false;
     private boolean discordRpcEnabled = false;
+    private boolean lowerTouchLatencyEnabled = false;
     private Boolean crashUploadEnabled = true;
     private boolean discordRichPresenceEnabled = true;
     private String pkgMirrorMode;
@@ -64,6 +65,9 @@ public class FeatureSettings {
 
     public boolean isDiscordRpcEnabled() { return discordRpcEnabled; }
     public void setDiscordRpcEnabled(boolean enabled) { this.discordRpcEnabled = enabled; autoSave(); }
+
+    public boolean isLowerTouchLatencyEnabled() { return lowerTouchLatencyEnabled; }
+    public void setLowerTouchLatencyEnabled(boolean enabled) { this.lowerTouchLatencyEnabled = enabled; autoSave(); }
 
     public boolean isCrashUploadEnabled() { return crashUploadEnabled == null || crashUploadEnabled; }
     public void setCrashUploadEnabled(boolean enabled) { this.crashUploadEnabled = enabled; autoSave(); }

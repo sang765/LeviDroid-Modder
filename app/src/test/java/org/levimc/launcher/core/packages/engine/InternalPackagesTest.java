@@ -232,6 +232,44 @@ public class InternalPackagesTest {
     }
 
     @Test
+    public void sharedContentUsesTheGameRootEvenThroughAStorageAlias() throws Exception {
+        File ws = tmp.newFolder("instances", "ws");
+        File game = tmp.newFolder("app-data", "games", "com.mojang");
+        java.nio.file.Path alias = tmp.getRoot().toPath().resolve("android-user");
+        Files.createSymbolicLink(alias, new File(tmp.getRoot(), "app-data").toPath());
+        BedrockLayout shared = BedrockLayout.gameData("../../android-user/games/com.mojang");
+        String content = pkg("content", "levimc.internal/mcpack/" + PACK_UUID, "1.0.0",
+                "assets = [{ type = \"mcpack\", src = \"content.mcpack\" }]", "content.mcpack", pack(PACK_UUID));
+        PackageEngine engine = engine(ws, shared);
+        install(engine, content);
+        assertTrue(new File(game, "behavior_packs/" + PACK_UUID + "/main.js").isFile());
+        engine.uninstall(Collections.singletonList("levimc.internal/mcpack/" + PACK_UUID), false, new Cancel(), quiet);
+        assertFalse(new File(game, "behavior_packs/" + PACK_UUID).exists());
+    }
+
+    @Test
+    public void directImportRollsBackFilesAndOwnershipOnConflict() throws Exception {
+        File ws = tmp.newFolder("ws");
+        PackageEngine engine = engine(ws, null);
+        String id = "levimc.internal/mcmod/Hand";
+        install(engine, pkg("content", id, "1.0.0",
+                "assets = [{ type = \"mcmod\", src = \"content.mcmod\" }]", "content.mcmod", mod("Hand", "hand")));
+        File update = tmp.newFolder("direct-import");
+        Files.write(new File(update, "lib.so").toPath(), "updated".getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(update, "z").toPath(), "conflict".getBytes(StandardCharsets.UTF_8));
+        Files.createDirectory(new File(ws, "mods/Hand/z").toPath());
+        try {
+            engine.importLocalMod("Hand", update, path -> true, new Cancel(), quiet);
+            fail("import should fail on the directory");
+        } catch (PackageException e) {
+            assertEquals(PackageException.Kind.CONFLICT, e.kind);
+        }
+        assertEquals(id, engine.state().packages.get(0).id);
+        assertEquals("hand", new String(Files.readAllBytes(new File(ws, "mods/Hand/lib.so").toPath()), StandardCharsets.UTF_8));
+        assertFalse(PackageEngine.hasJournal(ws));
+    }
+
+    @Test
     public void onlyTheDirectoriesOfTheLayoutBesideTheWorkspace() {
         List<String> roots = Journal.outsideRoots(BedrockLayout.gameData("../shared/games/com.mojang"));
         assertEquals(Arrays.asList("../shared/games/com.mojang/behavior_packs", "../shared/games/com.mojang/resource_packs",
@@ -302,4 +340,74 @@ public class InternalPackagesTest {
         assertFalse(hand.exists());
         assertEquals(0, requests.get());
     }
+
+    @Test
+    public void directImportReleasesLocalOwnershipWithoutDeletingFiles() throws Exception {
+        File ws = tmp.newFolder("ws");
+        PackageEngine e = engine(ws, null);
+        String content = pkg("content", "levimc.internal/mcmod/Hand", "1.0.0",
+                "assets = [{ type = \"mcmod\", src = \"content.mcmod\" }]", "content.mcmod", mod("Hand", "hand"));
+        install(e, content);
+        File manifest = new File(ws, "mods/Hand/manifest.json");
+        File disabled = new File(ws, "mods/Hand/manifest.json.close");
+        Files.move(manifest.toPath(), disabled.toPath());
+        File config = new File(ws, "mods/Hand/settings.json");
+        Files.write(config.toPath(), "user".getBytes(StandardCharsets.UTF_8));
+        File update = tmp.newFolder("direct-import");
+        Files.write(new File(update, "lib.so").toPath(), "updated".getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(update, "manifest.json").toPath(), "{}".getBytes(StandardCharsets.UTF_8));
+        Files.write(new File(update, "settings.json").toPath(), "default".getBytes(StandardCharsets.UTF_8));
+        assertTrue(e.importLocalMod("Hand", update, path -> !path.equals("settings.json"), new Cancel(), quiet));
+        assertTrue(e.state().packages.isEmpty());
+        assertTrue(disabled.isFile());
+        assertFalse(manifest.exists());
+        assertEquals("{}", new String(Files.readAllBytes(disabled.toPath()), StandardCharsets.UTF_8));
+        assertEquals("updated", new String(Files.readAllBytes(new File(ws, "mods/Hand/lib.so").toPath()), StandardCharsets.UTF_8));
+        assertEquals("user", new String(Files.readAllBytes(config.toPath()), StandardCharsets.UTF_8));
+        for (String name : Arrays.asList("Name With Spaces", "Sodium+")) {
+            File library = new File(ws, "mods/" + name + "/lib.so");
+            Files.createDirectories(library.getParentFile().toPath());
+            Files.write(library.toPath(), "old".getBytes(StandardCharsets.UTF_8));
+            assertTrue(e.importLocalMod(name, update, path -> true, new Cancel(), quiet));
+            assertEquals("updated", new String(Files.readAllBytes(library.toPath()), StandardCharsets.UTF_8));
+        }
+    }
+
+    @Test
+    public void directImportCannotReleaseRealOrRequiredPackages() throws Exception {
+        File ws = tmp.newFolder("ws");
+        PackageEngine e = engine(ws, null);
+        String entry = "assets = [{ type = \"mcmod\", src = \"content.mcmod\" }]";
+        install(e, pkg("real", "example.com/real", "1.0.0", entry, "content.mcmod", mod("Real", "real")));
+        File update = tmp.newFolder("direct-import");
+        Files.write(new File(update, "lib.so").toPath(), "updated".getBytes(StandardCharsets.UTF_8));
+        assertFalse(e.importLocalMod("Real", update, path -> true, new Cancel(), quiet));
+        String internal = "levimc.internal/mcmod/Hand";
+        install(e, pkg("content", internal, "1.0.0", entry, "content.mcmod", mod("Hand", "hand")));
+        install(e, pkg("dependent", "example.com/dependent", "1.0.0", "deps = { \"" + internal + "\" = \"1.0.0\" }"));
+        assertFalse(e.importLocalMod("Hand", update, path -> true, new Cancel(), quiet));
+        assertEquals(3, e.state().packages.size());
+        assertTrue(new File(ws, "mods/Real/lib.so").isFile());
+        assertTrue(new File(ws, "mods/Hand/lib.so").isFile());
+    }
+
+    @Test
+    public void uninstallRemovesDisabledManifestButKeepsUserFiles() throws Exception {
+        File ws = tmp.newFolder("ws");
+        PackageEngine e = engine(ws, null);
+        String id = "example.com/real";
+        install(e, pkg("real", id, "1.0.0", "assets = [{ type = \"mcmod\", src = \"content.mcmod\" }]",
+                "content.mcmod", mod("Real", "real")));
+        File manifest = new File(ws, "mods/Real/manifest.json");
+        File disabled = new File(ws, "mods/Real/manifest.json.close");
+        Files.move(manifest.toPath(), disabled.toPath());
+        File config = new File(ws, "mods/Real/settings.json");
+        Files.write(config.toPath(), "user".getBytes(StandardCharsets.UTF_8));
+        e.uninstall(Collections.singletonList(id), false, new Cancel(), quiet);
+        assertFalse(disabled.exists());
+        assertFalse(new File(ws, "mods/Real/lib.so").exists());
+        assertTrue(config.isFile());
+        assertTrue(e.state().packages.isEmpty());
+    }
+
 }

@@ -10,6 +10,7 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.core.view.ViewCompat;
+import androidx.recyclerview.widget.ItemTouchHelper;
 
 import com.bumptech.glide.Glide;
 import com.bumptech.glide.load.resource.bitmap.RoundedCorners;
@@ -38,6 +39,7 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
     private OnModUninstallListener onModUninstallListener;
     private String currentVersionCode;
     private Map<String, String> updateVersions = Collections.emptyMap();
+    private ItemTouchHelper itemTouchHelper;
     private OnPkgUpdateClickListener onPkgUpdateClickListener;
     private Map<String, InstalledFragment.Model.Row> pkgRows = Collections.emptyMap();
     private boolean reorderEnabled = true;
@@ -50,6 +52,10 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
 
     public interface OnModEnableChangeListener {
         void onEnableChanged(Mod mod, boolean enabled);
+    }
+
+    public interface OnModReorderListener {
+        void onModsReordered(List<Mod> reorderedMods);
     }
 
     public interface OnModClickListener {
@@ -76,6 +82,10 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
 
     public void setOnModEnableChangeListener(OnModEnableChangeListener l) {
         this.onModEnableChangeListener = l;
+    }
+
+    public void setOnModReorderListener(OnModReorderListener listener) {
+        this.onModReorderListener = listener;
     }
 
     public void setOnModClickListener(OnModClickListener listener) {
@@ -105,14 +115,22 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
         onModUninstallListener = listener;
     }
 
+    public void setItemTouchHelper(ItemTouchHelper itemTouchHelper) {
+        this.itemTouchHelper = itemTouchHelper;
+    }
+
     public void setOnPkgUpdateClickListener(OnPkgUpdateClickListener listener) {
         this.onPkgUpdateClickListener = listener;
     }
 
-    public void setShowLoadOrder(boolean show) {
-        if (showLoadOrder == show) return;
-        showLoadOrder = show;
+    public void setReorderEnabled(boolean enabled) {
+        if (reorderEnabled == enabled) return;
+        reorderEnabled = enabled;
         notifyDataSetChanged();
+    }
+
+    public boolean isReorderEnabled() {
+        return reorderEnabled;
     }
 
     /** Shows the package badge and update chip of the folders packages own (loaded asynchronously). */
@@ -153,7 +171,7 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
         if (holder.orderText != null) {
             // The position is the load order only while the full, unsorted list is shown.
             holder.orderText.setText(holder.itemView.getContext().getString(R.string.mod_load_order, position + 1));
-            holder.orderText.setVisibility(showLoadOrder ? View.VISIBLE : View.GONE);
+            holder.orderText.setVisibility(reorderEnabled ? View.VISIBLE : View.GONE);
         }
 
         if (holder.configBadge != null) {
@@ -181,7 +199,16 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
         });
 
         if (holder.dragHandle != null) {
-            holder.dragHandle.setVisibility(View.GONE);
+            holder.dragHandle.setVisibility(reorderEnabled ? View.VISIBLE : View.GONE);
+            holder.dragHandle.setOnTouchListener((v, event) -> {
+                if (event.getAction() == android.view.MotionEvent.ACTION_DOWN && itemTouchHelper != null
+                        && reorderEnabled) {
+                    if (holder.getBindingAdapterPosition() == RecyclerView.NO_POSITION) return false;
+                    itemTouchHelper.startDrag(holder);
+                    return true;
+                }
+                return false;
+            });
         }
 
         ViewCompat.setTransitionName(holder.itemView, "mod_card_" + mod.getId());

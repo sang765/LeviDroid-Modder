@@ -185,6 +185,103 @@ public final class PackageEngine {
         }
     }
 
+    public boolean importLocalMod(String folder, File source, java.util.function.Predicate<String> replace,
+                                  Cancel cancel, Listener listener) throws PackageException {
+        cancel.check();
+        if (!validModFolder(folder)) return false;
+        try (Journal journal = Journal.lock(root, Journal.outsideRoots(layout));
+             Archive archive = Archive.directory(source)) {
+            if (Journal.exists(root)) journal.recover(listener);
+            StateFile old = load(null);
+            if (old == null) old = new StateFile(SIDE, devicePlatform, Collections.emptyList());
+            StateFile next = withoutLocalModOwner(old, folder);
+            if (next == null) return false;
+            journal.begin();
+            try {
+                new Workspace(root, next.packages, journal, false, cancel, listener, layout).importLocalMod(folder, archive, replace);
+                cancel.check();
+                journal.commit(next.toJson());
+                return true;
+            } catch (PackageException | RuntimeException e) {
+                try {
+                    journal.undo();
+                } catch (PackageException recovery) {
+                    e.addSuppressed(recovery);
+                }
+                throw e;
+            }
+        }
+    }
+
+    /** Releases the content-package record before a confirmed deletion of the entire mod folder. */
+    public boolean releaseLocalMod(String folder, Cancel cancel, Listener listener) throws PackageException {
+        cancel.check();
+        if (!validModFolder(folder)) return false;
+        try (Journal journal = Journal.lock(root, Journal.outsideRoots(layout))) {
+            if (Journal.exists(root)) journal.recover(listener);
+            StateFile old = load(null);
+            if (old == null) return true;
+            StateFile next = withoutLocalModOwner(old, folder);
+            if (next == null) return false;
+            if (next != old) {
+                cancel.check();
+                try {
+                    TextFormats.writeAtomically(new File(root, StateFile.PATH), next.toJson());
+                } catch (IOException e) {
+                    throw Journal.io("Cannot write the state file", e);
+                }
+            }
+            return true;
+        }
+    }
+
+    private static boolean validModFolder(String folder) {
+        return folder != null && !folder.isEmpty() && !folder.equals(".") && !folder.equals("..")
+                && folder.indexOf('/') < 0 && folder.indexOf('\\') < 0 && folder.indexOf('\0') < 0;
+    }
+
+    private StateFile withoutLocalModOwner(StateFile old, String folder) throws PackageException {
+        if (!SIDE.equals(old.side) || !devicePlatform.equals(old.platform)) return null;
+        String prefix = Resolver.key("mods/" + folder + "/");
+        StateFile.Pkg owner = null;
+        for (StateFile.Pkg pkg : old.packages) {
+            for (String file : pkg.files) {
+                if (!Resolver.key(file).startsWith(prefix)) continue;
+                if (owner != null && owner != pkg) return null;
+                owner = pkg;
+            }
+        }
+        if (owner == null) return old;
+        if (!replaceableLocalMod(old, owner, folder, prefix)) return null;
+        List<StateFile.Pkg> kept = new ArrayList<>(old.packages);
+        kept.remove(owner);
+        return new StateFile(old.side, old.platform, kept);
+    }
+
+    private static boolean replaceableLocalMod(StateFile state, StateFile.Pkg owner, String folder, String prefix)
+            throws PackageException {
+        if (!owner.explicit || !owner.variant.isEmpty()
+                || !owner.manifest.id.equalsIgnoreCase("levimc.internal/mcmod/" + folder)) {
+            return false;
+        }
+        if (Source.parse(owner.ref).kind != Source.Kind.LOCAL) return false;
+        Manifest.Entry entry = owner.manifest.entry(owner.variant, state.side, state.platform);
+        if (entry == null || entry.modpack || !entry.deps.isEmpty() || entry.assets.size() != 1
+                || entry.mcmod() == null || !entry.preInstall.isEmpty() || !entry.postInstall.isEmpty()
+                || !entry.preUninstall.isEmpty() || !entry.postUninstall.isEmpty()
+                || !entry.preserve.isEmpty() || !entry.purge.isEmpty()) return false;
+        for (String file : owner.files) if (!Resolver.key(file).startsWith(prefix)) return false;
+        for (StateFile.Pkg pkg : state.packages) {
+            if (pkg == owner) continue;
+            Manifest.Entry other = pkg.manifest.entry(pkg.variant, state.side, state.platform);
+            if (other == null) return false;
+            for (String dep : other.deps.keySet()) {
+                if (Resolver.key(dep).equals(Resolver.key(owner.identity()))) return false;
+            }
+        }
+        return true;
+    }
+
     /** The state file, read without the lock (workspace 7.2); a tooth_lock.json is read without commits. */
     public State state() throws PackageException {
         StateFile s = load(null);
@@ -265,26 +362,33 @@ public final class PackageEngine {
             }
             try (Resolver r = new Resolver(SIDE, old.platform, http, gameVersion)) {
                 r.curseForge = curseForge;
-                List<Resolver.Member> members = solve(op, args, old, r);
+                Set<String> localUpdates = new HashSet<>();
+                List<Resolver.Member> members = solve(op, args, old, r, localUpdates);
                 Map<String, StateFile.Pkg> byKey = new HashMap<>();
                 for (StateFile.Pkg p : old.packages) byKey.put(Resolver.key(p.identity()), p);
                 Set<String> kept = new HashSet<>();
+                Set<String> restoring = new HashSet<>();
                 List<Resolver.Member> added = new ArrayList<>();
                 Plan plan = new Plan();
                 for (Resolver.Member m : members) {
-                    StateFile.Pkg o = byKey.get(Resolver.key(m.candidate.identity));
+                    String key = Resolver.key(m.candidate.identity);
+                    StateFile.Pkg o = byKey.get(key);
                     if (o == null || !m.candidate.sameAs(o)) {
                         added.add(m);
                         continue;
                     }
-                    kept.add(Resolver.key(o.identity()));
+                    kept.add(key);
+                    if (localUpdates.contains(key) && standaloneBedrockContent(m.candidate)) {
+                        added.add(m);
+                        restoring.add(key);
+                    }
                     if (m.explicit && !o.explicit) plan.markExplicit.add(o.identity());
                     if (!m.explicit && o.explicit) plan.unmarkExplicit.add(o.identity());
                 }
                 List<StateFile.Pkg> removed = new ArrayList<>();
                 for (StateFile.Pkg p : old.packages) if (!kept.contains(Resolver.key(p.identity()))) removed.add(0, p);
                 listener.log(Listener.Level.INFO, "Uninstalling " + removed.size() + ", installing " + added.size() + " packages");
-                Map<String, List<String>> files = steps(new Workspace(root, old.packages, null, false, cancel, listener, layout), r, removed, added, old);
+                Map<String, List<String>> files = steps(new Workspace(root, old.packages, null, false, cancel, listener, layout), r, removed, added, restoring);
                 cancel.check();
                 HookAnswer hooks = confirmHooks(ignoreScripts, r, removed, added, byKey, listener);
                 cancel.check();
@@ -293,7 +397,7 @@ public final class PackageEngine {
                     try {
                         Workspace w = new Workspace(root, old.packages, journal, !ignoreScripts, cancel, listener, layout);
                         w.skipHooks(hooks.skipInstall, hooks.skipUninstall);
-                        files = steps(w, r, removed, added, old);
+                        files = steps(w, r, removed, added, restoring);
                         journal.commit(newState(old, members, byKey, files, plan, hooks).toJson());
                     } catch (PackageException | RuntimeException e) {
                         try {
@@ -317,13 +421,26 @@ public final class PackageEngine {
         }
     }
 
+    private static boolean standaloneBedrockContent(Resolver.Candidate c) {
+        Manifest.Entry entry = c.entry;
+        if (c.source.kind != Source.Kind.LOCAL || entry.modpack || !entry.deps.isEmpty() || entry.assets.size() != 1
+                || Hooks.hasCommands(entry)) return false;
+        Manifest.Asset asset = entry.assets.get(0);
+        return asset.bedrock() && ("content." + asset.type).equals(asset.src)
+                && Resolver.key(c.manifest.id).startsWith(Resolver.INTERNAL + asset.type + "/");
+    }
+
     /** The steps of an operation (design 1.5): uninstalls in reverse installation order, then installs in order. */
     private static Map<String, List<String>> steps(Workspace w, Resolver r, List<StateFile.Pkg> removed,
-                                                   List<Resolver.Member> added, StateFile old) throws PackageException {
+                                                   List<Resolver.Member> added, Set<String> restoring) throws PackageException {
         if (!removed.isEmpty() || !added.isEmpty()) w.prepareMods(); // only an operation that changes the workspace (workspace 2)
         for (StateFile.Pkg p : removed) w.uninstall(p, r.installed(p).entry);
         Map<String, List<String>> files = new HashMap<>();
-        for (Resolver.Member m : added) files.put(Resolver.key(m.candidate.identity), w.install(r, m.candidate));
+        for (Resolver.Member m : added) {
+            String key = Resolver.key(m.candidate.identity);
+            files.put(key, w.install(r, m.candidate, restoring.contains(key)));
+        }
+        for (StateFile.Pkg p : removed) w.removeDisabledManifests(p, r.installed(p).entry);
         w.activatePacks();
         return files;
     }
@@ -408,7 +525,8 @@ public final class PackageEngine {
      * The packages that satisfy the requests of the operation (cli 5.1-5.3), in installation order. An argument
      * names the installed package of its identity (for a URL or local path: of its first candidate).
      */
-    private static List<Resolver.Member> solve(Op op, List<String> args, StateFile old, Resolver r) throws PackageException {
+    private static List<Resolver.Member> solve(Op op, List<String> args, StateFile old, Resolver r,
+                                               Set<String> localUpdates) throws PackageException {
         List<Resolver.Request> requests = new ArrayList<>();
         Set<String> targets = new HashSet<>();
         for (String a : args) {
@@ -424,9 +542,11 @@ public final class PackageEngine {
             if (op == Op.INSTALL && p != null && p.explicit) {
                 throw new PackageException(PackageException.Kind.ALREADY_EXPLICITLY_INSTALLED, a, p.identity() + " is already explicitly installed");
             }
-            if (!targets.add(Resolver.key(identity)) && s != null) {
+            String key = Resolver.key(identity);
+            if (!targets.add(key) && s != null) {
                 throw new PackageException(PackageException.Kind.INVALID_ARGUMENT, a, "Two package arguments request " + identity);
             }
+            if (op == Op.UPDATE && s.kind == Source.Kind.LOCAL) localUpdates.add(key);
             if (s != null) requests.add(new Resolver.Request(s, null, true, op == Op.UPDATE, op == Op.INSTALL, null));
         }
         for (StateFile.Pkg p : old.packages) {

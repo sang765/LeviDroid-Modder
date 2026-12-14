@@ -8,14 +8,11 @@ import androidx.lifecycle.ViewModel;
 import org.levimc.launcher.core.mods.Mod;
 import org.levimc.launcher.core.mods.ModManager;
 import org.levimc.launcher.core.packages.InstalledPackages;
-import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.versions.GameVersion;
 
 import java.io.File;
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashSet;
-import java.util.Iterator;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -28,7 +25,6 @@ public class MainViewModel extends ViewModel {
     private final MutableLiveData<List<Mod>> modsLiveData = new MutableLiveData<>();
     /** The LeviLamina version the current instance has installed as a package; null when none. */
     private final MutableLiveData<String> loaderLiveData = new MutableLiveData<>();
-    /** Keys of the mod folders of the loader, left out of {@link #modsLiveData} (shown as the loader instead). */
     private final ExecutorService modsExecutor = Executors.newSingleThreadExecutor();
     private final AtomicLong refreshGeneration = new AtomicLong();
     private final Observer<Void> modsChangedObserver = trigger -> refreshMods();
@@ -37,17 +33,6 @@ public class MainViewModel extends ViewModel {
         this.modManager = modManager;
         modManager.getModsChangedLiveData().observeForever(modsChangedObserver);
         refreshMods();
-        adopt(modManager.getCurrentVersion());
-    }
-
-    /** On the first open of an instance, its content placed by hand becomes content packages (in the background). */
-    private static void adopt(GameVersion version) {
-        if (version == null) return;
-        try {
-            PackageService.get().adoptOnce(version);
-        } catch (IllegalStateException e) {
-            // no package service (tests)
-        }
     }
 
     public void refreshMods() {
@@ -61,6 +46,7 @@ public class MainViewModel extends ViewModel {
     private void loadMods(boolean invalidateCache) {
         long generation = refreshGeneration.incrementAndGet();
         modsExecutor.execute(() -> {
+            if (!invalidateCache && generation != refreshGeneration.get()) return;
             List<Mod> mods = invalidateCache ? modManager.reloadMods() : modManager.getMods();
             InstalledPackages ws = readPackages(modManager.getCurrentVersion());
             InstalledPackages.Pkg ll = ws == null ? null : ws.leviLamina();
@@ -85,7 +71,6 @@ public class MainViewModel extends ViewModel {
     public void setCurrentVersion(GameVersion version) {
         modManager.setCurrentVersion(version);
         refreshMods();
-        adopt(version);
     }
 
     /** The installed packages of version; null when it has none or they cannot be read. */
@@ -114,6 +99,11 @@ public class MainViewModel extends ViewModel {
 
     public void setModEnabled(String fileName, boolean enabled) {
         new Thread(() -> modManager.setModEnabled(fileName, enabled)).start();
+    }
+
+    public void reorderMods(List<Mod> mods, java.util.function.Consumer<Boolean> result) {
+        GameVersion version = modManager.getCurrentVersion();
+        modsExecutor.execute(() -> result.accept(modManager.reorderMods(version, mods)));
     }
 
     @Override
