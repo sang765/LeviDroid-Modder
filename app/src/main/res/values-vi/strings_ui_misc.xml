@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="misc_about_subtitle">LeviLauncher - Launcher Minecraft Bedrock hiện đại</string>
+    <string name="misc_about_authors">Tác giả &amp; người giữ lửa</string>
+    <string name="misc_about_maintainer_role">Người trông nom LeviLauncher</string>
+    <string name="misc_about_thanks">Cảm ơn đặc biệt</string>
+    <string name="misc_about_thanks_desc">Cảm ơn đặc biệt tới mấy anh chị em và dự án đã hỗ trợ LeviLauncher.</string>
+    <string name="misc_about_rhymc">RhyMC</string>
+    <string name="misc_about_website">Trang chủ</string>
+    <string name="misc_about_sponsors">Người ủng hộ (Sponsors)</string>
+    <string name="misc_about_sponsors_desc">Cảm ơn các nhà tài trợ và người ủng hộ đã nuôi dự án lớn tới hôm nay!</string>
+    <string name="misc_about_github_org">Tổ chức LiteLDev</string>
+    <string name="misc_about_license_name" translatable="false">Apache-2.0</string>
+    <string name="misc_about_license_tip">LeviLauncher cho Android dùng giấy phép Apache-2.0. Xem file LICENSE trong repo để đọc bản đầy đủ nha.</string>
+    <string name="misc_about_contribute_desc">Contributions qua Issue hay Pull Request đều được hoan nghênh, cứ quẩy lên!</string>
+    <string name="misc_accounts_title">Tài khoản Microsoft</string>
+    <string name="misc_accounts_subtitle">Quản lý mấy tài khoản dùng để đăng nhập Minecraft</string>
+    <string name="misc_accounts_list">Tài khoản</string>
+    <string name="misc_accounts_current">Tài khoản hiện tại</string>
+    <string name="misc_accounts_disabled_title">Quản lý tài khoản đang tắt</string>
+    <string name="misc_accounts_disabled_desc">Bật “Đăng nhập Minecraft bằng LeviLauncher” trong Cài đặt để quản lý tài khoản Microsoft nha.</string>
+    <string name="misc_accounts_go_settings">Đến Cài đặt thôi</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="instance_mod_menu_title">Menu mod trong game</string>
+    <string name="instance_mod_menu_description">Bật menu mod ngay trong game cho instance này.</string>
+    <string name="mod_detail_about">Về mod này</string>
+</resources>
