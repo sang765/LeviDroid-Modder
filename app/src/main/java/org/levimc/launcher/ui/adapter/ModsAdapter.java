@@ -62,10 +62,6 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
         void onModClick(Mod mod, int position, View sharedView);
     }
 
-    public interface OnModReorderListener {
-        void onModsReordered(List<Mod> reorderedMods);
-    }
-
     public interface OnModUninstallListener {
         void onModUninstall(Mod mod);
     }
@@ -90,10 +86,6 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
 
     public void setOnModClickListener(OnModClickListener listener) {
         this.onModClickListener = listener;
-    }
-
-    public void setOnModReorderListener(OnModReorderListener listener) {
-        this.onModReorderListener = listener;
     }
 
     public void setReorderEnabled(boolean enabled) {
@@ -121,16 +113,6 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
 
     public void setOnPkgUpdateClickListener(OnPkgUpdateClickListener listener) {
         this.onPkgUpdateClickListener = listener;
-    }
-
-    public void setReorderEnabled(boolean enabled) {
-        if (reorderEnabled == enabled) return;
-        reorderEnabled = enabled;
-        notifyDataSetChanged();
-    }
-
-    public boolean isReorderEnabled() {
-        return reorderEnabled;
     }
 
     /** Shows the package badge and update chip of the folders packages own (loaded asynchronously). */
