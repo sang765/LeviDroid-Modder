@@ -1,86 +1,48 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.7-modder.1",
-  "summary": "Rebased on upstream v1.7.7: launches hold the package workspace lock, mod load order is saved again after dragging, direct imports of packs, add-ons and worlds are restored, and seasonal snowfall plus unbuffered touch input arrive from upstream.",
+  "headline": "LeviLauncher Modder v1.7.7-modder.2",
+  "summary": "Minecraft 1.26.70.3 launches again, and the Vietnamese interface is complete: upstream's gxcore fixes the library preparation that failed on the newest Minecraft, and every remaining English string is translated.",
   "sections": [
     {
-      "title": "Launch and stability",
+      "title": "Launch fix",
       "items": [
         {
-          "text": "The whole launch preparation now holds the package workspace lock, so a package write can no longer race the game while it starts.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/1cc2e0e0946f3dd6044c0d2a1fa911c439ef2df0"
+          "text": "Minecraft 1.26.70.3 and 1.26.70.x launch again: the launcher now ships upstream's gxcore, whose image rewriter handles the new libminecraftpe.so that the fork's older build refused.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/ba007a5d4d5ab7a337d362085e384976559b7a1a"
         },
         {
-          "text": "The mod list is reloaded for the launch itself, so the game always sees the mods currently enabled on disk.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/0b9d5edff5b0ae2916c1c0bf8209b6e3d6951a9d"
-        },
-        {
-          "text": "A Minecraft workspace left in a broken state by an interrupted operation is recovered during mod import.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/b92d71856ef1129fee01a67217f4b67638b13f13"
-        },
-        {
-          "text": "The mod menu no longer crashes on Android 9.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/f87b06718b3f8de5c64507685fe7add27dfdc068"
+          "text": "The Discord Partner SDK native surface is replaced by a no-op stub: the fork runs Discord RPC in Java, so the private LeviMC artifact is no longer needed for gxcore to load.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/issues/146"
         }
       ]
     },
     {
-      "title": "Packages and imports",
+      "title": "Vietnamese interface",
       "items": [
         {
-          "text": "Direct imports for packs, add-ons and worlds are restored, and they go through the package engine again so packages stay consistent.",
+          "text": "Every remaining English string is translated in the playful Vietnamese Minecraft-community tone: 364 strings across 19 locale files, covering downloads, settings, mods, navigation and the world editor.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/833dd71726438f2732d95a569ebfcf670fcabced"
+        },
+        {
+          "text": "The stale strings_updates.xml leftover, whose keys moved into per-feature files upstream, is removed so the locale builds cleanly.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/2d288d94521b5ca26c24479eaff689900e295cba"
+        }
+      ]
+    },
+    {
+      "title": "Upstream v1.7.7 base",
+      "items": [
+        {
+          "text": "Launches hold the package workspace lock and reload mods per launch, so package writes can no longer race the game.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/1cc2e0e0946f3dd6044c0d2a1fa911c439ef2df0"
+        },
+        {
+          "text": "Direct imports for packs, add-ons and worlds are restored, deleted packs and worlds come back on re-import, and dragging a mod now saves the new load order.",
           "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/95355de0c5a727ce13a5ec0023c171850e7465d4"
         },
         {
-          "text": "Re-importing a pack or world that was deleted restores the missing files instead of reporting nothing to do.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/9c947343b594e4a459a116986e5317386a7bb51f"
-        }
-      ]
-    },
-    {
-      "title": "Mod order",
-      "items": [
-        {
-          "text": "Dragging a mod by its handle reorders the list, and the new order is saved when the drag ends.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/1cc2e0e0946f3dd6044c0d2a1fa911c439ef2df0"
-        },
-        {
-          "text": "The fork's drag-handle UI is kept, and it is now wired to upstream's load-order persistence.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/2c23e7236d98a7889b7c6c121d106c848aca48e9"
-        }
-      ]
-    },
-    {
-      "title": "New from upstream",
-      "items": [
-        {
-          "text": "Touch input can dispatch unbuffered; turn on Lower touch latency in settings.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/8482e2665c78069a024b42ca078fb38c096220d8"
-        },
-        {
-          "text": "Seasonal snowfall falls over the launcher in dark mode from December 1 through January 15, and on the Starting Minecraft screen, with a switch in personalization settings.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/bea2d20d1583735160a9db7c946e184b3e0d64a1"
-        },
-        {
-          "text": "The header back button stays live on the home screen and closes the changelog dialog first when one is open.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/368346e74d8a374650a9e594bd5c477cb4777d6f"
-        },
-        {
-          "text": "Updating the preloader signature data now reports when it is already up to date instead of staying silent.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/44c60aa234c2dc93d3153fa1bc0025a88a028c4b"
-        }
-      ]
-    },
-    {
-      "title": "Modder",
-      "items": [
-        {
-          "text": "The fork keeps its external mods catalog with GitHub and MediaFire importers, its own release updater with Shizuku, root and system install paths, and its Vietnamese wording.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/87cdb99654477716aa0bfc1de8c09628f2f3c43e"
-        },
-        {
-          "text": "The inbuilt mod loader keeps the fork's signature handling for Minecraft 1.26.60+ and only starts the Hotbar Slot mod when it is enabled.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/87cdb99654477716aa0bfc1de8c09628f2f3c43e"
+          "text": "The mod menu no longer crashes on Android 9, touch input can dispatch unbuffered, and seasonal snowfall plus a live header back button arrive from upstream.",
+          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/f87b06718b3f8de5c64507685fe7add27dfdc068"
         }
       ]
     }
