@@ -6,6 +6,7 @@ import android.net.NetworkCapabilities
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Build
+import com.microsoft.xal.androidjava.XalInitTelemetry
 import org.levimc.launcher.R
 import org.levimc.launcher.core.logging.AppLevelLogSink
 import org.levimc.launcher.core.auth.MsftAccountStore
@@ -115,6 +116,7 @@ object MinecraftRuntimePreparer {
             val mods = if (workspaceLock != null) modManager.reloadModsForLaunch(version) else emptyList()
             trace.mark("ModManager state prepared")
 
+            XalInitTelemetry.setNativeLibraryPathProvider(gameManager::getBundledTelemetryPath)
             if (gameManager.shouldLoadMallocRedirect()) {
                 listener.onProgress(38, "Loading native libraries", "libminecraftpe.so")
                 listener.onLog("Linking Minecraft and its native dependencies")
@@ -122,7 +124,7 @@ object MinecraftRuntimePreparer {
                     ?: throw RuntimeException("libminecraftpe.so not found in the Minecraft library cache")
                 trace.mark("Minecraft dependency graph loading started", libraryPath)
                 try {
-                    NativeBridgeHelper.loadMinecraftRuntime(libraryPath)
+                    NativeBridgeHelper.loadMinecraftRuntime(libraryPath, gameManager.getBundledTelemetryPath())
                 } catch (error: UnsatisfiedLinkError) {
                     trace.error("Minecraft dependency graph load failed", error.message ?: "unknown error")
                     throw RuntimeException("Failed to load the Minecraft runtime: ${error.message}", error)
@@ -317,7 +319,9 @@ object MinecraftRuntimePreparer {
         AppLevelLogSink.suspendCapture()
 
         val initializeBundledSdk = gameManager.shouldLoadMallocRedirect()
-        if (shouldLoadHttpClient(version)) {
+        val hasTelemetryLibrary = gameManager.hasBundledTelemetryLibrary()
+        val loadHttpClient = shouldLoadHttpClient(version)
+        if (loadHttpClient) {
             if (initializeBundledSdk) {
                 trace.mark("Native dependency reused", "libc++_shared.so linked with Minecraft")
             } else {
@@ -328,13 +332,15 @@ object MinecraftRuntimePreparer {
 
         if (initializeBundledSdk) {
             loadLibrary(gameManager, "PlayFabMultiplayer", 53, true, listener, trace)
-            loadLibrary(gameManager, "maesdk", 54, true, listener, trace)
+            if (hasTelemetryLibrary) {
+                loadLibrary(gameManager, "maesdk", 54, true, listener, trace)
+            }
         }
 
-        if (shouldLoadMaesdk(version)) {
+        if (usesNativeLibraryBundle(version)) {
             val excludeLibs = HashSet<String>()
             val excludeReasons = HashMap<String, String>()
-            if (shouldLoadHttpClient(version)) {
+            if (loadHttpClient) {
                 excludeLibs.add("c++_shared")
                 excludeReasons["c++_shared"] = if (initializeBundledSdk) {
                     "linked with Minecraft dependency graph"
@@ -342,15 +348,21 @@ object MinecraftRuntimePreparer {
                     "already loaded before the bundle"
                 }
             }
-            if (shouldLoadHttpClient(version)) {
+            if (loadHttpClient) {
                 excludeLibs.add("HttpClient.Android")
                 excludeReasons["HttpClient.Android"] = "already loaded before the bundle"
             }
             if (initializeBundledSdk) {
                 excludeLibs.add("PlayFabMultiplayer")
-                excludeLibs.add("maesdk")
                 excludeReasons["PlayFabMultiplayer"] = "JNI initialized before Minecraft"
-                excludeReasons["maesdk"] = "JNI initialized before Minecraft"
+            }
+            if (initializeBundledSdk || !hasTelemetryLibrary) {
+                excludeLibs.add("maesdk")
+                excludeReasons["maesdk"] = if (hasTelemetryLibrary) {
+                    "JNI initialized before Minecraft"
+                } else {
+                    "not used by this Minecraft version"
+                }
             }
             if (!shouldLoadPlayFab(version)) {
                 excludeLibs.add("PlayFabMultiplayer")
@@ -370,7 +382,7 @@ object MinecraftRuntimePreparer {
             }
             trace.mark("Minecraft native library bundle loading finished")
         } else {
-            if (!shouldLoadHttpClient(version)) {
+            if (!loadHttpClient) {
                 loadLibrary(gameManager, "c++_shared", 50, true, listener, trace)
             }
             loadLibrary(gameManager, "fmod", 56, true, listener, trace)
@@ -501,7 +513,7 @@ object MinecraftRuntimePreparer {
         return File(context.cacheDir, "native_mods/$versionDirName").also { it.mkdirs() }
     }
 
-    private fun shouldLoadMaesdk(version: GameVersion): Boolean {
+    private fun usesNativeLibraryBundle(version: GameVersion): Boolean {
         val versionCode = version.versionCode
         val targetVersion = if (versionCode.contains("beta")) "1.21.110.22" else "1.21.110"
         return isVersionAtLeast(versionCode, targetVersion)

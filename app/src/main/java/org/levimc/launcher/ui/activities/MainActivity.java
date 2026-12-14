@@ -446,6 +446,7 @@ public class MainActivity extends BaseActivity {
 
     @Override
     protected void onDestroy() {
+        if (apkImportManager != null) apkImportManager.dispose();
         if (changelogDialog != null) {
             changelogDialog.dismissImmediately();
             changelogDialog = null;
