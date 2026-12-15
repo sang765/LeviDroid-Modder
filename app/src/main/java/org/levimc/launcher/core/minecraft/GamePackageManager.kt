@@ -592,7 +592,8 @@ class GamePackageManager private constructor(
         if (hasBundledTelemetryLibrary()) gxcoreLibraryPath(MAE_SDK) else null
     }
 
-    fun hasBundledTelemetryLibrary(): Boolean = !useBundledMediaDecoder
+    fun hasBundledTelemetryLibrary(): Boolean =
+        android.os.Process.is64Bit() && !useBundledMediaDecoder
 
     fun getBundledTelemetryPath(): String? = telemetryLibraryPath
 
@@ -714,6 +715,15 @@ class GamePackageManager private constructor(
         }
     }
 
+    private var selfConsistentStackState: Boolean? = null
+
+    fun prepareSelfConsistentSdkStack(): Boolean {
+        selfConsistentStackState?.let { return it }
+        val enabled = enableSelfConsistentSdkStack()
+        selfConsistentStackState = enabled
+        return enabled
+    }
+
     private fun enableSelfConsistentSdkStack(): Boolean {
         if (android.os.Process.is64Bit() || version?.isInstalled != false) return false
         if (!File(nativeLibDir, "libc++_shared.so").isFile) return false
@@ -751,7 +761,7 @@ class GamePackageManager private constructor(
         }
         val allLibs = if (android.os.Process.is64Bit()) {
             requiredLibs + systemLoadedLibs
-        } else if (enableSelfConsistentSdkStack()) {
+        } else if (prepareSelfConsistentSdkStack()) {
             buildList {
                 addAll(requiredLibs.filterNot { it == "libminecraftpe.so" })
                 if (File(nativeLibDir, "libmaesdk.so").isFile) add("libmaesdk.so")
@@ -947,7 +957,7 @@ class GamePackageManager private constructor(
 
         @JvmStatic
         fun usesBundledMediaDecoder(versionName: String?): Boolean =
-            MinecraftVersion.isAtLeast(versionName, "1.27.0")
+            android.os.Process.is64Bit() && MinecraftVersion.isAtLeast(versionName, "1.27.0")
 
         private fun extractedRequiredLibraries(versionName: String?): Array<String> {
             val libraries = requiredLibraries(versionName)

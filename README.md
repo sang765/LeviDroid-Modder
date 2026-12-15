@@ -17,6 +17,9 @@
 [![Downloads](https://img.shields.io/github/downloads/sang765/LeviDroid-Modder/total.svg)](https://github.com/sang765/LeviDroid-Modder/releases)
 [![Android](https://img.shields.io/badge/Android-9.0%2B-green?style=flat-square&logo=android)](https://www.android.com/)
 
+> [!IMPORTANT]
+> **We are looking for an armeabi-v7a (32-bit) runtime developer.** Support for running the latest Minecraft: Bedrock builds on armeabi-v7a devices is still early groundwork: the launcher side is scaffolded, but it needs someone who owns a real 32-bit device to keep coding and testing the runtime. If you have an armeabi-v7a phone and want to help, please open an Issue and tell us about your device.
+
 <table>
   <tr>
     <td><a href="docs/screenshots/01-splash.jpg"><img src="docs/screenshots/01-splash.jpg" width="440" alt="Splash screen"></a></td>

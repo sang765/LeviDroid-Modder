@@ -29,9 +29,10 @@ import okhttp3.Response;
 import okhttp3.ResponseBody;
 
 public final class VersionCatalog {
-    public static final String SOURCE_URL = "https://github.com/minecraft-linux/mcpelauncher-versiondb/blob/master/versions.arm64-v8a.json.min";
-    private static final String DATA_URL = "https://raw.githubusercontent.com/minecraft-linux/mcpelauncher-versiondb/master/versions.arm64-v8a.json.min";
-    private static final String BUNDLED_FILE = "play/versions.arm64-v8a.json.min";
+    private static final String TARGET_ABI = launcherAbi();
+    public static final String SOURCE_URL = "https://github.com/minecraft-linux/mcpelauncher-versiondb/blob/master/versions." + TARGET_ABI + ".json.min";
+    private static final String DATA_URL = "https://raw.githubusercontent.com/minecraft-linux/mcpelauncher-versiondb/master/versions." + TARGET_ABI + ".json.min";
+    private static final String BUNDLED_FILE = "play/versions." + TARGET_ABI + ".json.min";
     private static final String MIN_VERSION = "1.21.80";
     private static final int MAX_BYTES = 2 * 1024 * 1024;
     private static final OkHttpClient HTTP = new OkHttpClient.Builder()
@@ -45,9 +46,21 @@ public final class VersionCatalog {
     private volatile Call activeCall;
     private volatile boolean closed;
 
+    private static String launcherAbi() {
+        boolean is64Bit = android.os.Process.is64Bit();
+        String[] abis = is64Bit ? android.os.Build.SUPPORTED_64_BIT_ABIS : android.os.Build.SUPPORTED_32_BIT_ABIS;
+        if (abis != null && abis.length > 0) return abis[0];
+        return is64Bit ? "arm64-v8a" : "armeabi-v7a";
+    }
+
+    private static String cacheNameFor(String abi) {
+        if ("arm64-v8a".equals(abi)) return "play/version_catalog_arm64.json";
+        return "play/version_catalog_" + abi.replace('-', '_') + ".json";
+    }
+
     public VersionCatalog(Context context) {
         this.context = context.getApplicationContext();
-        cache = new AtomicFile(new File(this.context.getFilesDir(), "play/version_catalog_arm64.json"));
+        cache = new AtomicFile(new File(this.context.getFilesDir(), cacheNameFor(TARGET_ABI)));
     }
 
     public List<GameRelease> cached() {

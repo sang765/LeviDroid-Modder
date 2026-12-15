@@ -17,6 +17,9 @@
 [![Downloads](https://img.shields.io/github/downloads/sang765/LeviDroid-Modder/total.svg)](https://github.com/sang765/LeviDroid-Modder/releases)
 [![Android](https://img.shields.io/badge/Android-9.0%2B-green?style=flat-square&logo=android)](https://www.android.com/)
 
+> [!IMPORTANT]
+> **正在寻找 armeabi-v7a（32 位）运行时开发者。** 在 armeabi-v7a 设备上运行最新 Minecraft: Bedrock 的支持仍处于起步阶段：启动器侧的框架已搭好，但还需要一位拥有真实 32 位设备的开发者来继续编写代码并测试运行时。如果你有 armeabi-v7a 手机并愿意帮忙，请提一个 Issue 并介绍你的设备。
+
 <table>
   <tr>
     <td><a href="docs/screenshots/01-splash.jpg"><img src="docs/screenshots/01-splash.jpg" width="440" alt="启动画面"></a></td>

@@ -17,6 +17,9 @@
 [![Downloads](https://img.shields.io/github/downloads/sang765/LeviDroid-Modder/total.svg)](https://github.com/sang765/LeviDroid-Modder/releases)
 [![Android](https://img.shields.io/badge/Android-9.0%2B-green?style=flat-square&logo=android)](https://www.android.com/)
 
+> [!IMPORTANT]
+> **Ищем разработчика runtime для armeabi-v7a (32-бит).** Поддержка запуска свежих сборок Minecraft: Bedrock на устройствах armeabi-v7a пока находится на ранней стадии: каркас на стороне лаунчера готов, но нужен человек с реальным 32-битным устройством, чтобы продолжить разработку и тестирование runtime. Если у вас есть телефон armeabi-v7a и желание помочь — создайте Issue и расскажите о своём устройстве.
+
 <table>
   <tr>
     <td><a href="docs/screenshots/01-splash.jpg"><img src="docs/screenshots/01-splash.jpg" width="440" alt="Экран загрузки"></a></td>
