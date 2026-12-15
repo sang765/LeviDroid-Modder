@@ -6,6 +6,7 @@ import android.net.Uri;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 
+import org.levimc.launcher.core.minecraft.GamePackageManager;
 import org.levimc.launcher.core.minecraft.MinecraftLauncher;
 
 import java.io.BufferedInputStream;
