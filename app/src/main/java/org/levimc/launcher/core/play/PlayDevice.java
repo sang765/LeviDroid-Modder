@@ -27,15 +27,21 @@ import java.util.TreeSet;
 
 /**
  * The device identity the launcher presents to Google Play: this phone's own build and
- * hardware, except that it always asks for the arm64-v8a build, the only ABI the launcher
- * can run.
+   hardware, asking Play for the build that matches the launcher process ABI
+   (arm64-v8a or armeabi-v7a, the ABIs the launcher can run).
  */
 final class PlayDevice {
     /** Used when Google Play services or the Play Store is not installed. */
     private static final long FALLBACK_GMS_VERSION = 251333035L;
     private static final long FALLBACK_VENDING_VERSION = 84582130L;
     private static final String FALLBACK_VENDING_VERSION_NAME = "45.8.21-31 [0] [PR] 747433787";
-    private static final String TARGET_ABI = "arm64-v8a";
+    private final String targetAbi = launcherAbi();
+
+    private static String launcherAbi() {
+        String[] abis = android.os.Process.is64Bit()
+                ? Build.SUPPORTED_64_BIT_ABIS : Build.SUPPORTED_32_BIT_ABIS;
+        return abis == null || abis.length == 0 ? "arm64-v8a" : abis[0];
+    }
 
     private static volatile PlayDevice cached;
 
@@ -149,7 +155,7 @@ final class PlayDevice {
     }
 
     String abi() {
-        return TARGET_ABI;
+        return targetAbi;
     }
 
     String countryCode() {
@@ -177,7 +183,7 @@ final class PlayDevice {
                 + ",model=" + model
                 + ",buildId=" + buildId
                 + ",isWideScreen=0"
-                + ",supportedAbis=" + TARGET_ABI + ")";
+                + ",supportedAbis=" + targetAbi + ")";
     }
 
     Proto.Writer deviceConfiguration() {
@@ -192,7 +198,7 @@ final class PlayDevice {
                 .int64(8, glEsVersion)
                 .strings(9, sharedLibraries)
                 .strings(10, features)
-                .string(11, TARGET_ABI)
+                .string(11, targetAbi)
                 .int64(12, screenWidth)
                 .int64(13, screenHeight)
                 .strings(14, locales)
