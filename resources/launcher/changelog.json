@@ -1,44 +1,35 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.8-modder.1",
-  "summary": "The latest Minecraft Bedrock (1.27.0.22) can now run on armeabi-v7a devices: the 32-bit load path falls back to the game APK's own SDK stack, the preloader gains real ARMv7 game-state hooks, and in-app downloads finally offer the 32-bit builds.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.2",
+  "summary": "Launches no longer die on a libgxcore bootstrap failure: the bundled core runtime is optional, its real error is reported, and 1.26.70.x now loads Minecraft through the gxcore dependency graph that resolves libpairipcore and libMallocRedirect.",
   "sections": [
     {
-      "title": "32-bit runtime",
+      "title": "Launch reliability",
       "items": [
         {
-          "text": "Minecraft 1.27.0.22 and other 1.27+ builds no longer fail on armeabi-v7a: the arm32 load path extracts the media decoder from the game APK's own lib folder and relinks its SDK libraries instead of reaching for the arm64-only gxcore bundle.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/20ae9dab0c9d4347665aa20ea3fe18a7ed7117c0"
+          "text": "libgxcore.so can no longer abort a launch on its own. When the bundled core runtime fails to bootstrap, the launcher logs the real reason, keeps going without it, and the per-library loader, preloader and image preparation continue as before.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/e434ce65"
         },
         {
-          "text": "The self-consistent SDK relink outcome is remembered per launch, so a retry in the same process can no longer silently fall back to the launcher's no-op stub libraries that crash vanilla maesdk consumers.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/20ae9dab0c9d4347665aa20ea3fe18a7ed7117c0"
+          "text": "Minecraft 1.26.70.x loads through the gxcore dependency-graph loader from 1.26.70.00 instead of 1.26.70.20, so libpairipcore.so and libMallocRedirect.so resolve again and the launch stops failing with \"libpairipcore.so not found\". If the core cannot provide the graph loader, the launch falls back to the per-library loader instead of stopping.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/e434ce65"
         },
         {
-          "text": "The preloader submodule is pinned to a build that resolves HUD, pause and mod-menu state from the ClientInstance RTTI vtable on ARMv7, where signature scanning cannot match the 32-bit libminecraftpe.so, so overlays keep working on 32-bit devices.",
-          "url": "https://github.com/sang765/preloader-android/commit/00e606f02e57ea64f86c983d1df330fe7a8f328b"
+          "text": "The generic \"gxcore bootstrap failed\" message is gone: the launcher now reports the underlying load or bootstrap error and prints the bootstrap note once, for libgxcore.so only.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/baba48d8"
         }
       ]
     },
     {
-      "title": "In-app downloads for 32-bit",
+      "title": "Documentation",
       "items": [
         {
-          "text": "Google Play downloads now request the build matching the launcher's ABI: a 32-bit install asks for armeabi-v7a splits, the version catalog loads the 32-bit list (versiondb carries it up to 1.27.0.22), and the armeabi-v7a catalog ships bundled as the offline fallback.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/2d08341dfab70a4f66752c8b47095c8579f7ecfe"
-        }
-      ]
-    },
-    {
-      "title": "Release housekeeping",
-      "items": [
-        {
-          "text": "The release announcement's armeabi-v7a download link points at the armeabi-v7a APK instead of the arm64 build it mistakenly referenced.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/19316f0b577d05175d6e65473a062b0d4fc7e372"
+          "text": "AGENTS.md documents the repo guardrails for AI agents and human contributors: the no-new-comments rule, commit markers, pull request assignee and labels, the release flow and the rule against local builds on low-RAM machines.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/b5140032"
         },
         {
-          "text": "Every README language carries an IMPORTANT banner inviting developers who own a real 32-bit device to help code and test the armeabi-v7a runtime.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/ced7d11d6b90bd7ff2760028b6bfe309ebf09c8e"
+          "text": "Every README language now renders the developer callout as a real alert.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/f54dcf83"
         }
       ]
     }
