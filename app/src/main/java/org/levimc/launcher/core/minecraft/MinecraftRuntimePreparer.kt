@@ -28,6 +28,8 @@ import org.levimc.launcher.util.NativeBridgeHelper
 import java.io.File
 
 object MinecraftRuntimePreparer {
+    private const val GXCORE_FILE = "libgxcore.so"
+
     data class PreparedRuntime(
         val version: GameVersion?,
         val gameManager: GamePackageManager,
@@ -125,11 +127,11 @@ object MinecraftRuntimePreparer {
                 trace.mark("Minecraft dependency graph loading started", libraryPath)
                 try {
                     NativeBridgeHelper.loadMinecraftRuntime(libraryPath, gameManager.getBundledTelemetryPath())
+                    trace.mark("Minecraft dependency graph loaded", "MallocRedirect enabled")
                 } catch (error: UnsatisfiedLinkError) {
                     trace.error("Minecraft dependency graph load failed", error.message ?: "unknown error")
-                    throw RuntimeException("Failed to load the Minecraft runtime: ${error.message}", error)
+                    listener.onLog("Falling back to the per-library loader: ${error.message}")
                 }
-                trace.mark("Minecraft dependency graph loaded", "MallocRedirect enabled")
             }
 
             listener.onProgress(40, "Preparing game loader")
@@ -373,8 +375,13 @@ object MinecraftRuntimePreparer {
             val failedLibraries = gameManager
                 .loadAllLibraries(excludeLibs, trace, listener, 56, 74, excludeReasons)
                 .filterNot { it.loaded }
-            if (failedLibraries.isNotEmpty()) {
-                val details = failedLibraries.joinToString(separator = "\n") { result ->
+            failedLibraries.filter { it.fileName == GXCORE_FILE }.forEach { result ->
+                listener.onLog("Continuing without ${result.fileName}: ${result.detail ?: "unavailable"}")
+                trace.mark("Optional native library skipped", "${result.fileName} - ${result.detail ?: "unavailable"}")
+            }
+            val fatalLibraries = failedLibraries.filterNot { it.fileName == GXCORE_FILE }
+            if (fatalLibraries.isNotEmpty()) {
+                val details = fatalLibraries.joinToString(separator = "\n") { result ->
                     "${result.fileName}: ${result.detail ?: "unknown error"}"
                 }
                 trace.error("Native library bundle load failed", details)
@@ -392,7 +399,7 @@ object MinecraftRuntimePreparer {
             }
             loadLibrary(gameManager, "minecraftpe", 70, true, listener, trace)
             if (android.os.Process.is64Bit()) {
-                loadLibrary(gameManager, "gxcore", 74, true, listener, trace)
+                loadLibrary(gameManager, "gxcore", 74, false, listener, trace)
             }
         }
         trace.mark("Minecraft library loading finished")

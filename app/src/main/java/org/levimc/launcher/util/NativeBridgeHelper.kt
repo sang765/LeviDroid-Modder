@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.SharedPreferences
 import android.os.Handler
 import android.os.Looper
+import android.util.Log
 import org.json.JSONObject
 import org.levimc.launcher.core.minecraft.LauncherApplication
 import androidx.core.content.edit
@@ -14,13 +15,21 @@ import androidx.annotation.Keep
 
 @Keep
 object NativeBridgeHelper {
+    private const val TAG = "NativeBridgeHelper"
+
     @Volatile
     private var gxcoreLoaded = false
+
+    @Volatile
+    private var gxcoreFailure: String? = null
 
     @JvmStatic
     fun getAppContext(): Context {
         return LauncherApplication.context
     }
+
+    @JvmStatic
+    fun gxcoreFailureReason(): String? = gxcoreFailure
 
     @JvmStatic
     fun ensureGxCoreLoaded(): Boolean {
@@ -34,8 +43,14 @@ object NativeBridgeHelper {
                 try {
                     System.loadLibrary("gxcore")
                     gxcoreLoaded = true
+                    gxcoreFailure = null
                     true
-                } catch (_: Throwable) {
+                } catch (t: Throwable) {
+                    val message = t.message ?: t.javaClass.simpleName
+                    if (message != gxcoreFailure) {
+                        Log.e(TAG, "Failed to load libgxcore.so: $message")
+                    }
+                    gxcoreFailure = message
                     false
                 }
             }
@@ -65,8 +80,11 @@ object NativeBridgeHelper {
         }
         return try {
             nativeBootstrapGxCore()
+            gxcoreFailure = null
             true
-        } catch (_: Throwable) {
+        } catch (t: Throwable) {
+            gxcoreFailure = t.message ?: t.javaClass.simpleName
+            Log.w(TAG, "libgxcore.so loaded but the core bootstrap failed: $gxcoreFailure")
             false
         }
     }
@@ -74,7 +92,9 @@ object NativeBridgeHelper {
     @JvmStatic
     fun loadMinecraftRuntime(libraryPath: String, telemetryPath: String?) {
         if (!ensureGxCoreLoaded()) {
-            throw UnsatisfiedLinkError("Failed to load gxcore for the Minecraft runtime")
+            throw UnsatisfiedLinkError(
+                "Failed to load gxcore for the Minecraft runtime: ${gxcoreFailure ?: "unknown error"}"
+            )
         }
         nativeLoadMinecraftRuntime(libraryPath, telemetryPath)?.let { error ->
             throw UnsatisfiedLinkError(error)
