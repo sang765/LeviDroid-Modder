@@ -504,7 +504,7 @@ class GamePackageManager private constructor(
         } catch (_: Exception) {
             null
         }
-        return versionCode != null && isVersionAtLeast(versionCode, "1.26.70.20")
+        return versionCode != null && isVersionAtLeast(versionCode, "1.26.70.00")
     }
 
     private fun shouldLoadHttpClient(): Boolean {
@@ -643,19 +643,15 @@ class GamePackageManager private constructor(
             return loadExtractedLibrary(File(path), name, normalizedName, startedAt)
         }
 
+        if (fileName == GXCORE) {
+            return loadBundledGxCore(startedAt)
+        }
+
         if (systemLoadedLibs.contains(fileName) || isLauncherBundledLibrary(fileName)) {
-            val source = if (normalizedName == "gxcore") {
-                "launcher bundled bootstrap"
-            } else {
-                "launcher bundled library"
-            }
+            val source = "launcher bundled library"
             var bundledFailure: String? = null
             try {
-                if (normalizedName == "gxcore") {
-                    if (!NativeBridgeHelper.bootstrapGxCore()) {
-                        bundledFailure = "gxcore bootstrap failed"
-                    }
-                } else if (fileName == MAE_SDK || (useBundledMediaDecoder && fileName == MEDIA_DECODER)) {
+                if (fileName == MAE_SDK || (useBundledMediaDecoder && fileName == MEDIA_DECODER)) {
                     System.load(if (fileName == MAE_SDK) requireNotNull(telemetryLibraryPath) else gxcoreLibraryPath(fileName))
                 } else {
                     System.loadLibrary(normalizedName)
@@ -675,14 +671,29 @@ class GamePackageManager private constructor(
                 )
             }
             Log.e(TAG, "Failed to load $fileName from $source: $bundledFailure")
-            if (normalizedName == "gxcore") {
-                return LibraryLoadResult(normalizedName, fileName, source, false, elapsedSince(startedAt), bundledFailure)
-            }
         }
 
         val resolvedPath = resolveLibraryPath(name)
         val libFile = resolvedPath?.let(::File) ?: File(nativeLibDir, fileName)
         return loadExtractedLibrary(libFile, name, normalizedName, startedAt)
+    }
+
+    private fun loadBundledGxCore(startedAt: Long): LibraryLoadResult {
+        val source = "launcher bundled bootstrap"
+        if (!NativeBridgeHelper.ensureGxCoreLoaded()) {
+            val detail = NativeBridgeHelper.gxcoreFailureReason()
+                ?: "libgxcore.so could not be loaded"
+            Log.e(TAG, "Failed to load $GXCORE from $source: $detail")
+            return LibraryLoadResult("gxcore", GXCORE, source, false, elapsedSince(startedAt), detail)
+        }
+        val bootstrapFailure = if (NativeBridgeHelper.bootstrapGxCore()) null else {
+            NativeBridgeHelper.gxcoreFailureReason() ?: "unknown error"
+        }
+        val detail = bootstrapFailure?.let { "core bootstrap unavailable: $it" }
+        if (detail != null) {
+            Log.w(TAG, "$GXCORE loaded from $source without the core bootstrap: $detail")
+        }
+        return LibraryLoadResult("gxcore", GXCORE, source, true, elapsedSince(startedAt), detail)
     }
 
     @SuppressLint("UnsafeDynamicallyLoadedCode")
@@ -824,6 +835,9 @@ class GamePackageManager private constructor(
                 listener?.onLog("Failed to load native library: ${result.fileName}")
             } else {
                 listener?.onLog("Loaded native library: ${result.fileName}")
+                if (result.detail != null) {
+                    listener?.onLog("Note for ${result.fileName}: ${result.detail}")
+                }
             }
         }
 
@@ -942,6 +956,7 @@ class GamePackageManager private constructor(
     companion object {
         private const val TAG = "GamePackageManager"
         private const val EXTRACTOR_VERSION = 3
+        private const val GXCORE = "libgxcore.so"
         private const val MEDIA_DECODER = "libMediaDecoders_Android.so"
         private const val MAE_SDK = "libmaesdk.so"
         private val BUNDLED_LIBRARIES = arrayOf(
