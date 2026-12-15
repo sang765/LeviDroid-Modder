@@ -1,0 +1,205 @@
+# AGENTS.md
+
+Guidance for AI coding agents (and humans) working in this repository. CI
+enforces several of these rules mechanically — read this before changing
+anything.
+
+## What this repo is
+
+LeviLauncher Modder (`sang765/LeviDroid-Modder`, Gradle root project
+`levilauncher`) — an Android launcher for licensed Minecraft: Bedrock Edition
+players: import a game APK and run it without installing, load native `.so`
+mods, manage versions / worlds / resource packs, Xbox friends, Discord RPC.
+
+It is an independent fork of [LiteLDev/LeviLauncher-Android](https://github.com/LiteLDev/LeviLauncher-Android):
+
+- Remotes: `origin` = this fork, `upstream` = LiteLDev. Upstream is merged
+  selectively ("strategy ours"); never push to `upstream`.
+- Default branch: `dev`. Work happens on `fix/*` / `feat/*` branches. Releases
+  are `v*` tags on `main`.
+
+## Repo map
+
+| Path | What it is |
+|---|---|
+| `app/` | The launcher (Kotlin, some Java; ViewBinding + Compose). `core/` = logic (`minecraft`, `packages`, `play`, `versions`, `auth`, `xbox`, `discord`, `curseforge`, `modcatalog`, `news`, `crash`, …), `ui/` = screens & dialogs, plus `util/`, `settings/`, `preloader/`. |
+| `minecraft/` | Java stub of the game's Java side (namespace `com.mojang.minecraftpe`): the Java/JNI contract the launcher and native mods rely on. Do not reshape casually. |
+| `pojav_controls/` | Virtual on-screen controls (Java). |
+| `app/src/main/cpp/` | Native code. CMake root builds `preloader` (mod loader — git submodule), `libHttpClient` (submodule), `worldtools` (level/NBT editing, vendored leveldb / zstd / snappy / nbt), `loghook`. |
+| `app/src/main/jniLibs/` | Prebuilt closed third-party `.so` files (`libgxcore.so`, `libPlayFabMultiplayer.so`, Discord/MAE stubs). Never rebuild or hand-edit. |
+| `e2e/` | End-to-end launch test on a device/emulator with a placeholder game (opt-in module, `-Plevi.e2e=true`). See `e2e/README.md`. |
+| `resources/launcher/` | `changelog.json` + `news.json` — release notes & in-app news, validated by CI. |
+| `resources/preloader/` | Preloader signature rules source. |
+| `scripts/` | CI guards, release-notes generation, locale normalization, closed-SDK stub generators. |
+| `examples/` | Native mod examples (`full-cpp-mod`, `mod-menu-api`) — reference for the preload-native mod API. |
+
+## Environment
+
+- JDK 21, Android SDK (compileSdk 36, build-tools 35.0.0), NDK r28c, CMake >= 3.22,
+  Xmake 2.9.9 (CI toolchain). AGP 8.13.2 / Kotlin 2.3.0 via `gradle/libs.versions.toml`.
+  minSdk 28, targetSdk 35, Java 21 toolchain.
+- Clone with submodules:
+
+```bash
+git clone --recursive https://github.com/sang765/LeviDroid-Modder.git
+# existing checkout: git submodule update --init --recursive
+```
+
+Required local files — never commit them (already in `.gitignore`):
+
+- `app/google-services.json` — any valid-shaped file builds; CI writes a placeholder.
+- `local.properties` — `sdk.dir`, plus optional keys:
+  - `curseforge.api_key=...` — CurseForge browsing (builds without it just hide the UI).
+  - `dev.skip_play_store_check=true` — debug-only escape for emulators without Play.
+- `discord.properties` (or gradle props): `discord.application_id`,
+  `discord.client_id`, `discord.large_image`. `0` disables the integration.
+- `levi.gxcoreBundle=<path>` (or `LEVI_GXCORE_BUNDLE`) swaps in a different packed
+  `libgxcore.so`; by default the in-tree prebuilt ships.
+
+## Build & test
+
+```bash
+./gradlew assembleDebug                     # also assembleBeta / assembleRelease (unsigned)
+./gradlew :app:testDebugUnitTest            # unit tests (app/src/test)
+python e2e/run_e2e.py [--version 1.26.70.1] [--serial <id>]   # device/emulator, arm64
+```
+
+**Low-RAM machines — never build locally.** Before any local Gradle build,
+check available memory (`free -h`, read the `available` column). If it is below
+~6 GiB, the machine is too low-RAM for this build, which requests a 4 GiB heap
+(`org.gradle.jvmargs=-Xmx4096m`) and spawns native toolchains. Do NOT run
+Gradle, `make`, `xmake`, or any other locally-built artifact on such a machine —
+do not "just try" a smaller variant, and do not stop the daemon and retry.
+Instead:
+
+1. Stop here on the machine.
+2. Create a new branch (`fix/<name>` or `feat/<name>`), commit, push it to
+   `origin`, and open a pull request so CI builds it, or
+   ask the user to push and open the PR.
+3. Report that local verification was skipped for low RAM and wait for CI.
+
+This is a hard rule, not a suggestion: a local build attempt on a low-RAM
+machine can OOM-kill the build, gradle daemon, and the shell. RAM only gates
+the *build*, never the edit — committing and pushing are fine on any machine.
+
+- ABI splits: `arm64-v8a`, `armeabi-v7a`, plus `universal`. All splits share one
+  versionCode; `versionName` comes from the latest `v*` git tag, `versionCode`
+  from a timestamp — the version lives only in tags.
+- The launcher itself ships arm64-v8a; arm32 (armeabi-v7a) game profiles run on
+  the APK's own SDK stack — don't assume the launcher ABI equals the game ABI.
+- If the Android toolchain is unavailable, at minimum run the Python guards
+  below and keep the diff small and reviewable.
+
+## Hard rules (CI-enforced)
+
+1. **No new comments in code.** `scripts/check_no_new_comments.py` fails the
+   build if a fork commit adds any line starting with `//`, `/*`, `*`, or `*/`
+   to `.java/.kt/.kts/.cpp/.cc/.c/.h/.hpp/.py/.sh` files. Existing comments
+   stay; do not add new ones — not even "helpful" ones, KDoc, or license
+   headers. Put the explanation in the commit message or in docs instead
+   (`.md`, JSON, YAML, XML, and `.gradle` files are not affected).
+2. **No AI-authorship markers in commit messages.** "co-authored-by:",
+   "generated by", "ai-assisted", "ai generated" (case-insensitive) all fail
+   CI. A human `Signed-off-by:` trailer is fine and matches history.
+3. **Conventional Commits** with an optional scope: `feat:`, `fix(native):`,
+   `chore(ci):`, `docs(readme):`, `i18n(vi):`, `refactor(play):` — see
+   `git log`. Small, focused commits; one feature or one bug fix each; the
+   body explains the *why*.
+4. **No secrets.** No API keys, tokens, `local.properties`, keystores, or
+   `google-services.json` in commits.
+5. **Behavior change => docs update.** Update `README*.md` and this file when a
+   user-visible feature or flow changes (PR template checklist).
+
+6. **No local builds on low-RAM machines.** Check `free -h` first; below ~6 GiB available RAM, do not start Gradle or any local build tool — push the branch and let CI build instead (see Build & test).
+
+Fast offline checks before every push:
+
+```bash
+python3 scripts/validate_release_content.py
+BASE_REF=dev python3 scripts/check_no_new_comments.py
+```
+
+Docs-only PRs skip the Gradle build (`paths-ignore: **/*.md`), but the rules
+above still apply to any commit you author.
+
+## Pull requests
+
+Every pull request must have, at creation time:
+
+- **Assignee = the author.** Assign yourself (`gh pr edit <number>
+  --add-assignee @me`, or the Assignees sidebar) so ownership is explicit.
+- **At least one fitting label.** Pick from the existing repo labels:
+
+  | Label | Use for |
+  |---|---|
+  | `bug` + `launcher bug` / `game bug` / `native loader bug` | Fixes; add the area label that matches |
+  | `enhancement` | New features |
+  | `documentation` | Docs-only changes |
+  | `crash` / `performance` / `regression` / `compatibility` / `ui` / `accessibility` | Add when they describe the change |
+  | `priority: high` | Only when the maintainer flags it |
+
+- **No fitting label? Create one** instead of mislabeling:
+  `gh label create "<name>" --description "<one line>" --color <hex>`
+  (requires repo write access; without it, ask the user to create the label).
+
+A PR missing an assignee or a label is incomplete — do not mark it ready for
+review until both are set.
+
+## Conventions
+
+- Launcher code is Kotlin; `minecraft/` and `pojav_controls/` are Java. Follow
+  the surrounding style, 4-space indent, keep changes minimal and consistent.
+  Prefer clear names over comments (rule 1).
+- Strings: `app/src/main/res/values/strings.xml` (English) is the source of
+  truth; the ~28 `values-*/` locales are managed through Weblate — don't
+  hand-edit other languages except for mechanical fixes.
+  `scripts/normalize_locale_dirs.py` keeps the layout consistent.
+- Do not touch without an explicit decision: `app/src/main/cpp/worldtools/vendor/`
+  (vendored upstreams), both git submodules (pin upstream changes in a separate
+  `chore(submodule)` commit), prebuilt `.so` files in `jniLibs`, and generated
+  build output. Closed-SDK stubs are regenerated only by their scripts
+  (`scripts/make_discord_stub.py`, `scripts/generate_maesdk_stub.py`).
+- Fork-specific behavior — no Play Store gate, MCPatch import, optional
+  CurseForge, wallpaper accent, AMOLED theme, Shizuku/root updater, mod
+  catalog, GitHub mod import, Xbox friends, Discord RPC via the Java gateway —
+  is what makes this fork. Don't silently regress it to upstream behavior
+  during merges.
+- Licensing: Apache-2.0. Keep notices intact
+  (`app/src/main/assets/licenses/`, `app/src/main/cpp/worldtools/NOTICE.txt`)
+  when adding dependencies or vendored code.
+
+## Release content & news
+
+- `resources/launcher/changelog.json` + `news.json`: schema v1, newest-first,
+  unique ids, UTC `...Z` timestamps; **English-only**. Validated by
+  `scripts/validate_release_content.py`.
+- A release = commit the changelog, tag `v*`, push the tag; the release
+  workflow builds the APKs, converts the JSON into `RELEASE_NOTES.md`, and
+  publishes the GitHub Release.
+- In-app news: prepend one object to `news.json` (`id`, `title`, `summary`,
+  `publishedAt`, `category`, optional `url` / `important` / `notify`), validate,
+  then publish. Full steps: `.github/RELEASE_CONTENT.md`.
+
+## Upstream sync
+
+A scheduled workflow merges `upstream/main` into `dev` (PR `sync/upstream-main`;
+conflicts open an issue "Upstream sync blocked"). When resolving conflicts:
+
+- keep every fork feature listed above, even when upstream renamed things;
+- port launcher changes under `app/src/main/java/org/levimc/launcher/**`; never
+  overwrite the `minecraft/` JNI contract or `pojav_controls/` blindly;
+- remember the comment guard applies only to lines you add yourself.
+
+## Quick recipes
+
+- **Launcher feature**: branch `feat/<name>` -> Kotlin under
+  `app/src/main/java/org/levimc/launcher/{core,ui}/` -> strings in
+  `values/strings.xml` -> `./gradlew assembleDebug` (+ unit tests for core
+  logic) -> PR using the template, with device-test notes.
+- **Native / mod-loading bug**: look in the `preloader` submodule first; pin a
+  submodule update as its own commit; keep `resources/preloader/` rules in sync.
+- **Dependency update**: edit `gradle/libs.versions.toml`, build all variants
+  (`assembleDebug assembleBeta assembleRelease`), and check R8 rules in
+  `app/proguard-rules.pro` / `minecraft/consumer-rules.pro`.
+- **New mod API behavior**: update the `examples/` projects so they stay a
+  working reference.
