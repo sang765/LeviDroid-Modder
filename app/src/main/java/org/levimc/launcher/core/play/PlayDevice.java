@@ -38,9 +38,10 @@ final class PlayDevice {
     private final String targetAbi = launcherAbi();
 
     private static String launcherAbi() {
-        String[] abis = android.os.Process.is64Bit()
-                ? Build.SUPPORTED_64_BIT_ABIS : Build.SUPPORTED_32_BIT_ABIS;
-        return abis == null || abis.length == 0 ? "arm64-v8a" : abis[0];
+        boolean is64Bit = android.os.Process.is64Bit();
+        String[] abis = is64Bit ? Build.SUPPORTED_64_BIT_ABIS : Build.SUPPORTED_32_BIT_ABIS;
+        if (abis != null && abis.length > 0) return abis[0];
+        return is64Bit ? "arm64-v8a" : "armeabi-v7a";
     }
 
     private static volatile PlayDevice cached;
