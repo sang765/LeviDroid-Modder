@@ -1,48 +1,44 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.7-modder.2",
-  "summary": "Minecraft 1.26.70.3 launches again, and the Vietnamese interface is complete: upstream's gxcore fixes the library preparation that failed on the newest Minecraft, and every remaining English string is translated.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.1",
+  "summary": "The latest Minecraft Bedrock (1.27.0.22) can now run on armeabi-v7a devices: the 32-bit load path falls back to the game APK's own SDK stack, the preloader gains real ARMv7 game-state hooks, and in-app downloads finally offer the 32-bit builds.",
   "sections": [
     {
-      "title": "Launch fix",
+      "title": "32-bit runtime",
       "items": [
         {
-          "text": "Minecraft 1.26.70.3 and 1.26.70.x launch again: the launcher now ships upstream's gxcore, whose image rewriter handles the new libminecraftpe.so that the fork's older build refused.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/ba007a5d4d5ab7a337d362085e384976559b7a1a"
+          "text": "Minecraft 1.27.0.22 and other 1.27+ builds no longer fail on armeabi-v7a: the arm32 load path extracts the media decoder from the game APK's own lib folder and relinks its SDK libraries instead of reaching for the arm64-only gxcore bundle.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/20ae9dab0c9d4347665aa20ea3fe18a7ed7117c0"
         },
         {
-          "text": "The Discord Partner SDK native surface is replaced by a no-op stub: the fork runs Discord RPC in Java, so the private LeviMC artifact is no longer needed for gxcore to load.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/issues/146"
+          "text": "The self-consistent SDK relink outcome is remembered per launch, so a retry in the same process can no longer silently fall back to the launcher's no-op stub libraries that crash vanilla maesdk consumers.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/20ae9dab0c9d4347665aa20ea3fe18a7ed7117c0"
+        },
+        {
+          "text": "The preloader submodule is pinned to a build that resolves HUD, pause and mod-menu state from the ClientInstance RTTI vtable on ARMv7, where signature scanning cannot match the 32-bit libminecraftpe.so, so overlays keep working on 32-bit devices.",
+          "url": "https://github.com/sang765/preloader-android/commit/00e606f02e57ea64f86c983d1df330fe7a8f328b"
         }
       ]
     },
     {
-      "title": "Vietnamese interface",
+      "title": "In-app downloads for 32-bit",
       "items": [
         {
-          "text": "Every remaining English string is translated in the playful Vietnamese Minecraft-community tone: 364 strings across 19 locale files, covering downloads, settings, mods, navigation and the world editor.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/833dd71726438f2732d95a569ebfcf670fcabced"
-        },
-        {
-          "text": "The stale strings_updates.xml leftover, whose keys moved into per-feature files upstream, is removed so the locale builds cleanly.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/2d288d94521b5ca26c24479eaff689900e295cba"
+          "text": "Google Play downloads now request the build matching the launcher's ABI: a 32-bit install asks for armeabi-v7a splits, the version catalog loads the 32-bit list (versiondb carries it up to 1.27.0.22), and the armeabi-v7a catalog ships bundled as the offline fallback.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/2d08341dfab70a4f66752c8b47095c8579f7ecfe"
         }
       ]
     },
     {
-      "title": "Upstream v1.7.7 base",
+      "title": "Release housekeeping",
       "items": [
         {
-          "text": "Launches hold the package workspace lock and reload mods per launch, so package writes can no longer race the game.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/1cc2e0e0946f3dd6044c0d2a1fa911c439ef2df0"
+          "text": "The release announcement's armeabi-v7a download link points at the armeabi-v7a APK instead of the arm64 build it mistakenly referenced.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/19316f0b577d05175d6e65473a062b0d4fc7e372"
         },
         {
-          "text": "Direct imports for packs, add-ons and worlds are restored, deleted packs and worlds come back on re-import, and dragging a mod now saves the new load order.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/95355de0c5a727ce13a5ec0023c171850e7465d4"
-        },
-        {
-          "text": "The mod menu no longer crashes on Android 9, touch input can dispatch unbuffered, and seasonal snowfall plus a live header back button arrive from upstream.",
-          "url": "https://github.com/LiteLDev/LeviLauncher-Android/commit/f87b06718b3f8de5c64507685fe7add27dfdc068"
+          "text": "Every README language carries an IMPORTANT banner inviting developers who own a real 32-bit device to help code and test the armeabi-v7a runtime.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/ced7d11d6b90bd7ff2760028b6bfe309ebf09c8e"
         }
       ]
     }
