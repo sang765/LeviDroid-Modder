@@ -17,8 +17,12 @@
 [![Downloads](https://img.shields.io/github/downloads/sang765/LeviDroid-Modder/total.svg)](https://github.com/sang765/LeviDroid-Modder/releases)
 [![Android](https://img.shields.io/badge/Android-9.0%2B-green?style=flat-square&logo=android)](https://www.android.com/)
 
+</div>
+
 > [!IMPORTANT]
 > **Đang tìm một developer phụ trách runtime armeabi-v7a (32-bit).** Hỗ trợ chạy các bản Minecraft: Bedrock mới nhất trên máy armeabi-v7a mới chỉ có nền móng: phía launcher đã được dựng khung, nhưng cần một bạn đang sở hữu máy 32-bit thật để cùng viết code và test runtime. Bạn nào có máy armeabi-v7a và muốn tham gia, hãy mở Issue và giới thiệu về thiết bị của mình nhé.
+
+<div align="center">
 
 <table>
   <tr>

@@ -17,8 +17,12 @@
 [![Downloads](https://img.shields.io/github/downloads/sang765/LeviDroid-Modder/total.svg)](https://github.com/sang765/LeviDroid-Modder/releases)
 [![Android](https://img.shields.io/badge/Android-9.0%2B-green?style=flat-square&logo=android)](https://www.android.com/)
 
+</div>
+
 > [!IMPORTANT]
 > **armeabi-v7a（32ビット）ランタイム開発者を募集しています。** 最新の Minecraft: Bedrock を armeabi-v7a 端末で動かす対応はまだ土台ができた段階で、ランタイムの開発とテストを続けられる実機（32ビット端末）保有者を探しています。協力できる方は Issue を作成してお使いの端末を教えてください。
+
+<div align="center">
 
 <table>
   <tr>
