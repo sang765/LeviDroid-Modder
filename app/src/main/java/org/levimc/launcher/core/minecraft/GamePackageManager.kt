@@ -835,7 +835,7 @@ class GamePackageManager private constructor(
                 listener?.onLog("Failed to load native library: ${result.fileName}")
             } else {
                 listener?.onLog("Loaded native library: ${result.fileName}")
-                if (result.detail != null) {
+                if (result.fileName == GXCORE && result.detail != null) {
                     listener?.onLog("Note for ${result.fileName}: ${result.detail}")
                 }
             }
