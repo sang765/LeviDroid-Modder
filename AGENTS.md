@@ -281,6 +281,31 @@ conflicts open an issue "Upstream sync blocked"). When resolving conflicts:
   overwrite the `minecraft/` JNI contract or `pojav_controls/` blindly;
 - remember the comment guard applies only to lines you add yourself.
 
+**Submodule forks are synced the same way.** `.gitmodules` points
+`app/src/main/cpp/preloader` at the fork `sang765/preloader-android`; its
+upstream is `LiteLDev/preloader-android`. The scheduled workflow only merges
+the main repo, so whenever checking or merging `upstream/main` here, also
+check every submodule whose `.gitmodules` URL is a `sang765/*` fork (map
+`sang765/<repo>` -> `LiteLDev/<repo>`; preloader is the known case):
+
+```bash
+git -C app/src/main/cpp/preloader fetch https://github.com/LiteLDev/preloader-android HEAD
+git -C app/src/main/cpp/preloader log --oneline HEAD..FETCH_HEAD        # upstream commits missing from the fork
+git -C app/src/main/cpp/preloader rev-list --left-right --count HEAD...FETCH_HEAD
+```
+
+- Empty log (right count `0`): the fork already contains upstream — nothing
+  to merge; just report that it was checked.
+- New upstream commits: merge them into the fork branch inside the submodule
+  exactly like the main repo — preserve fork-specific changes (e.g. the ARMv7
+  hooks), resolve conflicts keeping fork features, push the branch to the
+  fork remote, then pin the submodule in this repo to the merge commit as a
+  separate `chore(submodule): ...` commit and open a PR (assignee + label,
+  background CI watch, review handling after green). Never pin this repo to
+  an upstream SHA the fork does not contain.
+- Submodules that already point at their upstream (e.g. `libHttpClient` ->
+  `microsoft/libHttpClient`) need no fork sync, only pin bumps.
+
 ## Quick recipes
 
 - **Launcher feature**: branch `feat/<name>` -> Kotlin under
