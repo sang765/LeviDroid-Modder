@@ -245,6 +245,19 @@ gh run watch <run-id> --exit-status   # run_in_background: true
   truth; the ~28 `values-*/` locales are managed through Weblate — don't
   hand-edit other languages except for mechanical fixes.
   `scripts/normalize_locale_dirs.py` keeps the layout consistent.
+- **Vietnamese (`values-vi/`) translation style**: casual, witty, Northern
+  Vietnamese speech — playful and colloquial, like a chat with a friend from
+  Hanoi/the North, not stiff literary Vietnamese. Keep terms users know
+  (Minecraft, Mod, APK, Xbox, Play Store, CurseForge, Discord, Wi-Fi, ...)
+  and avoid over-translating UI/product names. Interjections and playful
+  phrasing are welcome in casual UI text ("Tày rồi", "Ngon", "Hay", "Tốt
+  rồi", "Quẩy đê", "Ôi không", "Vãi", "Vã òn", ...) where the meaning stays
+  clear and the screen stays short; keep destructive confirmations, errors
+  that need action, and legal/permission text understandable at first read
+  even while keeping the tone warm. Match the approximate length of the
+  English source so layouts don't break, preserve `%s` / `%d` placeholders
+  and XML escaping, and don't change the meaning — tone is on top of
+  accuracy, not instead of it.
 - Do not touch without an explicit decision: `app/src/main/cpp/worldtools/vendor/`
   (vendored upstreams), both git submodules (pin upstream changes in a separate
   `chore(submodule)` commit), prebuilt `.so` files in `jniLibs`, and generated
