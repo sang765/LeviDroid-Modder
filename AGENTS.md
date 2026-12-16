@@ -115,6 +115,8 @@ the *build*, never the edit — committing and pushing are fine on any machine.
 
 7. **Watch CI in the background — never poll.** After a push that triggers CI, start one background `gh run watch <run-id> --exit-status` and wait for the harness completion notification. Absolutely no repeated `gh run list` / `gh pr checks` polling (see Watch CI). Do not watch CI at all for non-code changes (docs, screenshots, Actions/workflow files, ...) or for runs unrelated to your change (see Watch CI point 5).
 
+8. **Handle reviews after CI is green.** Verify every review comment against the code — never assume the reviewer is 100% right. Correct: fix, reply, resolve. Wrong: reply with the concrete error and evidence, then resolve. Never ignore a thread or resolve one silently (see Pull requests).
+
 Fast offline checks before every push:
 
 ```bash
@@ -147,6 +149,47 @@ Every pull request must have, at creation time:
 
 A PR missing an assignee or a label is incomplete — do not mark it ready for
 review until both are set.
+
+### Reviews: after CI is green
+
+Once every required check on the PR is green (background watch, no
+polling — see Watch CI), process its review comments:
+
+1. Fetch the unresolved review threads **once**:
+
+```bash
+gh pr view <number> --json reviews,comments
+gh api graphql -f query='query($o:String!,$r:String!,$n:Int!){repository(owner:$o,name:$r){pullRequest(number:$n){reviewThreads(first:100){nodes{id,isResolved,comments(first:20){nodes{databaseId,path,line,body,author{login}}}}}}}}' -F o=<owner> -F r=<repo> -F n=<number>
+```
+
+   - CI red or still pending: fix the build / wait for CI first — do not
+     process reviews against a broken or unverified head.
+   - No checks at all (docs-only PR, `paths-ignore`): CI is N/A; proceed
+     the same way without a watch.
+2. **Verify each comment independently.** Reviewers are not assumed
+   correct: re-read the cited code, check the actual behavior, and weigh
+   CI logs, tests, and docs before acting.
+3. **Review is correct** (or partly correct):
+   - Make the fix as a small conventional commit (all hard rules above
+     still apply; low-RAM machines push and let CI build).
+   - Reply **in the thread** stating what changed, with the commit:
+     `gh api repos/<owner>/<repo>/pulls/<number>/comments/<comment-id>/replies -X POST -f body='...'`
+   - If the fix is a code change, the PR gets a new CI run: watch it in
+     the background and only resolve the thread once that run is green.
+   - Resolve the thread:
+     `gh api graphql -f query='mutation($id:ID!){resolveReviewThread(input:{threadId:$id}){thread{isResolved}}}' -f id=<threadId>`
+4. **Review is wrong:** change no code. Reply in the thread pointing out
+   the specific error with evidence (file/line, actual behavior, test or
+   log reference — not just disagreement), then resolve the thread the
+   same way. Partly-wrong reviews: fix the valid part, rebut the rest with
+   evidence, then resolve.
+5. **Never** ignore a thread, resolve one without a reply, or
+   batch-resolve unverified comments. If the evidence is inconclusive,
+   reply asking for clarification, leave the thread open, and report it
+   to the user. Plain PR conversation comments are not threads and cannot
+   be resolved — answer them with `gh pr comment <number> --body '...'`.
+6. When fixes were pushed, post one short summary comment on the PR
+   listing the handled threads and commits (skip it when nothing changed).
 
 ## Watch CI (background, never poll)
 
