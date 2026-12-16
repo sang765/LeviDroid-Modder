@@ -158,7 +158,7 @@ public class ModsFullscreenActivity extends BaseActivity {
         UiKit.applyPrimary(addModButton);
         addModButton.setOnClickListener(v -> showAddModDialog());
 
-        findViewById(R.id.mods_get_button).setOnClickListener(this::showGetModsMenu);
+        findViewById(R.id.mods_get_button).setOnClickListener(this::openLeviMC);
 
         modMenuSwitch = findViewById(R.id.mod_menu_switch);
         syncModMenuSwitch();
@@ -221,17 +221,10 @@ public class ModsFullscreenActivity extends BaseActivity {
         });
     }
 
-    private void showGetModsMenu(View anchor) {
-        new LauncherPopup(anchor)
-                .section(getString(R.string.mods_get_mods))
-                .action(1, getString(R.string.pkg_title_mods), R.drawable.ic_pkg_package)
-                .action(2, getString(R.string.external_mods), R.drawable.ic_ui_cloud_download)
-                .onSelect(id -> {
-                    Intent intent = id == 1
-                            ? org.levimc.launcher.ui.packages.PackagesActivity.intent(this, VersionManager.get(this).getSelectedVersion(), null)
-                            : new Intent(this, ExternalModsActivity.class);
-                    startActivity(intent, ActivityOptionsCompat.makeCustomAnimation(this, R.anim.fade_in, R.anim.fade_out).toBundle());
-                }).show();
+    private void openLeviMC(View anchor) {
+        Intent intent = org.levimc.launcher.ui.packages.PackagesActivity.intent(
+                this, VersionManager.get(this).getSelectedVersion(), null);
+        startActivity(intent, ActivityOptionsCompat.makeCustomAnimation(this, R.anim.fade_in, R.anim.fade_out).toBundle());
     }
 
     private void updateSortHeader() {
@@ -765,10 +758,7 @@ public class ModsFullscreenActivity extends BaseActivity {
                     @Override
                     public void onSuccess() {
                         Toast.makeText(ModsFullscreenActivity.this,
-                                forceOverwrite
-                                        ? getString(R.string.external_mods_installed,
-                                                nameOverride != null ? nameOverride : asset.name)
-                                        : getString(R.string.github_import_success),
+                                getString(R.string.github_import_success),
                                 Toast.LENGTH_SHORT).show();
                         if (forceOverwrite) finishGitHubBatchItem();
                     }

@@ -22,7 +22,7 @@ It is an independent fork of [LiteLDev/LeviLauncher-Android](https://github.com/
 
 | Path | What it is |
 |---|---|
-| `app/` | The launcher (Kotlin, some Java; ViewBinding + Compose). `core/` = logic (`minecraft`, `packages`, `play`, `versions`, `auth`, `xbox`, `discord`, `curseforge`, `modcatalog`, `news`, `crash`, …), `ui/` = screens & dialogs, plus `util/`, `settings/`, `preloader/`. |
+| `app/` | The launcher (Kotlin, some Java; ViewBinding + Compose). `core/` = logic (`minecraft`, `packages`, `play`, `versions`, `auth`, `xbox`, `discord`, `curseforge`, `news`, `crash`, …), `ui/` = screens & dialogs, plus `util/`, `settings/`, `preloader/`. |
 | `minecraft/` | Java stub of the game's Java side (namespace `com.mojang.minecraftpe`): the Java/JNI contract the launcher and native mods rely on. Do not reshape casually. |
 | `pojav_controls/` | Virtual on-screen controls (Java). |
 | `app/src/main/cpp/` | Native code. CMake root builds `preloader` (mod loader — git submodule), `libHttpClient` (submodule), `worldtools` (level/NBT editing, vendored leveldb / zstd / snappy / nbt), `loghook`. |
@@ -251,10 +251,9 @@ gh run watch <run-id> --exit-status   # run_in_background: true
   build output. Closed-SDK stubs are regenerated only by their scripts
   (`scripts/make_discord_stub.py`, `scripts/generate_maesdk_stub.py`).
 - Fork-specific behavior — no Play Store gate, MCPatch import, optional
-  CurseForge, wallpaper accent, AMOLED theme, Shizuku/root updater, mod
-  catalog, GitHub mod import, Xbox friends, Discord RPC via the Java gateway —
-  is what makes this fork. Don't silently regress it to upstream behavior
-  during merges.
+  CurseForge, wallpaper accent, AMOLED theme, Shizuku/root updater, GitHub mod
+  import, Xbox friends, Discord RPC via the Java gateway — is what makes this
+  fork. Don't silently regress it to upstream behavior during merges.
 - Licensing: Apache-2.0. Keep notices intact
   (`app/src/main/assets/licenses/`, `app/src/main/cpp/worldtools/NOTICE.txt`)
   when adding dependencies or vendored code.
