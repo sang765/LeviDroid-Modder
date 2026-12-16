@@ -1,14 +1,31 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.8-modder.5",
-  "summary": "Old game instances launch again: the stale native-library cache left by earlier releases is rebuilt so libgxcore.so rewrites libminecraftpe.so and its dependencies instead of falling back into the crashing allocator mix.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.6",
+  "summary": "The external mods catalog is gone, Get mods opens LeviMC directly, and Settings now offers the full set of appearance modes with per-theme accent colors plus a redesigned About page.",
   "sections": [
     {
-      "title": "Old instance fix",
+      "title": "Mods",
       "items": [
         {
-          "text": "Instances imported with older launcher versions kept native libraries cached while libgxcore.so still failed to load. Those raw images now fail the image marker check and are extracted and rewritten again with the working gxcore, fixing \"Pointer tag ... was truncated\" on old instances.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/f5b85af47b1990c54ed138372b1bd01dcf455434"
+          "text": "Removed the separate external mods catalog screen and its bundled catalog. The Get mods button now opens LeviMC directly, matching upstream.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/64cf660b5944ca1f1c29b83a958965379c4f1639"
+        }
+      ]
+    },
+    {
+      "title": "Theme and colors",
+      "items": [
+        {
+          "text": "Appearance modes now include Light, Dark, scheduled dark hours, sunrise/sunset, pure-black AMOLED, and Follow system, with a 60-second schedule check and a quick light/dark toggle in the navigation.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/8299e03472f16119ee262d02da9468eeb5f0521f"
+        },
+        {
+          "text": "Accent colors can be set separately for light and dark themes using the Windows palette, a custom color, or the wallpaper color picker.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/8299e03472f16119ee262d02da9468eeb5f0521f"
+        },
+        {
+          "text": "The About page has a card-based redesign with Glide-loaded avatars, while keeping the Modder credits, contributor list, and fork links.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/8299e03472f16119ee262d02da9468eeb5f0521f"
         }
       ]
     }
