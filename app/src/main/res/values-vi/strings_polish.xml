@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="external_mods_results">Đang hiện %1$d/%2$d mod</string>
     <string name="options_editor_subtitle">Sửa options của Minecraft rồi lưu khi xong nha.</string>
     <string name="options_editor_results">Đang hiện %1$d/%2$d option</string>
     <string name="options_editor_value_for">Giá trị của %1$s</string>
