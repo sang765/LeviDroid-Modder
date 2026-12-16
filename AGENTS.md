@@ -76,7 +76,8 @@ Instead:
 2. Create a new branch (`fix/<name>` or `feat/<name>`), commit, push it to
    `origin`, and open a pull request so CI builds it, or
    ask the user to push and open the PR.
-3. Report that local verification was skipped for low RAM and wait for CI.
+3. Report that local verification was skipped for low RAM, then watch CI in
+   the background (see Watch CI).
 
 This is a hard rule, not a suggestion: a local build attempt on a low-RAM
 machine can OOM-kill the build, gradle daemon, and the shell. RAM only gates
@@ -112,6 +113,8 @@ the *build*, never the edit — committing and pushing are fine on any machine.
 
 6. **No local builds on low-RAM machines.** Check `free -h` first; below ~6 GiB available RAM, do not start Gradle or any local build tool — push the branch and let CI build instead (see Build & test).
 
+7. **Watch CI in the background — never poll.** After a push that triggers CI, start one background `gh run watch <run-id> --exit-status` and wait for the harness completion notification. Absolutely no repeated `gh run list` / `gh pr checks` polling (see Watch CI).
+
 Fast offline checks before every push:
 
 ```bash
@@ -144,6 +147,37 @@ Every pull request must have, at creation time:
 
 A PR missing an assignee or a label is incomplete — do not mark it ready for
 review until both are set.
+
+## Watch CI (background, never poll)
+
+After pushing a branch or PR that should trigger CI, verify the result by
+watching the run — in the background, exactly once:
+
+1. If the run ID is unknown, look it up **once**:
+   `gh run list --branch <branch> --limit 1 --json databaseId,url,status`.
+2. If the harness supports running commands in the background with a
+   completion notification, start exactly one watch in the background and
+   end your turn instead of waiting in a loop:
+
+```bash
+gh run watch <run-id> --exit-status   # run_in_background: true
+```
+
+   When the watch finishes, the harness notifies the agent automatically.
+   Collect the output **once**, then report pass/fail and the run URL. On
+   failure, fetch the failed-step logs **once**:
+   `gh run view <run-id> --log-failed`.
+3. **Absolutely no polling.** Never repeatedly re-check CI status: no loops
+   of `gh run list` / `gh run view` / `gh pr checks`, no `sleep` followed by
+   another status check, no refresh-until-done cycles. The single
+   `gh run watch` process may refresh internally — the agent must not add
+   its own polling on top of it.
+4. If the harness has no background execution, run one single foreground
+   `gh run watch <run-id> --exit-status` and wait for it once. If it cannot
+   finish within the tool timeout, report the run URL and stop — do not fall
+   back to polling.
+5. Docs-only pushes (`paths-ignore: **/*.md`) start no CI run. Say so
+   instead of waiting for a run that will never appear.
 
 ## Conventions
 
@@ -195,7 +229,8 @@ conflicts open an issue "Upstream sync blocked"). When resolving conflicts:
 - **Launcher feature**: branch `feat/<name>` -> Kotlin under
   `app/src/main/java/org/levimc/launcher/{core,ui}/` -> strings in
   `values/strings.xml` -> `./gradlew assembleDebug` (+ unit tests for core
-  logic) -> PR using the template, with device-test notes.
+  logic) -> PR using the template, with device-test notes -> watch CI in the
+  background (no polling).
 - **Native / mod-loading bug**: look in the `preloader` submodule first; pin a
   submodule update as its own commit; keep `resources/preloader/` rules in sync.
 - **Dependency update**: edit `gradle/libs.versions.toml`, build all variants
