@@ -1,35 +1,18 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.8-modder.2",
-  "summary": "Launches no longer die on a libgxcore bootstrap failure: the bundled core runtime is optional, its real error is reported, and 1.26.70.x now loads Minecraft through the gxcore dependency graph that resolves libpairipcore and libMallocRedirect.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.3",
+  "summary": "Fixes the native crash when launching a game: libgxcore.so now loads after libc++_shared.so, so the dependency-graph loader works again on Android 17 and no longer falls back to an allocator mix.",
   "sections": [
     {
-      "title": "Launch reliability",
+      "title": "Launch crash fix",
       "items": [
         {
-          "text": "libgxcore.so can no longer abort a launch on its own. When the bundled core runtime fails to bootstrap, the launcher logs the real reason, keeps going without it, and the per-library loader, preloader and image preparation continue as before.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/e434ce65"
+          "text": "libc++_shared.so is preloaded before libgxcore.so on 64-bit devices, restoring the missing __emutls_get_address symbol that made libgxcore.so fail to load and the launch crash with \"Pointer tag ... was truncated\" in libminecraftpe.so.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/4f4e85f16937d63deb98cd2c432276cc8ac85765"
         },
         {
-          "text": "Minecraft 1.26.70.x loads through the gxcore dependency-graph loader from 1.26.70.00 instead of 1.26.70.20, so libpairipcore.so and libMallocRedirect.so resolve again and the launch stops failing with \"libpairipcore.so not found\". If the core cannot provide the graph loader, the launch falls back to the per-library loader instead of stopping.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/e434ce65"
-        },
-        {
-          "text": "The generic \"gxcore bootstrap failed\" message is gone: the launcher now reports the underlying load or bootstrap error and prints the bootstrap note once, for libgxcore.so only.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/baba48d8"
-        }
-      ]
-    },
-    {
-      "title": "Documentation",
-      "items": [
-        {
-          "text": "AGENTS.md documents the repo guardrails for AI agents and human contributors: the no-new-comments rule, commit markers, pull request assignee and labels, the release flow and the rule against local builds on low-RAM machines.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/b5140032"
-        },
-        {
-          "text": "Every README language now renders the developer callout as a real alert.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/f54dcf83"
+          "text": "When the gxcore dependency-graph loader still cannot run, the launcher skips the bundled SDK pre-initialisation that assumes it is active, avoiding the mimalloc/bionic allocator mix on the per-library fallback path.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/4f4e85f16937d63deb98cd2c432276cc8ac85765"
         }
       ]
     }
