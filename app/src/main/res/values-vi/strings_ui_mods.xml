@@ -22,10 +22,6 @@
     <string name="mods_status_enabled">Đang bật</string>
     <string name="mods_status_disabled">Đang tắt</string>
     <string name="mods_sort">Sắp xếp mod</string>
-    <string name="mods_external_sort">Sắp xếp: %1$s</string>
-    <string name="mods_external_author">bởi %1$s</string>
-    <string name="mods_external_join">Vào cộng đồng quẩy</string>
-    <string name="mods_external_compatible">Chỉ hiện hàng tương thích</string>
     <string name="mods_sort_load_order">Thứ tự nạp</string>
     <string name="mods_sort_name_asc">Tên: A–Z</string>
     <string name="mods_sort_name_desc">Tên: Z–A</string>
