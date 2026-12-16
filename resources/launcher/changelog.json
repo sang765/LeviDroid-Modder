@@ -1,18 +1,14 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.8-modder.4",
-  "summary": "libgxcore.so loads again: the Discord SDK stub now provides the __emutls_get_address symbol gxcore needs, so the dependency-graph loader runs and launches no longer fall back into the crashing allocator mix.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.5",
+  "summary": "Old game instances launch again: the stale native-library cache left by earlier releases is rebuilt so libgxcore.so rewrites libminecraftpe.so and its dependencies instead of falling back into the crashing allocator mix.",
   "sections": [
     {
-      "title": "Launch crash fix",
+      "title": "Old instance fix",
       "items": [
         {
-          "text": "The bundled libgxcore.so imports __emutls_get_address for its emulated TLS state. The Discord SDK stub now exports that symbol, so gxcore loads, the Minecraft dependency-graph loader works again and the launch stops aborting with \"Pointer tag ... was truncated\".",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/4a69f3861f06e627d90b6c9b14154efdfe4f07d3"
-        },
-        {
-          "text": "The modder.3 libc++_shared preload and fallback change are reverted: the preload could not supply the symbol and the fallback loaded libmaesdk.so after libminecraftpe.so, failing with \"library libmaesdk.so not found\".",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/4a69f3861f06e627d90b6c9b14154efdfe4f07d3"
+          "text": "Instances imported with older launcher versions kept native libraries cached while libgxcore.so still failed to load. Those raw images now fail the image marker check and are extracted and rewritten again with the working gxcore, fixing \"Pointer tag ... was truncated\" on old instances.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/f5b85af47b1990c54ed138372b1bd01dcf455434"
         }
       ]
     }
