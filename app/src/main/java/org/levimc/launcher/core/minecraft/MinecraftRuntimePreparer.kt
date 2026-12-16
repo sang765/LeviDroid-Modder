@@ -119,7 +119,6 @@ object MinecraftRuntimePreparer {
             trace.mark("ModManager state prepared")
 
             XalInitTelemetry.setNativeLibraryPathProvider(gameManager::getBundledTelemetryPath)
-            var graphLoaderActive = false
             if (gameManager.shouldLoadMallocRedirect()) {
                 listener.onProgress(38, "Loading native libraries", "libminecraftpe.so")
                 listener.onLog("Linking Minecraft and its native dependencies")
@@ -128,7 +127,6 @@ object MinecraftRuntimePreparer {
                 trace.mark("Minecraft dependency graph loading started", libraryPath)
                 try {
                     NativeBridgeHelper.loadMinecraftRuntime(libraryPath, gameManager.getBundledTelemetryPath())
-                    graphLoaderActive = true
                     trace.mark("Minecraft dependency graph loaded", "MallocRedirect enabled")
                 } catch (error: UnsatisfiedLinkError) {
                     trace.error("Minecraft dependency graph load failed", error.message ?: "unknown error")
@@ -149,7 +147,7 @@ object MinecraftRuntimePreparer {
             trace.mark("Preloader signature rules configured", signatureRulesFile?.absolutePath ?: "<none>")
 
             listener.onLog("Loading native libraries")
-            loadMinecraftLibraries(gameManager, version, listener, trace, graphLoaderActive)
+            loadMinecraftLibraries(gameManager, version, listener, trace)
             PreloaderInput.prepareRuntime()
             trace.milestone("Native runtime ready")
 
@@ -313,8 +311,7 @@ object MinecraftRuntimePreparer {
         gameManager: GamePackageManager,
         version: GameVersion,
         listener: ProgressListener,
-        trace: LaunchTrace,
-        graphLoaderActive: Boolean
+        trace: LaunchTrace
     ) {
         listener.onProgress(46, "Loading native libraries")
         trace.mark("Minecraft library loading started")
@@ -323,7 +320,7 @@ object MinecraftRuntimePreparer {
         // libs + inbuilt + user mods); reinstalled after mods are loaded.
         AppLevelLogSink.suspendCapture()
 
-        val initializeBundledSdk = graphLoaderActive
+        val initializeBundledSdk = gameManager.shouldLoadMallocRedirect()
         val hasTelemetryLibrary = gameManager.hasBundledTelemetryLibrary()
         val loadHttpClient = shouldLoadHttpClient(version)
         if (loadHttpClient) {

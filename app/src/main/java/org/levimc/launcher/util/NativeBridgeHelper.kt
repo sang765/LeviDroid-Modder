@@ -21,9 +21,6 @@ object NativeBridgeHelper {
     private var gxcoreLoaded = false
 
     @Volatile
-    private var gxcoreDependenciesLoaded = false
-
-    @Volatile
     private var gxcoreFailure: String? = null
 
     @JvmStatic
@@ -44,14 +41,6 @@ object NativeBridgeHelper {
                 true
             } else {
                 try {
-                    if (android.os.Process.is64Bit() && !gxcoreDependenciesLoaded) {
-                        try {
-                            System.loadLibrary("c++_shared")
-                            gxcoreDependenciesLoaded = true
-                        } catch (t: Throwable) {
-                            Log.w(TAG, "Failed to preload libc++_shared.so before libgxcore.so: ${t.message ?: t.javaClass.simpleName}")
-                        }
-                    }
                     System.loadLibrary("gxcore")
                     gxcoreLoaded = true
                     gxcoreFailure = null
