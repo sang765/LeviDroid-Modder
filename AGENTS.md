@@ -264,7 +264,7 @@ gh run watch <run-id> --exit-status   # run_in_background: true
   build output. Closed-SDK stubs are regenerated only by their scripts
   (`scripts/make_discord_stub.py`, `scripts/generate_maesdk_stub.py`).
 - Fork-specific behavior — no Play Store gate, MCPatch import, optional
-  CurseForge, wallpaper accent, AMOLED theme, Shizuku/root updater, mod
+  CurseForge, wallpaper accent, theme modes (schedule/sunrise/sunset/AMOLED) with per-mode accents, Shizuku/root updater, mod
   catalog, GitHub mod import, Xbox friends, Discord RPC via the Java gateway —
   is what makes this fork. Don't silently regress it to upstream behavior
   during merges.

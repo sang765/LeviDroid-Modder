@@ -1,6 +1,7 @@
 package org.levimc.launcher.ui.activities;
 
 import android.Manifest;
+import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -82,6 +83,7 @@ import java.text.DateFormat;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -105,7 +107,8 @@ public class SettingsActivity extends BaseActivity {
     private static final int SECTION_WALLPAPER = 1;
     private static final int SECTION_SEASONAL = 2;
 
-    private static final int[] THEME_MODES = {ThemeManager.MODE_LIGHT, ThemeManager.MODE_AMOLED,
+    private static final int[] THEME_MODES = {ThemeManager.MODE_LIGHT, ThemeManager.MODE_DARK,
+            ThemeManager.MODE_SCHEDULE, ThemeManager.MODE_SUN, ThemeManager.MODE_AMOLED,
             ThemeManager.MODE_FOLLOW_SYSTEM};
     private static final String[] BASE_MODES = {UiSettings.BASE_NONE, UiSettings.BASE_THEME, UiSettings.BASE_COLOR};
 
@@ -726,7 +729,10 @@ public class SettingsActivity extends BaseActivity {
         themeModeTabs = findViewById(R.id.theme_mode_tabs);
         themeModeTabs.setEqualWidth(false);
         themeModeTabs.addSegment(getString(R.string.settings_ui_mode_light), R.drawable.ic_sun);
-        themeModeTabs.addSegment(getString(R.string.theme_amoled), R.drawable.ic_moon);
+        themeModeTabs.addSegment(getString(R.string.settings_ui_mode_dark), R.drawable.ic_moon);
+        themeModeTabs.addSegment(getString(R.string.settings_ui_mode_schedule), R.drawable.ic_ui_schedule);
+        themeModeTabs.addSegment(getString(R.string.settings_ui_mode_sun), R.drawable.ic_ui_sunrise);
+        themeModeTabs.addSegment(getString(R.string.theme_amoled), R.drawable.ic_moon_filled);
         themeModeTabs.addSegment(getString(R.string.settings_ui_mode_system), R.drawable.ic_ui_monitor);
         int mode = themeManager.getCurrentMode();
         themeModeTabs.setSelectedIndex(themeModeIndex(mode), false);
@@ -735,6 +741,15 @@ public class SettingsActivity extends BaseActivity {
             themeManager.setThemeMode(THEME_MODES[index]);
         });
         updateThemeModePanel(mode);
+
+        findViewById(R.id.theme_schedule_start).setOnClickListener(v -> pickScheduleTime(true));
+        findViewById(R.id.theme_schedule_end).setOnClickListener(v -> pickScheduleTime(false));
+        findViewById(R.id.theme_sun_refresh).setOnClickListener(v -> {
+            updateThemeModePanel(themeManager.getCurrentMode());
+            if (themeManager.refreshScheduledMode()) recreate();
+        });
+        UiKit.tintIconChip(findViewById(R.id.theme_sunrise_chip), findViewById(R.id.theme_sunrise_icon), UiKit.AMBER);
+        UiKit.tintIconChip(findViewById(R.id.theme_sunset_chip), findViewById(R.id.theme_sunset_icon), UiKit.INDIGO);
 
         SegmentedControl editTabs = findViewById(R.id.edit_mode_tabs);
         editTabs.setEqualWidth(false);
@@ -801,15 +816,49 @@ public class SettingsActivity extends BaseActivity {
         View schedule = findViewById(R.id.theme_schedule_box);
         View sun = findViewById(R.id.theme_sun_box);
         boolean showAmoled = mode == ThemeManager.MODE_AMOLED;
+        boolean showSchedule = mode == ThemeManager.MODE_SCHEDULE;
+        boolean showSun = mode == ThemeManager.MODE_SUN;
         boolean showSystem = mode == ThemeManager.MODE_FOLLOW_SYSTEM;
-        panel.setVisibility(showAmoled || showSystem ? View.VISIBLE : View.GONE);
-        schedule.setVisibility(View.GONE);
-        sun.setVisibility(View.GONE);
+        panel.setVisibility(showAmoled || showSchedule || showSun || showSystem ? View.VISIBLE : View.GONE);
+        schedule.setVisibility(showSchedule ? View.VISIBLE : View.GONE);
+        sun.setVisibility(showSun ? View.VISIBLE : View.GONE);
         if (showAmoled) {
             desc.setText(R.string.theme_amoled_desc);
+        } else if (showSchedule) {
+            desc.setText(R.string.settings_ui_schedule_desc);
+            ((TextView) findViewById(R.id.theme_schedule_start)).setText(formatClock(themeManager.getScheduleStart()));
+            ((TextView) findViewById(R.id.theme_schedule_end)).setText(formatClock(themeManager.getScheduleEnd()));
+        } else if (showSun) {
+            desc.setText(R.string.settings_ui_sun_desc);
+            String[] times = ThemeManager.getSunTimes();
+            ((TextView) findViewById(R.id.theme_sunrise_time)).setText(formatClock(times[0]));
+            ((TextView) findViewById(R.id.theme_sunset_time)).setText(formatClock(times[1]));
         } else if (showSystem) {
             desc.setText(R.string.settings_ui_mode_system_desc);
         }
+    }
+
+    private String formatClock(String hhmm) {
+        int minutes = ThemeManager.parseMinutes(hhmm);
+        if (minutes < 0) return hhmm;
+        Calendar c = Calendar.getInstance();
+        c.set(Calendar.HOUR_OF_DAY, minutes / 60);
+        c.set(Calendar.MINUTE, minutes % 60);
+        return android.text.format.DateFormat.getTimeFormat(this).format(c.getTime());
+    }
+
+    private void pickScheduleTime(boolean start) {
+        String current = start ? themeManager.getScheduleStart() : themeManager.getScheduleEnd();
+        int minutes = ThemeManager.parseMinutes(current);
+        if (minutes < 0) minutes = start ? 20 * 60 : 7 * 60;
+        new TimePickerDialog(this, (view, hour, minute) -> {
+            String value = String.format(Locale.ROOT, "%02d:%02d", hour, minute);
+            boolean wasDark = PersonalizationManager.isDarkActive(this);
+            if (start) themeManager.setSchedule(value, themeManager.getScheduleEnd());
+            else themeManager.setSchedule(themeManager.getScheduleStart(), value);
+            updateThemeModePanel(themeManager.getCurrentMode());
+            if (wasDark != PersonalizationManager.isDarkActive(this)) recreate();
+        }, minutes / 60, minutes % 60, android.text.format.DateFormat.is24HourFormat(this)).show();
     }
 
     private void refreshEditMode() {
@@ -921,7 +970,7 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void setAccent(int color) {
-        personalizationManager.setAccentColor(color);
+        personalizationManager.setAccentColor(editDark, color);
         if (editDark == isDark()) recreate();
         else {
             rebuildSwatches();
@@ -932,7 +981,7 @@ public class SettingsActivity extends BaseActivity {
     private void applyWallpaperAccentColor() {
         int color = WallpaperColorExtractor.extract(this);
         if (color != 0) {
-            personalizationManager.setAccentColor(color);
+            personalizationManager.setAccentColor(editDark, color);
             if (editDark == isDark()) recreate();
             else {
                 rebuildSwatches();
