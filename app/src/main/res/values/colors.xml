@@ -47,7 +47,8 @@
     <color name="text_primary">#212121</color>
     <color name="text_secondary">#757575</color>
     <color name="qa_icon_color">#000000</color>
-    <color name="ic_launcher_adaptive_back">#B7EDB2</color>
+    <color name="ic_launcher_adaptive_back">#E5E7EB</color>
+    <color name="ic_launcher_adaptive_fore">#1F2937</color>
 
     <color name="ui_chrome">#FFFFFF</color>
     <color name="ui_default">#EBEBEC</color>

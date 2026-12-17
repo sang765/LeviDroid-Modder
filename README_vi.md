@@ -88,7 +88,7 @@ LeviLauncher Modder cho phép bạn nhập file APK Minecraft chính chủ của
 - **Hộp thoại "Có gì mới"** – Sau khi cập nhật, launcher hiển thị hộp thoại "Có gì mới" kèm ghi chú phát hành được tạo cho phiên bản đó.
 - **Chế độ giao diện & màu sắc** – Cài đặt có các chế độ sáng, tối, hẹn giờ bật tối, mặt trời mọc/lặn, AMOLED đen thuần và theo hệ thống; màu nhấn riêng cho từng chế độ sáng/tối với bảng màu Windows, màu tự chọn hoặc lấy từ hình nền. Nút đổi giao diện nhanh nằm trên thanh điều hướng.
 - **Metadata nội dung kiểu Minecraft** – Tên/mô tả của pack và mod hiển thị mã màu section-sign Minecraft (`§`) thành màu thật thay vì dạng văn bản thô.
-- **Icon ứng dụng Material You** – Icon launcher theo màu themed-icon của hệ thống trên Android 12+.
+- **Icon ứng dụng Material You** – Trên Android 12+, nền và hình icon launcher lấy màu từ bảng màu Material You của hệ thống theo hình nền; Android 13+ còn hỗ trợ themed icon. Android 11 trở xuống dùng màu trung tính làm dự phòng.
 - **Discord Rich Presence** – Tích hợp Discord tùy chọn (bật trong Cài đặt chỉ với một lần đăng nhập OAuth2) hiển thị bạn đang làm gì trên hồ sơ Discord: màn hình launcher bạn đang ở, duyệt CurseForge, Xbox friends, và các phiên Minecraft đang chạy.
 
 ---

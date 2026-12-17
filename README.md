@@ -88,7 +88,7 @@ LeviLauncher Modder enables you to import your official Minecraft APK and run it
 - **What's new dialog** – After an update, the launcher shows a "What's new" dialog with the release notes generated for that version.
 - **Theme modes and colors** – Settings offers light, dark, scheduled dark hours, sunrise/sunset, a pure-black AMOLED mode and follow-system mode; accent colors can be set separately for light and dark from the Windows palette or a custom color, or picked from the wallpaper. A quick toggle in the navigation switches between light and dark.
 - **Minecraft-style content metadata** – Pack and mod names/descriptions render Minecraft section-sign color codes (`§`) as real colors instead of raw text.
-- **Material You app icon** – The launcher icon follows the system themed-icon color on Android 12+.
+- **Material You app icon** – On Android 12+ the launcher icon takes its background and glyph colors from the system Material You palette derived from your wallpaper; Android 13+ themed icons are also supported. Android 11 and below use a neutral tonal fallback.
 - **Discord Rich Presence** – Optional Discord integration (enable it in Settings with one OAuth2 login) shows what you are doing on your Discord profile: the launcher screen you are on, CurseForge browsing, Xbox friends, and running Minecraft sessions.
 
 ---

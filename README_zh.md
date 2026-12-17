@@ -88,7 +88,7 @@ LeviLauncher Modder 让你能够导入官方 Minecraft APK 并直接运行，无
 - **更新日志对话框** – 更新后，启动器会显示“新功能”对话框，其中包含为该版本生成的发行说明。
 - **主题模式与颜色** – 设置提供浅色、深色、定时深色、日出/日落、纯黑 AMOLED 和跟随系统；支持分别为浅色/深色设置强调色，提供 Windows 调色板、自定义颜色和壁纸取色，导航栏内有浅色/深色快速切换。
 - **Minecraft 风格的内容元数据** – 包和模组的名称/描述会将 Minecraft 的章节符号颜色代码（`§`）渲染为真实颜色，而不是显示原始文本。
-- **Material You 应用图标** – 启动器图标在 Android 12+ 上跟随系统主题图标的颜色。
+- **Material You 应用图标** – 在 Android 12+ 上，启动器图标的背景与图形颜色取自系统根据壁纸生成的 Material You 调色板；Android 13+ 还支持主题图标。Android 11 及以下使用中性备用配色。
 - **Discord Rich Presence** – 可选的 Discord 集成（在设置中通过一次 OAuth2 登录即可启用），会在你的 Discord 资料上显示你正在做的事：当前所在的启动器页面、CurseForge 浏览、Xbox 好友，以及正在运行的 Minecraft 会话。
 
 ---
