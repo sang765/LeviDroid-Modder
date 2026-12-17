@@ -1,31 +1,14 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.8-modder.6",
-  "summary": "The external mods catalog is gone, Get mods opens LeviMC directly, and Settings now offers the full set of appearance modes with per-theme accent colors plus a redesigned About page.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.7",
+  "summary": "The launcher icon now picks its colors from the system Material You palette derived from your wallpaper instead of a fixed green.",
   "sections": [
-    {
-      "title": "Mods",
-      "items": [
-        {
-          "text": "Removed the separate external mods catalog screen and its bundled catalog. The Get mods button now opens LeviMC directly, matching upstream.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/64cf660b5944ca1f1c29b83a958965379c4f1639"
-        }
-      ]
-    },
     {
       "title": "Theme and colors",
       "items": [
         {
-          "text": "Appearance modes now include Light, Dark, scheduled dark hours, sunrise/sunset, pure-black AMOLED, and Follow system, with a 60-second schedule check and a quick light/dark toggle in the navigation.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/8299e03472f16119ee262d02da9468eeb5f0521f"
-        },
-        {
-          "text": "Accent colors can be set separately for light and dark themes using the Windows palette, a custom color, or the wallpaper color picker.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/8299e03472f16119ee262d02da9468eeb5f0521f"
-        },
-        {
-          "text": "The About page has a card-based redesign with Glide-loaded avatars, while keeping the Modder credits, contributor list, and fork links.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/8299e03472f16119ee262d02da9468eeb5f0521f"
+          "text": "On Android 12+ the app icon background and leaf glyph take their colors from the system Material You palette, so the icon follows your wallpaper. Android 13+ themed icons are still supported, and older Android versions get a neutral tonal fallback.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/commit/ad63fc7425d813735ddea865d6101bb436c065c1"
         }
       ]
     }
