@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.8-modder.7",
-  "summary": "The launcher icon now picks its colors from the system Material You palette derived from your wallpaper instead of a fixed green.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.8",
+  "summary": "Minecraft 1.26.70+ launches no longer crash while the game's PlayFab library initializes: the game's libc++ runtime is loaded before the gxcore dependency-graph loader runs.",
   "sections": [
     {
-      "title": "Theme and colors",
+      "title": "Launch crash fix",
       "items": [
         {
-          "text": "On Android 12+ the app icon background and leaf glyph take their colors from the system Material You palette, so the icon follows your wallpaper. Android 13+ themed icons are still supported, and older Android versions get a neutral tonal fallback.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/ad63fc7425d813735ddea865d6101bb436c065c1"
+          "text": "On 64-bit devices with Minecraft 1.26.70 and newer, the gxcore dependency-graph loader linked libPlayFabMultiplayer.so before any libc++_shared.so was registered in the process, so PlayFab's static initializers bound the C++ standard library to the linker's internal copies and crashed inside dlopen. The launcher now loads the game's own libc++_shared.so from its library cache first, so the graph loader, the SDK preloads and libminecraftpe.so all bind to the game's libc++ runtime, and the per-library fallback path always keeps a runtime loaded.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/159"
         }
       ]
     }
