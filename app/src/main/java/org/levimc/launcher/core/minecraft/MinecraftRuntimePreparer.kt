@@ -6,7 +6,7 @@ import android.net.NetworkCapabilities
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Build
-import androidx.annotation.SuppressLint
+import android.annotation.SuppressLint
 import com.microsoft.xal.androidjava.XalInitTelemetry
 import org.levimc.launcher.R
 import org.levimc.launcher.core.logging.AppLevelLogSink
