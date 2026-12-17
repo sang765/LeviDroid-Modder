@@ -6,6 +6,7 @@ import android.net.NetworkCapabilities
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.os.Build
+import android.annotation.SuppressLint
 import com.microsoft.xal.androidjava.XalInitTelemetry
 import org.levimc.launcher.R
 import org.levimc.launcher.core.logging.AppLevelLogSink
@@ -122,6 +123,7 @@ object MinecraftRuntimePreparer {
             if (gameManager.shouldLoadMallocRedirect()) {
                 listener.onProgress(38, "Loading native libraries", "libminecraftpe.so")
                 listener.onLog("Linking Minecraft and its native dependencies")
+                preloadCppRuntime(gameManager, trace)
                 val libraryPath = gameManager.resolveLibraryPath("minecraftpe")
                     ?: throw RuntimeException("libminecraftpe.so not found in the Minecraft library cache")
                 trace.mark("Minecraft dependency graph loading started", libraryPath)
@@ -225,6 +227,22 @@ object MinecraftRuntimePreparer {
         }
         trace.mark("package workspace ready")
         return held
+    }
+
+    @SuppressLint("UnsafeDynamicallyLoadedCode")
+    private fun preloadCppRuntime(gameManager: GamePackageManager, trace: LaunchTrace) {
+        try {
+            val cached = gameManager.resolveLibraryPath("c++_shared")
+            if (cached != null) {
+                System.load(cached)
+                trace.mark("C++ runtime preloaded", cached)
+            } else {
+                System.loadLibrary("c++_shared")
+                trace.mark("C++ runtime preloaded from the launcher libraries")
+            }
+        } catch (error: Throwable) {
+            trace.warning("C++ runtime preload failed", error.message ?: error.javaClass.simpleName)
+        }
     }
 
     @JvmStatic
