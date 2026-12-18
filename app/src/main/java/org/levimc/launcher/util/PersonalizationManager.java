@@ -46,6 +46,9 @@ import java.io.IOException;
 import java.time.LocalDate;
 import java.time.Month;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class PersonalizationManager {
@@ -74,6 +77,8 @@ public class PersonalizationManager {
 
     private static final AtomicInteger sChangeGeneration = new AtomicInteger();
     private static final AtomicInteger sBackgroundEffectGeneration = new AtomicInteger();
+    private static final ExecutorService sWallpaperExecutor = Executors.newSingleThreadExecutor();
+    private static final AtomicBoolean sWallpaperRefreshInFlight = new AtomicBoolean();
 
     private final SharedPreferences prefs;
     private final Context context;
@@ -127,7 +132,9 @@ public class PersonalizationManager {
     public int getAccentColor(boolean dark) {
         if (isWallpaperAccentEnabled()) {
             int cachedWallpaperAccent = prefs.getInt(KEY_WALLPAPER_ACCENT_COLOR, 0);
-            return cachedWallpaperAccent != 0 ? cachedWallpaperAccent : updateWallpaperAccent();
+            if (cachedWallpaperAccent != 0) return cachedWallpaperAccent;
+            requestWallpaperAccentRefresh();
+            return ThemePalette.DEFAULT_ACCENT;
         }
         String key = dark ? KEY_ACCENT_DARK : KEY_ACCENT_LIGHT;
         if (prefs.contains(key)) return prefs.getInt(key, ThemePalette.DEFAULT_ACCENT);
@@ -152,25 +159,18 @@ public class PersonalizationManager {
         sBackgroundEffectGeneration.incrementAndGet();
     }
 
-    private int updateWallpaperAccent() {
-        int derived = WallpaperColorExtractor.extract(context);
-        if (derived != 0) {
-            prefs.edit().putInt(KEY_WALLPAPER_ACCENT_COLOR, derived).apply();
-        }
-        return derived != 0 ? derived : ThemePalette.DEFAULT_ACCENT;
-    }
-
     // Keeps the wallpaper-derived accent fresh without polling: BaseActivity
     // recreates itself when the change generation bumps, so resumed screens
     // pick the new color up on their own.
     public static void startWallpaperAccentTracking(Context context) {
         Context appContext = context.getApplicationContext();
-        new PersonalizationManager(appContext).refreshWallpaperAccent();
+        PersonalizationManager manager = new PersonalizationManager(appContext);
         WallpaperManager wallpaperManager = WallpaperManager.getInstance(appContext);
         wallpaperManager.addOnColorsChangedListener((colors, which) -> {
             if ((which & WallpaperManager.FLAG_SYSTEM) == 0) return;
-            new PersonalizationManager(appContext).refreshWallpaperAccent();
+            manager.requestWallpaperAccentRefresh();
         }, new Handler(Looper.getMainLooper()));
+        manager.requestWallpaperAccentRefresh();
     }
 
     public boolean isWallpaperAccentEnabled() {
@@ -187,7 +187,9 @@ public class PersonalizationManager {
                 .putBoolean(KEY_WALLPAPER_ACCENT_ENABLED, enabled);
         boolean missingModeColor = !prefs.contains(KEY_ACCENT_LIGHT) || !prefs.contains(KEY_ACCENT_DARK);
         if (!enabled && !prefs.contains(KEY_ACCENT_COLOR) && missingModeColor) {
-            int fallback = cached != 0 ? cached : WallpaperColorExtractor.extract(context);
+            int fallback = cached;
+            if (fallback == 0) fallback = prefs.contains(KEY_ACCENT_LIGHT)
+                    ? prefs.getInt(KEY_ACCENT_LIGHT, 0) : prefs.getInt(KEY_ACCENT_DARK, 0);
             if (fallback != 0) {
                 if (!prefs.contains(KEY_ACCENT_LIGHT)) {
                     editor.putInt(KEY_ACCENT_LIGHT, fallback | 0xFF000000);
@@ -198,6 +200,24 @@ public class PersonalizationManager {
             }
         }
         editor.apply();
+    }
+
+    private void requestWallpaperAccentRefresh() {
+        if (!isWallpaperAccentEnabled()) return;
+        if (!sWallpaperRefreshInFlight.compareAndSet(false, true)) return;
+        Context appContext = context;
+        SharedPreferences prefs = this.prefs;
+        sWallpaperExecutor.execute(() -> {
+            try {
+                int derived = WallpaperColorExtractor.extract(appContext);
+                if (derived != 0 && derived != prefs.getInt(KEY_WALLPAPER_ACCENT_COLOR, 0)) {
+                    prefs.edit().putInt(KEY_WALLPAPER_ACCENT_COLOR, derived).apply();
+                    sChangeGeneration.incrementAndGet();
+                }
+            } finally {
+                sWallpaperRefreshInFlight.set(false);
+            }
+        });
     }
 
     public boolean setWallpaperAccentEnabled(boolean enabled) {
@@ -218,15 +238,6 @@ public class PersonalizationManager {
         }
         sChangeGeneration.incrementAndGet();
         return true;
-    }
-
-    private void refreshWallpaperAccent() {
-        if (!isWallpaperAccentEnabled()) return;
-        int derived = WallpaperColorExtractor.extract(context);
-        if (derived == 0) return;
-        if (derived == prefs.getInt(KEY_WALLPAPER_ACCENT_COLOR, 0)) return;
-        prefs.edit().putInt(KEY_WALLPAPER_ACCENT_COLOR, derived).apply();
-        sChangeGeneration.incrementAndGet();
     }
 
     public void setAccentColor(int color) {
@@ -280,6 +291,7 @@ public class PersonalizationManager {
                 .remove(KEY_ACCENT_COLOR)
                 .remove(KEY_ACCENT_LIGHT)
                 .remove(KEY_ACCENT_DARK)
+                .remove(KEY_WALLPAPER_ACCENT_COLOR)
                 .remove(KEY_WALLPAPER_ACCENT_ENABLED)
                 .apply();
         sChangeGeneration.incrementAndGet();
