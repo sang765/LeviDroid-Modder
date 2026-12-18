@@ -1,14 +1,14 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.8-modder.8",
-  "summary": "Minecraft 1.26.70+ launches no longer crash while the game's PlayFab library initializes: the game's libc++ runtime is loaded before the gxcore dependency-graph loader runs.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.9",
+  "summary": "The wallpaper accent option is now an on/off switch that follows your wallpaper automatically and turns itself off when you pick another color.",
   "sections": [
     {
-      "title": "Launch crash fix",
+      "title": "Wallpaper accent switch",
       "items": [
         {
-          "text": "On 64-bit devices with Minecraft 1.26.70 and newer, the gxcore dependency-graph loader linked libPlayFabMultiplayer.so before any libc++_shared.so was registered in the process, so PlayFab's static initializers bound the C++ standard library to the linker's internal copies and crashed inside dlopen. The launcher now loads the game's own libc++_shared.so from its library cache first, so the graph loader, the SDK preloads and libminecraftpe.so all bind to the game's libc++ runtime, and the per-library fallback path always keeps a runtime loaded.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/159"
+          "text": "The theme color settings replace the wallpaper color swatch with a \"Use wallpaper color\" switch. When enabled, the accent color is derived from the system wallpaper and refreshes automatically whenever the wallpaper changes, with the color extraction running on a background thread so the UI never blocks. Selecting any palette or custom color turns the switch off and keeps the current wallpaper accent as the saved light and dark colors. On Android 11 and below, enabling the switch still asks for Storage access when the wallpaper cannot be read.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/160"
         }
       ]
     }
