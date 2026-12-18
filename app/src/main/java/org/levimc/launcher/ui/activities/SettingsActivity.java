@@ -75,7 +75,6 @@ import org.levimc.launcher.util.StorageRootMigrator;
 import org.levimc.launcher.util.ThemeManager;
 import org.levimc.launcher.util.ThemePalette;
 import org.levimc.launcher.util.UiSettings;
-import org.levimc.launcher.util.WallpaperColorExtractor;
 
 import java.io.File;
 import java.lang.ref.WeakReference;
@@ -147,6 +146,8 @@ public class SettingsActivity extends BaseActivity {
     private boolean editDark;
     private LinearLayout presetGrid;
     private LinearLayout moreGrid;
+    private SwitchMaterial wallpaperAccentToggle;
+    private boolean updatingWallpaperAccentToggle;
 
     private ImageView bgImagePreview;
     private TextView bgImageStatus;
@@ -228,8 +229,11 @@ public class SettingsActivity extends BaseActivity {
         wallpaperColorPermissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 granted -> {
-                    if (granted) {
-                        applyWallpaperAccentColor();
+                    if (isFinishing() || isDestroyed()) return;
+                    if (granted && personalizationManager.setWallpaperAccentEnabled(true)) {
+                        syncWallpaperAccentToggle(true);
+                        Toast.makeText(this, R.string.wallpaper_color_applied, Toast.LENGTH_SHORT).show();
+                        recreate();
                     } else {
                         Toast.makeText(this, R.string.wallpaper_color_failed, Toast.LENGTH_LONG).show();
                     }
@@ -802,6 +806,13 @@ public class SettingsActivity extends BaseActivity {
             }
         });
 
+        wallpaperAccentToggle = findViewById(R.id.switch_use_wallpaper_color);
+        wallpaperAccentToggle.setChecked(personalizationManager.isWallpaperAccentEnabled());
+        wallpaperAccentToggle.setOnCheckedChangeListener((button, checked) -> {
+            if (updatingWallpaperAccentToggle) return;
+            onWallpaperAccentToggleChanged(checked);
+        });
+
         refreshEditMode();
     }
 
@@ -873,8 +884,10 @@ public class SettingsActivity extends BaseActivity {
 
     private void rebuildSwatches() {
         if (presetGrid == null) return;
-        int selected = personalizationManager.getAccentColor(editDark) | 0xFF000000;
-        boolean custom = !contains(PersonalizationManager.PRESET_COLORS, selected)
+        boolean wallpaper = personalizationManager.isWallpaperAccentEnabled();
+        int selected = wallpaper ? 0 : personalizationManager.getAccentColor(editDark) | 0xFF000000;
+        boolean custom = !wallpaper
+                && !contains(PersonalizationManager.PRESET_COLORS, selected)
                 && !contains(PersonalizationManager.MORE_COLORS, selected);
         fillSwatchGrid(presetGrid, PersonalizationManager.PRESET_COLORS, false, selected, custom);
         fillSwatchGrid(moreGrid, PersonalizationManager.MORE_COLORS, true, selected, custom);
@@ -890,7 +903,7 @@ public class SettingsActivity extends BaseActivity {
         if (available <= 0) return;
         grid.removeAllViews();
         int perRow = Math.max(1, available / dp(40));
-        int total = colors.length + (withCustom ? 2 : 0);
+        int total = colors.length + (withCustom ? 1 : 0);
         LinearLayout row = null;
         for (int i = 0; i < total; i++) {
             if (i % perRow == 0) {
@@ -902,8 +915,6 @@ public class SettingsActivity extends BaseActivity {
             View cell;
             if (i < colors.length) {
                 cell = makeSwatch(colors[i] | 0xFF000000, (colors[i] | 0xFF000000) == selected);
-            } else if (i == total - 1) {
-                cell = makeWallpaperSwatch();
             } else {
                 cell = makeCustomSwatch(selected, custom);
             }
@@ -927,15 +938,6 @@ public class SettingsActivity extends BaseActivity {
                 custom ? ThemePalette.onAccent(selected) : getColor(R.color.text_secondary)));
         cell.setContentDescription(getString(R.string.settings_ui_custom_color));
         cell.setOnClickListener(v -> showCustomColorDialog(custom ? selected : UiKit.accent(this)));
-        DynamicAnim.applyPressScale(cell);
-        return cell;
-    }
-
-    private View makeWallpaperSwatch() {
-        FrameLayout cell = swatchCell(getColor(R.color.ui_default), false);
-        cell.addView(swatchIcon(R.drawable.ic_ui_image, getColor(R.color.text_secondary)));
-        cell.setContentDescription(getString(R.string.wallpaper_color_from_wallpaper));
-        cell.setOnClickListener(v -> applyWallpaperAccentColor());
         DynamicAnim.applyPressScale(cell);
         return cell;
     }
@@ -971,6 +973,7 @@ public class SettingsActivity extends BaseActivity {
 
     private void setAccent(int color) {
         personalizationManager.setAccentColor(editDark, color);
+        syncWallpaperAccentToggle(personalizationManager.isWallpaperAccentEnabled());
         if (editDark == isDark()) recreate();
         else {
             rebuildSwatches();
@@ -978,19 +981,28 @@ public class SettingsActivity extends BaseActivity {
         }
     }
 
-    private void applyWallpaperAccentColor() {
-        int color = WallpaperColorExtractor.extract(this);
-        if (color != 0) {
-            personalizationManager.setAccentColor(editDark, color);
-            if (editDark == isDark()) recreate();
-            else {
-                rebuildSwatches();
-                personalizationManager.applyAccentToView(findViewById(android.R.id.content), this);
-            }
-            Toast.makeText(this, R.string.wallpaper_color_applied, Toast.LENGTH_SHORT).show();
+    private void onWallpaperAccentToggleChanged(boolean enabled) {
+        if (!enabled) {
+            personalizationManager.setWallpaperAccentEnabled(false);
+            recreate();
             return;
         }
+        if (personalizationManager.setWallpaperAccentEnabled(true)) {
+            recreate();
+            return;
+        }
+        syncWallpaperAccentToggle(false);
+        showWallpaperAccentUnavailable();
+    }
 
+    private void syncWallpaperAccentToggle(boolean checked) {
+        if (wallpaperAccentToggle == null) return;
+        updatingWallpaperAccentToggle = true;
+        wallpaperAccentToggle.setChecked(checked);
+        updatingWallpaperAccentToggle = false;
+    }
+
+    private void showWallpaperAccentUnavailable() {
         boolean storageMissing = Build.VERSION.SDK_INT <= Build.VERSION_CODES.R
                 && ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
                         != PackageManager.PERMISSION_GRANTED;

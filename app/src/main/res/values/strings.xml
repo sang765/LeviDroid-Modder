@@ -1255,6 +1255,7 @@
     <string name="custom_color_hex_rgb">Custom Color (HEX/RGB)</string>
     <string name="custom_color_hint">#RRGGBB or R,G,B</string>
     <string name="wallpaper_color_from_wallpaper">Use wallpaper color</string>
+    <string name="wallpaper_color_desc">Follow the system wallpaper and update the accent color when it changes. Picking another color turns this off.</string>
     <string name="wallpaper_color_applied">Accent color taken from the wallpaper</string>
     <string name="wallpaper_color_failed">Couldn\'t get the color from the wallpaper</string>
     <string name="wallpaper_color_failed_title">Wallpaper color unavailable</string>
