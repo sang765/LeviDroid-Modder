@@ -43,13 +43,21 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.io.IOException;
+import java.time.LocalDate;
+import java.time.Month;
 import java.util.UUID;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class PersonalizationManager {
     private static final String PREFS_NAME = "personalization_prefs";
     private static final String KEY_ACCENT_COLOR = "accent_color";
     private static final String KEY_WALLPAPER_ACCENT_COLOR = "wallpaper_accent_color";
+    private static final String KEY_WALLPAPER_ACCENT_ENABLED = "wallpaper_accent_enabled";
+    private static final String KEY_ACCENT_LIGHT = "accent_color_light";
+    private static final String KEY_ACCENT_DARK = "accent_color_dark";
     private static final String KEY_BG_IMAGE_PATH = "bg_image_path";
     private static final String KEY_BG_MEDIA_TYPE = "bg_media_type";
     private static final String KEY_BG_POSTER_PATH = "bg_poster_path";
@@ -59,6 +67,7 @@ public class PersonalizationManager {
     private static final String KEY_TAB_SWIPE_NAV = "tab_swipe_nav";
     private static final String KEY_BG_ANIMATION = "bg_animation";
     private static final String KEY_BG_OPACITY = "bg_opacity";
+    private static final String KEY_SEASONAL_SNOWFALL = "seasonal_snowfall";
 
     public static final int BG_BLUR_MIN = 0;
     public static final int BG_BLUR_MAX = 25;
@@ -68,6 +77,8 @@ public class PersonalizationManager {
 
     private static final AtomicInteger sChangeGeneration = new AtomicInteger();
     private static final AtomicInteger sBackgroundEffectGeneration = new AtomicInteger();
+    private static final ExecutorService sWallpaperExecutor = Executors.newSingleThreadExecutor();
+    private static final AtomicBoolean sWallpaperRefreshInFlight = new AtomicBoolean();
 
     private final SharedPreferences prefs;
     private final Context context;
@@ -101,19 +112,34 @@ public class PersonalizationManager {
         }
     }
 
+    public static boolean isSnowfallSeason(LocalDate date) {
+        return date.getMonth() == Month.DECEMBER
+                || (date.getMonth() == Month.JANUARY && date.getDayOfMonth() <= 15);
+    }
+
+    public boolean isSnowfallEnabled() {
+        return prefs.getBoolean(KEY_SEASONAL_SNOWFALL, true);
+    }
+
+    public void setSnowfallEnabled(boolean enabled) {
+        prefs.edit().putBoolean(KEY_SEASONAL_SNOWFALL, enabled).apply();
+    }
+
     public int getAccentColor() {
-        if (prefs.contains(KEY_ACCENT_COLOR)) {
-            return prefs.getInt(KEY_ACCENT_COLOR, PRESET_COLORS[0]);
-        }
-        // Material You style default: until the user picks a color, derive the
-        // accent from the wallpaper. Cached because extraction is not free;
-        // picking any color (or the wallpaper button) stores an explicit value.
-        int cachedWallpaperAccent = prefs.getInt(KEY_WALLPAPER_ACCENT_COLOR, 0);
-        return cachedWallpaperAccent != 0 ? cachedWallpaperAccent : updateWallpaperAccent();
+        return getAccentColor(isDarkActive(context));
     }
 
     public int getAccentColor(boolean dark) {
-        return getAccentColor();
+        if (isWallpaperAccentEnabled()) {
+            int cachedWallpaperAccent = prefs.getInt(KEY_WALLPAPER_ACCENT_COLOR, 0);
+            if (cachedWallpaperAccent != 0) return cachedWallpaperAccent;
+            requestWallpaperAccentRefresh();
+            return ThemePalette.DEFAULT_ACCENT;
+        }
+        String key = dark ? KEY_ACCENT_DARK : KEY_ACCENT_LIGHT;
+        if (prefs.contains(key)) return prefs.getInt(key, ThemePalette.DEFAULT_ACCENT);
+        if (prefs.contains(KEY_ACCENT_COLOR)) return prefs.getInt(KEY_ACCENT_COLOR, ThemePalette.DEFAULT_ACCENT);
+        return ThemePalette.DEFAULT_ACCENT;
     }
 
     public static boolean isDarkActive(Context context) {
@@ -133,36 +159,122 @@ public class PersonalizationManager {
         sBackgroundEffectGeneration.incrementAndGet();
     }
 
-    private int updateWallpaperAccent() {
-        int derived = WallpaperColorExtractor.extract(context);
-        if (derived != 0) {
-            prefs.edit().putInt(KEY_WALLPAPER_ACCENT_COLOR, derived).apply();
-        }
-        return derived != 0 ? derived : PRESET_COLORS[0];
-    }
-
     // Keeps the wallpaper-derived accent fresh without polling: BaseActivity
     // recreates itself when the change generation bumps, so resumed screens
     // pick the new color up on their own.
     public static void startWallpaperAccentTracking(Context context) {
         Context appContext = context.getApplicationContext();
+        PersonalizationManager manager = new PersonalizationManager(appContext);
         WallpaperManager wallpaperManager = WallpaperManager.getInstance(appContext);
         wallpaperManager.addOnColorsChangedListener((colors, which) -> {
             if ((which & WallpaperManager.FLAG_SYSTEM) == 0) return;
-            PersonalizationManager pm = new PersonalizationManager(appContext);
-            if (pm.hasCustomAccent()) return;
-            pm.updateWallpaperAccent();
-            sChangeGeneration.incrementAndGet();
+            manager.requestWallpaperAccentRefresh();
         }, new Handler(Looper.getMainLooper()));
+        manager.requestWallpaperAccentRefresh();
+    }
+
+    public boolean isWallpaperAccentEnabled() {
+        migrateWallpaperAccentState();
+        return prefs.getBoolean(KEY_WALLPAPER_ACCENT_ENABLED, false);
+    }
+
+    private void migrateWallpaperAccentState() {
+        if (prefs.contains(KEY_WALLPAPER_ACCENT_ENABLED)) return;
+        int cached = prefs.getInt(KEY_WALLPAPER_ACCENT_COLOR, 0);
+        boolean enabled = !hasStoredAccent()
+                || (cached != 0 && storedAccentsMatchWallpaper());
+        SharedPreferences.Editor editor = prefs.edit()
+                .putBoolean(KEY_WALLPAPER_ACCENT_ENABLED, enabled);
+        boolean missingModeColor = !prefs.contains(KEY_ACCENT_LIGHT) || !prefs.contains(KEY_ACCENT_DARK);
+        if (!enabled && !prefs.contains(KEY_ACCENT_COLOR) && missingModeColor) {
+            int fallback = cached;
+            if (fallback == 0) fallback = prefs.contains(KEY_ACCENT_LIGHT)
+                    ? prefs.getInt(KEY_ACCENT_LIGHT, 0) : prefs.getInt(KEY_ACCENT_DARK, 0);
+            if (fallback != 0) {
+                if (!prefs.contains(KEY_ACCENT_LIGHT)) {
+                    editor.putInt(KEY_ACCENT_LIGHT, fallback | 0xFF000000);
+                }
+                if (!prefs.contains(KEY_ACCENT_DARK)) {
+                    editor.putInt(KEY_ACCENT_DARK, fallback | 0xFF000000);
+                }
+            }
+        }
+        editor.apply();
+    }
+
+    private void requestWallpaperAccentRefresh() {
+        if (!isWallpaperAccentEnabled()) return;
+        if (!sWallpaperRefreshInFlight.compareAndSet(false, true)) return;
+        Context appContext = context;
+        SharedPreferences prefs = this.prefs;
+        sWallpaperExecutor.execute(() -> {
+            try {
+                int derived = WallpaperColorExtractor.extract(appContext);
+                if (derived != 0 && derived != prefs.getInt(KEY_WALLPAPER_ACCENT_COLOR, 0)) {
+                    prefs.edit().putInt(KEY_WALLPAPER_ACCENT_COLOR, derived).apply();
+                    sChangeGeneration.incrementAndGet();
+                }
+            } finally {
+                sWallpaperRefreshInFlight.set(false);
+            }
+        });
+    }
+
+    public boolean setWallpaperAccentEnabled(boolean enabled) {
+        if (enabled) {
+            int derived = WallpaperColorExtractor.extract(context);
+            if (derived == 0) return false;
+            prefs.edit()
+                    .putBoolean(KEY_WALLPAPER_ACCENT_ENABLED, true)
+                    .putInt(KEY_WALLPAPER_ACCENT_COLOR, derived)
+                    .apply();
+        } else {
+            int current = getAccentColor();
+            SharedPreferences.Editor editor = prefs.edit()
+                    .putBoolean(KEY_WALLPAPER_ACCENT_ENABLED, false)
+                    .putInt(KEY_ACCENT_LIGHT, current | 0xFF000000)
+                    .putInt(KEY_ACCENT_DARK, current | 0xFF000000);
+            editor.apply();
+        }
+        sChangeGeneration.incrementAndGet();
+        return true;
     }
 
     public void setAccentColor(int color) {
-        prefs.edit().putInt(KEY_ACCENT_COLOR, color).apply();
+        setAccentColor(isDarkActive(context), color);
+    }
+
+    public void setAccentColor(boolean dark, int color) {
+        SharedPreferences.Editor editor = prefs.edit()
+                .putBoolean(KEY_WALLPAPER_ACCENT_ENABLED, false);
+        if (isWallpaperAccentEnabled()) {
+            int wallpaper = getAccentColor();
+            editor.putInt(KEY_ACCENT_LIGHT, wallpaper | 0xFF000000)
+                    .putInt(KEY_ACCENT_DARK, wallpaper | 0xFF000000);
+        }
+        editor.putInt(dark ? KEY_ACCENT_DARK : KEY_ACCENT_LIGHT, color | 0xFF000000).apply();
         sChangeGeneration.incrementAndGet();
     }
 
     public boolean hasCustomAccent() {
-        return prefs.contains(KEY_ACCENT_COLOR) && prefs.getInt(KEY_ACCENT_COLOR, 0) != 0;
+        return isWallpaperAccentEnabled() || hasStoredAccent();
+    }
+
+    private boolean hasStoredAccent() {
+        return prefs.contains(KEY_ACCENT_LIGHT) || prefs.contains(KEY_ACCENT_DARK)
+                || (prefs.contains(KEY_ACCENT_COLOR) && prefs.getInt(KEY_ACCENT_COLOR, 0) != 0);
+    }
+
+    private boolean storedAccentsMatchWallpaper() {
+        int cached = prefs.getInt(KEY_WALLPAPER_ACCENT_COLOR, 0);
+        if (cached == 0) return false;
+        boolean any = false;
+        for (String key : new String[]{KEY_ACCENT_LIGHT, KEY_ACCENT_DARK, KEY_ACCENT_COLOR}) {
+            if (!prefs.contains(key)) continue;
+            any = true;
+            if ((prefs.getInt(key, 0) | 0xFF000000) != (cached | 0xFF000000)) return false;
+        }
+        return any;
     }
 
     public void setBackgroundOpacity(int opacity) {
@@ -175,8 +287,19 @@ public class PersonalizationManager {
     }
 
     public void clearAccentColor() {
-        prefs.edit().remove(KEY_ACCENT_COLOR).apply();
+        prefs.edit()
+                .remove(KEY_ACCENT_COLOR)
+                .remove(KEY_ACCENT_LIGHT)
+                .remove(KEY_ACCENT_DARK)
+                .remove(KEY_WALLPAPER_ACCENT_COLOR)
+                .remove(KEY_WALLPAPER_ACCENT_ENABLED)
+                .apply();
         sChangeGeneration.incrementAndGet();
+    }
+
+    public int getHeadingColor(Context ctx) {
+        boolean dark = isDarkMode(ctx);
+        return ThemePalette.heading(getAccentColor(dark), dark);
     }
 
     // "top" (default), "bottom", "left", "right" — BaseActivity rebuilds the
@@ -440,6 +563,7 @@ public class PersonalizationManager {
     }
 
     private void applyBackgroundChrome(Activity activity, ViewGroup rootView, View background) {
+        applyBaseLayer(activity, rootView, background);
         View overlayView = rootView.findViewWithTag("personalization_overlay");
         if (overlayView == null) {
             overlayView = new View(activity);
@@ -456,6 +580,31 @@ public class PersonalizationManager {
         overlayView.setVisibility(View.VISIBLE);
 
         makeChildBackgroundsTranslucent(rootView, activity);
+    }
+
+    private void applyBaseLayer(Activity activity, ViewGroup rootView, View background) {
+        View baseView = rootView.findViewWithTag("personalization_base");
+        if (baseView == null) {
+            baseView = new View(activity);
+            baseView.setTag("personalization_base");
+            baseView.setLayoutParams(new ViewGroup.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+            rootView.addView(baseView, 0);
+        } else if (rootView.indexOfChild(baseView) > rootView.indexOfChild(background)) {
+            rootView.removeView(baseView);
+            rootView.addView(baseView, 0);
+        }
+        boolean isDark = isDarkMode(activity);
+        int page = ContextCompat.getColor(activity, R.color.background);
+        String mode = UiSettings.getBaseMode(context, isDark);
+        if (UiSettings.BASE_NONE.equals(mode)) {
+            baseView.setBackgroundColor(page);
+            return;
+        }
+        int color = UiSettings.BASE_THEME.equals(mode)
+                ? ThemePalette.shade(getAccentColor(isDark), isDark ? 900 : 50)
+                : UiSettings.getBaseColor(context, isDark);
+        baseView.setBackgroundColor(ThemePalette.mix(page, color, UiSettings.getBaseOpacity(context, isDark) / 100f));
     }
 
     private void applyBackgroundImage(Activity activity, ViewGroup rootView) {
@@ -507,6 +656,9 @@ public class PersonalizationManager {
     public void refreshBackgroundEffects(Activity activity) {
         ViewGroup rootView = activity.findViewById(android.R.id.content);
         if (rootView == null) return;
+        View background = rootView.findViewWithTag("personalization_bg");
+        View baseView = rootView.findViewWithTag("personalization_base");
+        if (background != null && baseView != null) applyBaseLayer(activity, rootView, background);
         ImageView bgView = findBackgroundPoster(rootView);
         if (bgView != null) refreshBackgroundImageView(bgView);
         LauncherBackgroundController.refreshEffects();
@@ -691,7 +843,8 @@ public class PersonalizationManager {
 
         for (int i = 0; i < parent.getChildCount(); i++) {
             View child = parent.getChildAt(i);
-            if ("personalization_bg".equals(child.getTag()) || "personalization_overlay".equals(child.getTag())) {
+            if ("personalization_bg".equals(child.getTag()) || "personalization_overlay".equals(child.getTag())
+                    || "personalization_base".equals(child.getTag())) {
                 continue;
             }
 
@@ -981,29 +1134,9 @@ public class PersonalizationManager {
         return dp * context.getResources().getDisplayMetrics().density;
     }
 
-    public static final int[] PRESET_COLORS = {
-            0xFF26A69A, 0xFF42A5F5, 0xFF5C6BC0,
-            0xFFAB47BC, 0xFFEC407A, 0xFFEF5350,
-            0xFFFF7043, 0xFFFFA726, 0xFFFFCA28,
-            0xFF66BB6A, 0xFF26C6DA, 0xFF29B6F6,
-            0xFF7E57C2, 0xFFE91E63, 0xFFF44336
-    };
+    public static final int[] PRESET_COLORS = ThemePalette.PRESETS;
 
-    public static final int[] MORE_COLORS = {
-            0xFFFF9800, 0xFFF57C00, 0xFFE65100,
-            0xFFFF5722, 0xFFBF360C, 0xFFD32F2F,
-            0xFFC62828, 0xFFAD1457, 0xFF880E4F,
-            0xFFE91E63, 0xFFF06292, 0xFFCE93D8,
-            0xFF9C27B0, 0xFF7B1FA2, 0xFF4A148C,
-            0xFF5C6BC0, 0xFF3F51B5, 0xFF283593,
-            0xFF1A237E, 0xFF1565C0, 0xFF0D47A1,
-            0xFF0277BD, 0xFF00838F, 0xFF006064,
-            0xFF00796B, 0xFF00695C, 0xFF004D40,
-            0xFF2E7D32, 0xFF1B5E20, 0xFF33691E,
-            0xFF827717, 0xFF9E9E9E, 0xFF757575,
-            0xFF616161, 0xFF455A64, 0xFF37474F,
-            0xFF4AE0A0, 0xFFCDDC39, 0xFF8BC34A
-    };
+    public static final int[] MORE_COLORS = ThemePalette.MORE;
 
     public static void applyAccentToLogo(ImageView view, int accent) {
         if (view == null || accent == 0) return;

@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="download_ui_search_hint">Tìm theo version…</string>
+    <string name="download_ui_filter_all">Tất cả</string>
+    <string name="download_ui_col_version">Version</string>
+    <string name="download_ui_col_type">Loại</string>
+    <string name="download_ui_col_status">Trạng thái</string>
+    <string name="download_ui_col_actions">Thao tác</string>
+    <string name="download_ui_no_version_for_device">Google Play không có Minecraft cho máy này. Trên emulator hoặc máy Minecraft không hỗ trợ hay gặp vậy đó. Vẫn còn cách: tải theo mã version hoặc cài từ file nha.</string>
+</resources>

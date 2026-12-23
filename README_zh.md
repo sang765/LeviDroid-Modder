@@ -17,6 +17,13 @@
 [![Downloads](https://img.shields.io/github/downloads/sang765/LeviDroid-Modder/total.svg)](https://github.com/sang765/LeviDroid-Modder/releases)
 [![Android](https://img.shields.io/badge/Android-9.0%2B-green?style=flat-square&logo=android)](https://www.android.com/)
 
+</div>
+
+> [!IMPORTANT]
+> **正在寻找 armeabi-v7a（32 位）运行时开发者。** 在 armeabi-v7a 设备上运行最新 Minecraft: Bedrock 的支持仍处于起步阶段：启动器侧的框架已搭好，但还需要一位拥有真实 32 位设备的开发者来继续编写代码并测试运行时。如果你有 armeabi-v7a 手机并愿意帮忙，请提一个 Issue 并介绍你的设备。
+
+<div align="center">
+
 <table>
   <tr>
     <td><a href="docs/screenshots/01-splash.jpg"><img src="docs/screenshots/01-splash.jpg" width="440" alt="启动画面"></a></td>
@@ -76,13 +83,12 @@ LeviLauncher Modder 让你能够导入官方 Minecraft APK 并直接运行，无
 - **壁纸强调色** – 主题色设置中新增“使用壁纸颜色”选项，可从你的壁纸中提取强调色。在 Android 11 及更低版本上，当无法读取壁纸时会请求存储访问权限。
 - **重新品牌化的 UI 与致谢** – 应用名为“LeviLauncher Modder”，关于页面上有 [sang765](https://github.com/sang765) 的致谢卡片。
 - **替代的更新方式** – 与原版不同，Modder 构建还可以通过 Shizuku 或 root 安装。
-- **外部模组目录** – 模组页面链接到一个可浏览的社区模组目录，支持搜索、按所选 Minecraft 版本过滤兼容性，以及一键安装。
 - **GitHub 模组导入与更新** – 添加模组对话框可从仓库的最新 release 导入 `.so`/`.levipack` 文件（接受仓库 URL、`user/repo` 或 `user repo` 格式），当模组面向不同 Minecraft 版本时会发出警告，并记住来源，从而让模组列表可以标记更新的版本（“Version 1.0 ⬆ 1.1”）并一键安装。
 - **Xbox 好友集成** – 启动标签页显示好友卡片，包含头像、在线光效和在线状态。完整的好友页面支持搜索、添加/删除、可取消的收发请求、资料链接，以及在启动、切换账号和操作完成后自动刷新。
 - **更新日志对话框** – 更新后，启动器会显示“新功能”对话框，其中包含为该版本生成的发行说明。
-- **深色 AMOLED 主题** – 主题模式设置提供跟随系统、浅色，以及面向 OLED 屏幕的纯黑 AMOLED 模式。
+- **主题模式与颜色** – 设置提供浅色、深色、定时深色、日出/日落、纯黑 AMOLED 和跟随系统；支持分别为浅色/深色设置强调色，提供 Windows 调色板、自定义颜色和壁纸取色，导航栏内有浅色/深色快速切换。
 - **Minecraft 风格的内容元数据** – 包和模组的名称/描述会将 Minecraft 的章节符号颜色代码（`§`）渲染为真实颜色，而不是显示原始文本。
-- **Material You 应用图标** – 启动器图标在 Android 12+ 上跟随系统主题图标的颜色。
+- **Material You 应用图标** – 在 Android 12+ 上，启动器图标的背景与图形颜色取自系统根据壁纸生成的 Material You 调色板；Android 13+ 还支持主题图标。Android 11 及以下使用中性备用配色。
 - **Discord Rich Presence** – 可选的 Discord 集成（在设置中通过一次 OAuth2 登录即可启用），会在你的 Discord 资料上显示你正在做的事：当前所在的启动器页面、CurseForge 浏览、Xbox 好友，以及正在运行的 Minecraft 会话。
 
 ---

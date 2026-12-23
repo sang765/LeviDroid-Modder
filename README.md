@@ -17,6 +17,13 @@
 [![Downloads](https://img.shields.io/github/downloads/sang765/LeviDroid-Modder/total.svg)](https://github.com/sang765/LeviDroid-Modder/releases)
 [![Android](https://img.shields.io/badge/Android-9.0%2B-green?style=flat-square&logo=android)](https://www.android.com/)
 
+</div>
+
+> [!IMPORTANT]
+> **We are looking for an armeabi-v7a (32-bit) runtime developer.** Support for running the latest Minecraft: Bedrock builds on armeabi-v7a devices is still early groundwork: the launcher side is scaffolded, but it needs someone who owns a real 32-bit device to keep coding and testing the runtime. If you have an armeabi-v7a phone and want to help, please open an Issue and tell us about your device.
+
+<div align="center">
+
 <table>
   <tr>
     <td><a href="docs/screenshots/01-splash.jpg"><img src="docs/screenshots/01-splash.jpg" width="440" alt="Splash screen"></a></td>
@@ -73,16 +80,15 @@ LeviLauncher Modder enables you to import your official Minecraft APK and run it
 - **Patched Minecraft (MCPatch) support** – Patched builds ship injected native libraries that normally only resolve inside the installed patched app. The launcher loads those libraries itself, so a patched APK can be imported and launched directly, with no patched app installed on the device.
 - **Copyable crash logs** – The game crash dialog includes a button that copies the full log to the clipboard, making it easy to report issues.
 - **CurseForge made optional** – CurseForge browsing is hidden automatically in builds compiled without a CurseForge API key, instead of being always present and failing on requests.
-- **Wallpaper accent color** – The theme color settings include a "Use wallpaper color" option that picks the accent color from your wallpaper. On Android 11 and below, this asks for Storage access when the wallpaper cannot be read.
+- **Wallpaper accent color** – The theme color settings include a "Use wallpaper color" switch that derives the accent color from your wallpaper and follows it automatically when the system wallpaper changes. Picking any other accent color turns the switch off. On Android 11 and below, enabling it asks for Storage access when the wallpaper cannot be read.
 - **Rebranded UI and credits** – The app is named "LeviLauncher Modder", with a credit card for [sang765](https://github.com/sang765) on the About screen.
 - **Alternative update methods** – Unlike the original version, the Modder build can also be installed via Shizuku or root.
-- **External mods catalog** – The Mods screen links to a browsable catalog of community mods, with search, compatibility filtering against the selected Minecraft version, and one-tap installs.
 - **GitHub mod import & updates** – The Add Mod dialog imports `.so`/`.levipack` files from a repository's latest release (accepts a repository URL, `user/repo`, or `user repo`), warns when the mod targets a different Minecraft version, and remembers the source so the mod list can flag newer versions ("Version 1.0 ⬆ 1.1") and install them in one tap.
 - **Xbox Friends integration** – The Launch tab shows a friends card with avatars, online glow, and presence. The full friends screen supports search, add/remove, incoming and outgoing requests with cancel, profile links, and automatic refresh on startup, account switch, and action completion.
 - **What's new dialog** – After an update, the launcher shows a "What's new" dialog with the release notes generated for that version.
-- **Dark AMOLED theme** – The theme mode setting offers Follow System, Light, and a pure-black AMOLED mode for OLED screens.
+- **Theme modes and colors** – Settings offers light, dark, scheduled dark hours, sunrise/sunset, a pure-black AMOLED mode and follow-system mode; accent colors can be set separately for light and dark from the Windows palette or a custom color, or followed from the wallpaper with the toggle. A quick toggle in the navigation switches between light and dark.
 - **Minecraft-style content metadata** – Pack and mod names/descriptions render Minecraft section-sign color codes (`§`) as real colors instead of raw text.
-- **Material You app icon** – The launcher icon follows the system themed-icon color on Android 12+.
+- **Material You app icon** – On Android 12+ the launcher icon takes its background and glyph colors from the system Material You palette derived from your wallpaper; Android 13+ themed icons are also supported. Android 11 and below use a neutral tonal fallback.
 - **Discord Rich Presence** – Optional Discord integration (enable it in Settings with one OAuth2 login) shows what you are doing on your Discord profile: the launcher screen you are on, CurseForge browsing, Xbox friends, and running Minecraft sessions.
 
 ---

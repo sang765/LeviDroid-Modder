@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nav_back">Lùi lại</string>
+    <string name="nav_forward">Tiếp tới</string>
+    <string name="nav_toggle_theme">Đổi sáng/tối</string>
+    <string name="nav_account">Tài khoản</string>
+    <string name="nav_sign_in_account">Đăng nhập tài khoản Microsoft</string>
+    <string name="crumb_home">Trang chủ</string>
+    <string name="crumb_download">Tải xuống</string>
+    <string name="crumb_instances">Instance</string>
+    <string name="crumb_instance_settings">Cài đặt instance</string>
+    <string name="crumb_content">Quản lý nội dung</string>
+    <string name="crumb_mods">Mods</string>
+    <string name="crumb_curseforge">CurseForge</string>
+    <string name="crumb_levimc_mods">LeviMC</string>
+    <string name="crumb_settings">Cài đặt</string>
+    <string name="crumb_about">Giới thiệu</string>
+    <string name="crumb_accounts">Tài khoản</string>
+    <string name="crumb_news">Tin từ launcher</string>
+    <string name="crumb_quick_launch">Khởi chạy nhanh</string>
+    <string name="crumb_details">Chi tiết</string>
+    <string name="crumb_options_editor">Options game</string>
+    <string name="crumb_custom_flat_world">Flat world tùy chỉnh</string>
+    <string name="crumb_mod_config">Cấu hình mod</string>
+</resources>

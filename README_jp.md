@@ -17,6 +17,13 @@
 [![Downloads](https://img.shields.io/github/downloads/sang765/LeviDroid-Modder/total.svg)](https://github.com/sang765/LeviDroid-Modder/releases)
 [![Android](https://img.shields.io/badge/Android-9.0%2B-green?style=flat-square&logo=android)](https://www.android.com/)
 
+</div>
+
+> [!IMPORTANT]
+> **armeabi-v7a（32ビット）ランタイム開発者を募集しています。** 最新の Minecraft: Bedrock を armeabi-v7a 端末で動かす対応はまだ土台ができた段階で、ランタイムの開発とテストを続けられる実機（32ビット端末）保有者を探しています。協力できる方は Issue を作成してお使いの端末を教えてください。
+
+<div align="center">
+
 <table>
   <tr>
     <td><a href="docs/screenshots/01-splash.jpg"><img src="docs/screenshots/01-splash.jpg" width="440" alt="スプラッシュ画面"></a></td>
@@ -76,13 +83,12 @@ LeviLauncher Modder を使うと、公式の Minecraft APK をインポートし
 - **壁紙のアクセントカラー** – テーマカラー設定に「壁紙の色を使用」オプションを追加し、壁紙からアクセントカラーを選択します。Android 11 以下では、壁紙が読み取れない場合にストレージアクセスを要求します。
 - **リブランディングした UI とクレジット** – アプリ名は「LeviLauncher Modder」となり、About 画面には [sang765](https://github.com/sang765) のクレジットカードを表示。
 - **代替の更新方法** – オリジナル版と異なり、Modder ビルドは Shizuku や root 経由でもインストールできます。
-- **外部 Mod カタログ** – Mods 画面から、検索・選択中の Minecraft バージョンとの互換性フィルタリング・ワンタップインストールに対応したコミュニティ Mod のカタログへアクセスできます。
 - **GitHub からの Mod インポート＆更新** – 「Mod を追加」ダイアログは、リポジトリの最新リリースから `.so`/`.levipack` ファイルをインポートします（リポジトリ URL、`user/repo`、`user repo` に対応）。Mod が別の Minecraft バージョン向けの場合は警告し、取得元を記憶して、Mod リストで新しいバージョンをフラグ表示（「バージョン 1.0 ⬆ 1.1」）し、ワンタップでインストールできるようにします。
 - **Xbox フレンド連携** – 起動タブに、アバター・オンライン時のグロー・プレゼンスを表示するフレンドカードを表示。フルフレンド画面は検索、追加/削除、送受信のフレンドリクエスト（キャンセル対応）、プロフィールリンクに対応し、起動時・アカウント切り替え時・操作完了時に自動更新されます。
 - **新機能ダイアログ** – 更新後に、そのバージョン向けに生成されたリリースノート付きの「新機能」ダイアログを表示。
-- **ダーク AMOLED テーマ** – テーマモード設定で、システム追従・ライト・OLED 画面向けのピュアブラック AMOLED モードから選択できます。
+- **テーマモードとカラー** – 設定でライト、ダーク、時刻指定、日の出/日没、ピュアブラック AMOLED、システム追従を選択可能。ライト/ダークごとのアクセントカラー、Windows パレット、カスタム色、壁紙からの色抽出に対応し、ナビゲーションにライト/ダーク切替を追加。
 - **Minecraft スタイルのコンテンツメタデータ** – パックや Mod の名前・説明に含まれる Minecraft のセクション記号カラーコード（`§`）を、生のテキストではなく実際の色として表示。
-- **Material You アプリアイコン** – Android 12 以降では、ランチャーのアイコンがシステムのテーマアイコンの色に追従します。
+- **Material You アプリアイコン** – Android 12 以降、ランチャーのアイコンは背景と図柄の色を壁紙由来のシステム Material You パレットから取得します。Android 13 以降のテーマアイコンにも対応。Android 11 以下では中立のトーンを代替として使用します。
 - **Discord Rich Presence** – 任意の Discord 連携（設定から OAuth2 ログイン 1 回で有効化）により、Discord プロフィール上で現在の状態を表示できます: いるランチャー画面、CurseForge の閲覧、Xbox フレンド、実行中の Minecraft セッションなど。
 
 ---

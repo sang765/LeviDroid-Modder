@@ -1,4 +1,35 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mods_filter_packages">Mod gói</string>
+    <string name="mods_get_mods">Lấy mods</string>
+    <string name="mods_subtitle">%1$s · Mod: %2$d · Bật: %3$d</string>
+    <string name="mods_subtitle_counts">Mod: %1$d · Bật: %2$d</string>
+    <string name="mods_only_enabled">Chỉ hiện mod đang bật</string>
+    <string name="mods_ingame_menu">Menu mod trong game</string>
+    <string name="mods_filter_all">Tất cả</string>
+    <string name="mods_filter_normal">Mod thường</string>
+    <string name="mods_col_name">Tên</string>
+    <string name="mods_col_version">Version</string>
+    <string name="mods_col_enabled">Đang bật</string>
+    <string name="mods_refresh">Làm mới</string>
+    <string name="mods_empty">Chưa cài mod nào</string>
+    <string name="mods_empty_filtered">Không mod nào khớp bộ lọc cả</string>
+    <string name="mods_sort_by_name">Sắp theo tên</string>
+    <string name="mods_filter_packages">Mod gói (Package)</string>
+    <string name="mods_filters">Bộ lọc</string>
+    <string name="mods_filters_active">Bộ lọc (%1$d)</string>
+    <string name="mods_status">Trạng thái</string>
+    <string name="mods_status_all">Tất cả</string>
+    <string name="mods_status_enabled">Đang bật</string>
+    <string name="mods_status_disabled">Đang tắt</string>
+    <string name="mods_sort">Sắp xếp mod</string>
+    <string name="mods_sort_load_order">Thứ tự nạp</string>
+    <string name="mods_sort_name_asc">Tên: A–Z</string>
+    <string name="mods_sort_name_desc">Tên: Z–A</string>
+    <string name="mods_ingame_menu_short">Menu trong game</string>
+    <string name="mods_search_hint">Tìm mod hoặc tác giả</string>
+    <string name="mods_loading">Đang g mods…</string>
+    <string name="mods_empty_help">Thêm mod từ máy hoặc ra Lấy mods mà nhặt hàng.</string>
+    <string name="mods_empty_filter_help">Thử từ khóa khác hoặc dọn bộ lọc nha.</string>
+    <string name="mods_clear_filters">Dọn bộ lọc</string>
+    <string name="mods_enable_mod">Bật %1$s</string>
 </resources>

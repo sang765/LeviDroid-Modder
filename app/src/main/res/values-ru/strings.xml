@@ -105,6 +105,7 @@
     <string name="preloader_sigs_update">Обновить данные среды выполнения</string>
     <string name="preloader_sigs_updating">Обновление…</string>
     <string name="preloader_sigs_update_success">Данные среды выполнения обновлены</string>
+    <string name="preloader_sigs_already_current">Данные среды выполнения уже актуальны</string>
     <string name="preloader_sigs_update_failed">Не удалось обновить данные среды выполнения: %1$s</string>
     <string name="preloader_sigs_no_remote_url">URL обновления данных среды выполнения не настроен</string>
     <string name="dialog_title_no_version">Версия не выбрана</string>
@@ -162,7 +163,12 @@
     <string name="toast_delete_failed">Ошибка удаления: %1$s</string>
     <string name="error_delete_builtin_version">Нельзя удалить встроенную версию</string>
     <string name="invalid_mod_file">Ошибка</string>
-    <string name="invalid_mod_file_reason">Допускаются только файлы .so, ZIP-пакеты модов или пакеты модов .levipack/.mcmod. Выбранный файл не является допустимым пакетом нативного мода.</string>
+    <string name="invalid_mod_file_reason">Допускаются только файлы .so, ZIP-архивы, моды .levipack/.mcmod, контент .mcpack/.mcaddon/.mcworld/.mctemplate, файлы пакетов lip.toml или сборки модов .mcmodpack. Выбранный файл не относится ни к одному из них.</string>
+    <string name="import_pick_title">Импорт</string>
+    <string name="import_pick_files">Файлы</string>
+    <string name="import_pick_files_hint">Моды, наборы, аддоны, миры, пакеты или сборки модов</string>
+    <string name="import_pick_folder">Папка</string>
+    <string name="import_pick_folder_hint">Папка с модом, набором, миром или пакетом</string>
     <string name="invalid_zip_mod_package_title">Недопустимый ZIP-пакет мода</string>
     <string name="invalid_zip_mod_package_message">ZIP-пакет мода должен содержать manifest.json и файл .so.</string>
     <string name="invalid_mcmod_package_title">Недопустимый пакет .mcmod</string>
@@ -365,6 +371,7 @@
         <item quantity="many">%1$d слоёв • снизу → вверх</item>
         <item quantity="other">%1$d слоя • снизу → вверх</item>
     </plurals>
+    <!-- Play Store Validation -->
     <string name="minecraft_not_installed_title">Minecraft не установлен</string>
     <string name="minecraft_not_installed_message">Похоже, что Minecraft не установлен на вашем устройстве. Пожалуйста, установите его из Google Play Маркета, чтобы использовать этот лаунчер.</string>
     <string name="install_minecraft">Установить Minecraft</string>
@@ -1027,4 +1034,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Снимок экрана сохранён</string>
     <string name="backup_select_downloads">Выберите папку «Загрузки» (Downloads), чтобы сохранять резервные копии в Downloads/LeviLauncher/Backups.</string>
+    <string name="beta_updates">Получать бета-обновления</string>
+    <string name="beta_updates_desc">Включить получение предварительных версий (prerelease)</string>
 </resources>

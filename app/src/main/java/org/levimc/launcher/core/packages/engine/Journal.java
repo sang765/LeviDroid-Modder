@@ -38,14 +38,20 @@ final class Journal implements Closeable {
     private static final Set<String> HELD = Collections.synchronizedSet(new HashSet<>());
 
     final File root;
+    /**
+     * The directories beside the workspace that its Bedrock layout names ("../..."-paths, normalized): the only
+     * places outside the workspace a record may name, and only strictly below one of them.
+     */
+    private final List<String> outside;
     private final String key;
     private final RandomAccessFile lockFile;
     private final List<JsonObject> records = new ArrayList<>();
     private final Set<String> onCommit = new HashSet<>();
     private OutputStream out;
 
-    private Journal(File root, String key, RandomAccessFile lockFile) {
+    private Journal(File root, List<String> outside, String key, RandomAccessFile lockFile) {
         this.root = root;
+        this.outside = outside;
         this.key = key;
         this.lockFile = lockFile;
     }
@@ -57,22 +63,39 @@ final class Journal implements Closeable {
      * release the fcntl lock of the first.
      */
     static Journal lock(File root) throws PackageException {
+        return lock(root, Collections.<String>emptyList());
+    }
+
+    /** {@link #lock(File)} for a workspace whose Bedrock layout names the directories {@code outside} beside it. */
+    static Journal lock(File root, List<String> outside) throws PackageException {
         File dir = new File(root, DIR);
-        String key = dir.getAbsoluteFile().toPath().normalize().toString();
-        RandomAccessFile f = null;
+        String key;
         try {
-            if (HELD.add(key)) {
-                if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
-                f = new RandomAccessFile(new File(dir, "lock"), "rw");
-                if (f.getChannel().tryLock() != null) return new Journal(root, key, f);
-                HELD.remove(key);
-            }
+            key = dir.getCanonicalPath();
         } catch (IOException e) {
-            HELD.remove(key);
-            closeQuietly(f);
             throw io("Cannot lock the workspace " + root, e);
         }
-        closeQuietly(f);
+        if (!HELD.add(key)) {
+            throw new PackageException(PackageException.Kind.WORKSPACE_LOCKED, null, "Another operation holds the workspace " + root);
+        }
+        RandomAccessFile f = null;
+        boolean acquired = false;
+        try {
+            if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("cannot create " + dir);
+            f = new RandomAccessFile(new File(dir, "lock"), "rw");
+            if (f.getChannel().tryLock() != null) {
+                acquired = true;
+                return new Journal(root, Collections.unmodifiableList(new ArrayList<>(outside)), key, f);
+            }
+        } catch (java.nio.channels.OverlappingFileLockException ignored) {
+        } catch (IOException e) {
+            throw io("Cannot lock the workspace " + root, e);
+        } finally {
+            if (!acquired) {
+                closeQuietly(f);
+                HELD.remove(key);
+            }
+        }
         throw new PackageException(PackageException.Kind.WORKSPACE_LOCKED, null, "Another operation holds the workspace " + root);
     }
 
@@ -101,23 +124,76 @@ final class Journal implements Closeable {
     }
 
     /** A valid record of a journal line, or null (7.3: other lines are ignored). */
-    private static JsonObject parse(String line) {
+    private JsonObject parse(String line) {
         try {
             JsonElement v = TextFormats.parseJson(line.getBytes(StandardCharsets.UTF_8));
             JsonObject o = v.getAsJsonObject();
             String op = Manifest.string(o, "op", true);
             if (op.equals("Commit")) return o;
             if (!op.matches("Begin|CreateDirectory|CreateFile|Backup|DeleteDirectoryOnCommit")) return null;
-            if (!safe(Manifest.string(o, "path", true)) || op.equals("Backup") && !safe(Manifest.string(o, "to", true))) return null;
+            String p = Manifest.string(o, "path", true);
+            if (!safe(p) || hasLinkedParent(p)) return null;
+            if (op.equals("Backup")) {
+                String to = Manifest.string(o, "to", true);
+                if (!safe(to) || hasLinkedParent(to)) return null;
+            }
             return o;
         } catch (RuntimeException e) {
             return null;
         }
     }
 
-    /** A relative path that stays in the workspace. */
-    private static boolean safe(String p) {
-        return !p.startsWith("/") && !("/" + p + "/").contains("/../") && p.indexOf('\0') < 0;
+    /** Whether a record may name {@code p}: {@link #safe(String, List)} with the directories of this journal. */
+    boolean safe(String p) {
+        return safe(p, outside);
+    }
+
+    /**
+     * Whether {@code p} is a relative path that stays in the workspace, or strictly below one of {@code outside}, the
+     * directories beside the workspace its Bedrock layout names (the shared games/com.mojang of instances without
+     * version isolation): '..' only as the leading segments of such a path, never to leave it again.
+     */
+    static boolean safe(String p, List<String> outside) {
+        if (p == null || p.startsWith("/") || p.indexOf('\0') >= 0) return false;
+        if (!("/" + p + "/").contains("/../")) return true;
+        return below(p, outside);
+    }
+
+    /** Whether {@code p} is strictly below one of {@code outside}, without '..' after its leading ones. */
+    static boolean below(String p, List<String> outside) {
+        String rest = p;
+        while (rest.startsWith("../")) rest = rest.substring(3);
+        if (rest.isEmpty() || rest.equals("..") || ("/" + rest + "/").contains("/../") || ("/" + rest + "/").contains("/./")
+                || rest.contains("//")) {
+            return false;
+        }
+        for (String o : outside) if (p.startsWith(o + "/")) return true;
+        return false;
+    }
+
+    /**
+     * The directories of a Bedrock layout beside the workspace (packs, skin packs and worlds whose paths start with
+     * '..'), when each is a normalized path of leading '..' segments and then names; others are left out.
+     */
+    static List<String> outsideRoots(BedrockLayout layout) {
+        List<String> out = new ArrayList<>();
+        if (layout == null || layout.unavailable != null) return out;
+        for (String d : new String[] {layout.behaviorPacks, layout.resourcePacks, layout.skinPacks, layout.worlds}) {
+            if (d == null || !d.startsWith("../")) continue;
+            String rest = d;
+            while (rest.startsWith("../")) rest = rest.substring(3);
+            if (rest.isEmpty() || rest.equals("..") || ("/" + rest + "/").contains("/../") || ("/" + rest + "/").contains("/./")
+                    || rest.contains("//") || rest.endsWith("/")) {
+                continue;
+            }
+            out.add(d);
+        }
+        return out;
+    }
+
+    /** Refuses to record a change of {@code p} that no record may name. */
+    private void check(String p) throws PackageException {
+        if (!safe(p) || hasLinkedParent(p)) throw new PackageException(PackageException.Kind.CONFLICT, null, "A package operation cannot change " + p);
     }
 
     private static String op(JsonObject r) {
@@ -161,6 +237,7 @@ final class Journal implements Closeable {
     }
 
     void createDirectory(String path) throws PackageException {
+        check(path);
         append(record("CreateDirectory", path, null));
         if (!file(path).mkdir()) throw io("Cannot create the directory " + path, null);
     }
@@ -168,6 +245,7 @@ final class Journal implements Closeable {
     /** Writes a file, backing up the one it replaces. */
     void writeFile(String path, InputStream in) throws PackageException {
         try (InputStream src = in) {
+            check(path);
             if (Files.exists(file(path).toPath(), NOFOLLOW)) deleteFile(path);
             append(record("CreateFile", path, null));
             Files.copy(src, file(path).toPath());
@@ -178,6 +256,7 @@ final class Journal implements Closeable {
 
     /** Deletes a file (or link) by renaming it to a backup that is deleted when the operation completes. */
     void deleteFile(String path) throws PackageException {
+        check(path);
         String to;
         do {
             to = path + String.format(Locale.ROOT, ".%08x.bak", RANDOM.nextInt());
@@ -191,6 +270,7 @@ final class Journal implements Closeable {
     }
 
     void deleteDirectoryOnCommit(String path) throws PackageException {
+        check(path);
         if (onCommit.add(path)) append(record("DeleteDirectoryOnCommit", path, null));
     }
 
@@ -306,7 +386,27 @@ final class Journal implements Closeable {
     }
 
     File file(String path) {
-        return path.isEmpty() ? root : new File(root, path);
+        return resolve(root, path);
+    }
+
+    static File resolve(File root, String path) {
+        if (path.isEmpty()) return root;
+        File file = new File(root, path);
+        return path.startsWith("../") ? file.toPath().normalize().toFile() : file;
+    }
+
+    private boolean hasLinkedParent(String path) {
+        int first = 0;
+        for (String dir : outside) {
+            if (path.startsWith(dir + "/")) {
+                first = dir.length();
+                break;
+            }
+        }
+        for (int end = path.indexOf('/', first); end >= 0; end = path.indexOf('/', end + 1)) {
+            if (Files.isSymbolicLink(file(path.substring(0, end)).toPath())) return true;
+        }
+        return false;
     }
 
     private static void deleteQuietly(Path p) {

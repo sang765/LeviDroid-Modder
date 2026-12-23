@@ -1,6 +1,7 @@
 package org.levimc.launcher.ui.activities;
 
 import android.Manifest;
+import android.app.TimePickerDialog;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
@@ -74,13 +75,14 @@ import org.levimc.launcher.util.StorageRootMigrator;
 import org.levimc.launcher.util.ThemeManager;
 import org.levimc.launcher.util.ThemePalette;
 import org.levimc.launcher.util.UiSettings;
-import org.levimc.launcher.util.WallpaperColorExtractor;
 
 import java.io.File;
 import java.lang.ref.WeakReference;
 import java.text.DateFormat;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Calendar;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -102,8 +104,10 @@ public class SettingsActivity extends BaseActivity {
 
     private static final int TAB_PERSONALIZE = 1;
     private static final int SECTION_WALLPAPER = 1;
+    private static final int SECTION_SEASONAL = 2;
 
-    private static final int[] THEME_MODES = {ThemeManager.MODE_LIGHT, ThemeManager.MODE_AMOLED,
+    private static final int[] THEME_MODES = {ThemeManager.MODE_LIGHT, ThemeManager.MODE_DARK,
+            ThemeManager.MODE_SCHEDULE, ThemeManager.MODE_SUN, ThemeManager.MODE_AMOLED,
             ThemeManager.MODE_FOLLOW_SYSTEM};
     private static final String[] BASE_MODES = {UiSettings.BASE_NONE, UiSettings.BASE_THEME, UiSettings.BASE_COLOR};
 
@@ -142,6 +146,8 @@ public class SettingsActivity extends BaseActivity {
     private boolean editDark;
     private LinearLayout presetGrid;
     private LinearLayout moreGrid;
+    private SwitchMaterial wallpaperAccentToggle;
+    private boolean updatingWallpaperAccentToggle;
 
     private ImageView bgImagePreview;
     private TextView bgImageStatus;
@@ -223,8 +229,11 @@ public class SettingsActivity extends BaseActivity {
         wallpaperColorPermissionLauncher = registerForActivityResult(
                 new ActivityResultContracts.RequestPermission(),
                 granted -> {
-                    if (granted) {
-                        applyWallpaperAccentColor();
+                    if (isFinishing() || isDestroyed()) return;
+                    if (granted && personalizationManager.setWallpaperAccentEnabled(true)) {
+                        syncWallpaperAccentToggle(true);
+                        Toast.makeText(this, R.string.wallpaper_color_applied, Toast.LENGTH_SHORT).show();
+                        recreate();
                     } else {
                         Toast.makeText(this, R.string.wallpaper_color_failed, Toast.LENGTH_LONG).show();
                     }
@@ -237,6 +246,7 @@ public class SettingsActivity extends BaseActivity {
         pkgSettingsSection = new SettingsCard(this, findViewById(R.id.pkg_settings_card));
         setupThemeSection();
         setupWallpaperSection();
+        setupSeasonalSection();
         setupUpdatesSection();
         setupAboutSection();
 
@@ -301,16 +311,43 @@ public class SettingsActivity extends BaseActivity {
                 findViewById(R.id.section_about)};
 
         personalizeTabs = findViewById(R.id.personalize_tabs);
-        personalizeTabs.setItems(
-                getString(R.string.settings_ui_section_theme),
-                getString(R.string.settings_ui_section_wallpaper));
-        personalizeGroups = new View[]{
-                findViewById(R.id.personalize_theme_group),
-                findViewById(R.id.personalize_wallpaper_group)};
+        updatePersonalizeSections(PersonalizationManager.isSnowfallSeason(LocalDate.now()));
         personalizeTabs.setOnSegmentSelectedListener(index -> {
             selectPersonalizeSection(index);
             scrollView.scrollTo(0, 0);
         });
+    }
+
+    private void updatePersonalizeSections(boolean inSeason) {
+        String theme = getString(R.string.settings_ui_section_theme);
+        String wallpaper = getString(R.string.settings_ui_section_wallpaper);
+        View themeGroup = findViewById(R.id.personalize_theme_group);
+        View wallpaperGroup = findViewById(R.id.personalize_wallpaper_group);
+        View seasonalGroup = findViewById(R.id.personalize_seasonal_group);
+        if (inSeason) {
+            personalizeTabs.setItems(theme, wallpaper, getString(R.string.settings_ui_section_seasonal));
+            personalizeGroups = new View[]{themeGroup, wallpaperGroup, seasonalGroup};
+        } else {
+            personalizeTabs.setItems(theme, wallpaper);
+            personalizeGroups = new View[]{themeGroup, wallpaperGroup};
+            seasonalGroup.setVisibility(View.GONE);
+        }
+    }
+
+    private void setupSeasonalSection() {
+        SwitchMaterial snowfall = findViewById(R.id.switch_seasonal_snowfall);
+        snowfall.setChecked(personalizationManager.isSnowfallEnabled());
+        snowfall.setOnCheckedChangeListener((button, checked) -> {
+            personalizationManager.setSnowfallEnabled(checked);
+            refreshSeasonalSnowfall();
+        });
+    }
+
+    @Override
+    protected void onSnowfallSeasonChanged(boolean inSeason) {
+        if (personalizeGroups == null || inSeason == (personalizeGroups.length > SECTION_SEASONAL)) return;
+        updatePersonalizeSections(inSeason);
+        selectPersonalizeSection(personalizeSectionIndex);
     }
 
     private static int migrateTabIndex(int index) {
@@ -495,11 +532,15 @@ public class SettingsActivity extends BaseActivity {
                 getString(R.string.arabic),
                 getString(R.string.bangla),
                 getString(R.string.chinese),
+                getString(R.string.chinese_traditional),
                 getString(R.string.french),
+                getString(R.string.german),
                 getString(R.string.hindi),
                 getString(R.string.indonesian),
+                getString(R.string.italian),
                 getString(R.string.japanese),
                 getString(R.string.korean),
+                getString(R.string.polish),
                 getString(R.string.portuguese),
                 getString(R.string.russian),
                 getString(R.string.spanish),
@@ -507,16 +548,10 @@ public class SettingsActivity extends BaseActivity {
                 getString(R.string.turkish),
                 getString(R.string.vietnamese)
         };
-        String[] languageCodes = {"en", "ar", "bn", "zh-CN", "fr", "hi", "id", "ja", "ko", "pt", "ru", "es", "th", "tr", "vi"};
+        String[] languageCodes = {"en", "ar", "bn", "zh-CN", "zh-TW", "fr", "de", "hi", "id", "it", "ja", "ko", "pl", "pt",
+                "ru", "es", "th", "tr", "vi"};
 
-        String currentCode = Locale.forLanguageTag(languageManager.getCurrentLanguage()).getLanguage();
-        int defaultIdx = 0;
-        for (int i = 0; i < languageCodes.length; i++) {
-            if (Locale.forLanguageTag(languageCodes[i]).getLanguage().equals(currentCode)) {
-                defaultIdx = i;
-                break;
-            }
-        }
+        int defaultIdx = LanguageManager.optionIndex(languageCodes, languageManager.getCurrentLanguage());
 
         TextView languageCurrent = findViewById(R.id.language_current);
         languageCurrent.setText(languageOptions[defaultIdx]);
@@ -560,6 +595,10 @@ public class SettingsActivity extends BaseActivity {
         SwitchMaterial switchForegroundService = findViewById(R.id.switch_foreground_service);
         switchForegroundService.setChecked(fs.isForegroundServiceEnabled());
         switchForegroundService.setOnCheckedChangeListener((btn, checked) -> fs.setForegroundServiceEnabled(checked));
+
+        SwitchMaterial switchLowerTouchLatency = findViewById(R.id.switch_lower_touch_latency);
+        switchLowerTouchLatency.setChecked(fs.isLowerTouchLatencyEnabled());
+        switchLowerTouchLatency.setOnCheckedChangeListener((btn, checked) -> fs.setLowerTouchLatencyEnabled(checked));
 
         SwitchMaterial switchCrashUpload = findViewById(R.id.switch_crash_upload);
         switchCrashUpload.setChecked(fs.isCrashUploadEnabled());
@@ -694,7 +733,10 @@ public class SettingsActivity extends BaseActivity {
         themeModeTabs = findViewById(R.id.theme_mode_tabs);
         themeModeTabs.setEqualWidth(false);
         themeModeTabs.addSegment(getString(R.string.settings_ui_mode_light), R.drawable.ic_sun);
-        themeModeTabs.addSegment(getString(R.string.theme_amoled), R.drawable.ic_moon);
+        themeModeTabs.addSegment(getString(R.string.settings_ui_mode_dark), R.drawable.ic_moon);
+        themeModeTabs.addSegment(getString(R.string.settings_ui_mode_schedule), R.drawable.ic_ui_schedule);
+        themeModeTabs.addSegment(getString(R.string.settings_ui_mode_sun), R.drawable.ic_ui_sunrise);
+        themeModeTabs.addSegment(getString(R.string.theme_amoled), R.drawable.ic_moon_filled);
         themeModeTabs.addSegment(getString(R.string.settings_ui_mode_system), R.drawable.ic_ui_monitor);
         int mode = themeManager.getCurrentMode();
         themeModeTabs.setSelectedIndex(themeModeIndex(mode), false);
@@ -703,6 +745,15 @@ public class SettingsActivity extends BaseActivity {
             themeManager.setThemeMode(THEME_MODES[index]);
         });
         updateThemeModePanel(mode);
+
+        findViewById(R.id.theme_schedule_start).setOnClickListener(v -> pickScheduleTime(true));
+        findViewById(R.id.theme_schedule_end).setOnClickListener(v -> pickScheduleTime(false));
+        findViewById(R.id.theme_sun_refresh).setOnClickListener(v -> {
+            updateThemeModePanel(themeManager.getCurrentMode());
+            if (themeManager.refreshScheduledMode()) recreate();
+        });
+        UiKit.tintIconChip(findViewById(R.id.theme_sunrise_chip), findViewById(R.id.theme_sunrise_icon), UiKit.AMBER);
+        UiKit.tintIconChip(findViewById(R.id.theme_sunset_chip), findViewById(R.id.theme_sunset_icon), UiKit.INDIGO);
 
         SegmentedControl editTabs = findViewById(R.id.edit_mode_tabs);
         editTabs.setEqualWidth(false);
@@ -755,6 +806,13 @@ public class SettingsActivity extends BaseActivity {
             }
         });
 
+        wallpaperAccentToggle = findViewById(R.id.switch_use_wallpaper_color);
+        wallpaperAccentToggle.setChecked(personalizationManager.isWallpaperAccentEnabled());
+        wallpaperAccentToggle.setOnCheckedChangeListener((button, checked) -> {
+            if (updatingWallpaperAccentToggle) return;
+            onWallpaperAccentToggleChanged(checked);
+        });
+
         refreshEditMode();
     }
 
@@ -769,15 +827,49 @@ public class SettingsActivity extends BaseActivity {
         View schedule = findViewById(R.id.theme_schedule_box);
         View sun = findViewById(R.id.theme_sun_box);
         boolean showAmoled = mode == ThemeManager.MODE_AMOLED;
+        boolean showSchedule = mode == ThemeManager.MODE_SCHEDULE;
+        boolean showSun = mode == ThemeManager.MODE_SUN;
         boolean showSystem = mode == ThemeManager.MODE_FOLLOW_SYSTEM;
-        panel.setVisibility(showAmoled || showSystem ? View.VISIBLE : View.GONE);
-        schedule.setVisibility(View.GONE);
-        sun.setVisibility(View.GONE);
+        panel.setVisibility(showAmoled || showSchedule || showSun || showSystem ? View.VISIBLE : View.GONE);
+        schedule.setVisibility(showSchedule ? View.VISIBLE : View.GONE);
+        sun.setVisibility(showSun ? View.VISIBLE : View.GONE);
         if (showAmoled) {
             desc.setText(R.string.theme_amoled_desc);
+        } else if (showSchedule) {
+            desc.setText(R.string.settings_ui_schedule_desc);
+            ((TextView) findViewById(R.id.theme_schedule_start)).setText(formatClock(themeManager.getScheduleStart()));
+            ((TextView) findViewById(R.id.theme_schedule_end)).setText(formatClock(themeManager.getScheduleEnd()));
+        } else if (showSun) {
+            desc.setText(R.string.settings_ui_sun_desc);
+            String[] times = ThemeManager.getSunTimes();
+            ((TextView) findViewById(R.id.theme_sunrise_time)).setText(formatClock(times[0]));
+            ((TextView) findViewById(R.id.theme_sunset_time)).setText(formatClock(times[1]));
         } else if (showSystem) {
             desc.setText(R.string.settings_ui_mode_system_desc);
         }
+    }
+
+    private String formatClock(String hhmm) {
+        int minutes = ThemeManager.parseMinutes(hhmm);
+        if (minutes < 0) return hhmm;
+        Calendar c = Calendar.getInstance();
+        c.set(Calendar.HOUR_OF_DAY, minutes / 60);
+        c.set(Calendar.MINUTE, minutes % 60);
+        return android.text.format.DateFormat.getTimeFormat(this).format(c.getTime());
+    }
+
+    private void pickScheduleTime(boolean start) {
+        String current = start ? themeManager.getScheduleStart() : themeManager.getScheduleEnd();
+        int minutes = ThemeManager.parseMinutes(current);
+        if (minutes < 0) minutes = start ? 20 * 60 : 7 * 60;
+        new TimePickerDialog(this, (view, hour, minute) -> {
+            String value = String.format(Locale.ROOT, "%02d:%02d", hour, minute);
+            boolean wasDark = PersonalizationManager.isDarkActive(this);
+            if (start) themeManager.setSchedule(value, themeManager.getScheduleEnd());
+            else themeManager.setSchedule(themeManager.getScheduleStart(), value);
+            updateThemeModePanel(themeManager.getCurrentMode());
+            if (wasDark != PersonalizationManager.isDarkActive(this)) recreate();
+        }, minutes / 60, minutes % 60, android.text.format.DateFormat.is24HourFormat(this)).show();
     }
 
     private void refreshEditMode() {
@@ -792,8 +884,10 @@ public class SettingsActivity extends BaseActivity {
 
     private void rebuildSwatches() {
         if (presetGrid == null) return;
-        int selected = personalizationManager.getAccentColor(editDark) | 0xFF000000;
-        boolean custom = !contains(PersonalizationManager.PRESET_COLORS, selected)
+        boolean wallpaper = personalizationManager.isWallpaperAccentEnabled();
+        int selected = wallpaper ? 0 : personalizationManager.getAccentColor(editDark) | 0xFF000000;
+        boolean custom = !wallpaper
+                && !contains(PersonalizationManager.PRESET_COLORS, selected)
                 && !contains(PersonalizationManager.MORE_COLORS, selected);
         fillSwatchGrid(presetGrid, PersonalizationManager.PRESET_COLORS, false, selected, custom);
         fillSwatchGrid(moreGrid, PersonalizationManager.MORE_COLORS, true, selected, custom);
@@ -809,7 +903,7 @@ public class SettingsActivity extends BaseActivity {
         if (available <= 0) return;
         grid.removeAllViews();
         int perRow = Math.max(1, available / dp(40));
-        int total = colors.length + (withCustom ? 2 : 0);
+        int total = colors.length + (withCustom ? 1 : 0);
         LinearLayout row = null;
         for (int i = 0; i < total; i++) {
             if (i % perRow == 0) {
@@ -821,8 +915,6 @@ public class SettingsActivity extends BaseActivity {
             View cell;
             if (i < colors.length) {
                 cell = makeSwatch(colors[i] | 0xFF000000, (colors[i] | 0xFF000000) == selected);
-            } else if (i == total - 1) {
-                cell = makeWallpaperSwatch();
             } else {
                 cell = makeCustomSwatch(selected, custom);
             }
@@ -846,15 +938,6 @@ public class SettingsActivity extends BaseActivity {
                 custom ? ThemePalette.onAccent(selected) : getColor(R.color.text_secondary)));
         cell.setContentDescription(getString(R.string.settings_ui_custom_color));
         cell.setOnClickListener(v -> showCustomColorDialog(custom ? selected : UiKit.accent(this)));
-        DynamicAnim.applyPressScale(cell);
-        return cell;
-    }
-
-    private View makeWallpaperSwatch() {
-        FrameLayout cell = swatchCell(getColor(R.color.ui_default), false);
-        cell.addView(swatchIcon(R.drawable.ic_ui_image, getColor(R.color.text_secondary)));
-        cell.setContentDescription(getString(R.string.wallpaper_color_from_wallpaper));
-        cell.setOnClickListener(v -> applyWallpaperAccentColor());
         DynamicAnim.applyPressScale(cell);
         return cell;
     }
@@ -889,7 +972,8 @@ public class SettingsActivity extends BaseActivity {
     }
 
     private void setAccent(int color) {
-        personalizationManager.setAccentColor(color);
+        personalizationManager.setAccentColor(editDark, color);
+        syncWallpaperAccentToggle(personalizationManager.isWallpaperAccentEnabled());
         if (editDark == isDark()) recreate();
         else {
             rebuildSwatches();
@@ -897,19 +981,28 @@ public class SettingsActivity extends BaseActivity {
         }
     }
 
-    private void applyWallpaperAccentColor() {
-        int color = WallpaperColorExtractor.extract(this);
-        if (color != 0) {
-            personalizationManager.setAccentColor(color);
-            if (editDark == isDark()) recreate();
-            else {
-                rebuildSwatches();
-                personalizationManager.applyAccentToView(findViewById(android.R.id.content), this);
-            }
-            Toast.makeText(this, R.string.wallpaper_color_applied, Toast.LENGTH_SHORT).show();
+    private void onWallpaperAccentToggleChanged(boolean enabled) {
+        if (!enabled) {
+            personalizationManager.setWallpaperAccentEnabled(false);
+            recreate();
             return;
         }
+        if (personalizationManager.setWallpaperAccentEnabled(true)) {
+            recreate();
+            return;
+        }
+        syncWallpaperAccentToggle(false);
+        showWallpaperAccentUnavailable();
+    }
 
+    private void syncWallpaperAccentToggle(boolean checked) {
+        if (wallpaperAccentToggle == null) return;
+        updatingWallpaperAccentToggle = true;
+        wallpaperAccentToggle.setChecked(checked);
+        updatingWallpaperAccentToggle = false;
+    }
+
+    private void showWallpaperAccentUnavailable() {
         boolean storageMissing = Build.VERSION.SDK_INT <= Build.VERSION_CODES.R
                 && ContextCompat.checkSelfPermission(this, Manifest.permission.READ_EXTERNAL_STORAGE)
                         != PackageManager.PERMISSION_GRANTED;
@@ -1535,6 +1628,11 @@ public class SettingsActivity extends BaseActivity {
         }
 
         findViewById(R.id.btn_check_update).setOnClickListener(v -> handleUpdateButtonClick());
+        SwitchMaterial switchBetaUpdates = findViewById(R.id.switch_beta_updates);
+        if (switchBetaUpdates != null) {
+            switchBetaUpdates.setChecked(FeatureSettings.getInstance().isBetaUpdatesEnabled());
+            switchBetaUpdates.setOnCheckedChangeListener((btn, checked) -> FeatureSettings.getInstance().setBetaUpdatesEnabled(checked));
+        }
 
         preloaderSigsLastUpdateText = findViewById(R.id.preloader_sigs_last_update);
         preloaderSigsUpdateButton = findViewById(R.id.btn_update_preloader_sigs);
@@ -1634,13 +1732,15 @@ public class SettingsActivity extends BaseActivity {
             preloaderSigsUpdateButton.setText(R.string.preloader_sigs_update);
             refreshPreloaderSigsLastUpdateUi();
 
-            if (result.success) {
-                Toast.makeText(this, R.string.preloader_sigs_update_success, Toast.LENGTH_SHORT).show();
-            } else {
+            if (!result.success) {
                 String detail = result.message.isEmpty()
                         ? getString(R.string.unknown_error)
                         : result.message;
                 Toast.makeText(this, getString(R.string.preloader_sigs_update_failed, detail), Toast.LENGTH_LONG).show();
+            } else if (result.updated) {
+                Toast.makeText(this, R.string.preloader_sigs_update_success, Toast.LENGTH_SHORT).show();
+            } else {
+                Toast.makeText(this, R.string.preloader_sigs_already_current, Toast.LENGTH_SHORT).show();
             }
         });
     }

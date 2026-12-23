@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="options_editor_subtitle">Sửa options của Minecraft rồi lưu khi xong nha.</string>
+    <string name="options_editor_results">Đang hiện %1$d/%2$d option</string>
+    <string name="options_editor_value_for">Giá trị của %1$s</string>
+    <string name="options_editor_saving">Đang lưu thay đổi…</string>
+    <string name="options_editor_save_close">Lưu và đóng</string>
+    <string name="options_category_all">Mọi mục</string>
+    <string name="options_category_graphics">Đồ họa</string>
+    <string name="options_category_audio">Âm thanh</string>
+    <string name="options_category_controls">Điều khiển</string>
+    <string name="options_category_interface">Giao diện</string>
+    <string name="options_category_game">Lối chơi</string>
+    <string name="options_category_developer">Nhà phát triển</string>
+    <string name="options_category_multiplayer">Nhiều người chơi</string>
+    <string name="options_category_vr">Thực tế ảo</string>
+    <string name="options_category_other">Khác</string>
+    <string name="splash_tagline">Minecraft, quẩy thêm n mét nữa.</string>
+    <string name="splash_opening">Đang mở launcher…</string>
+    <string name="splash_version">v%1$s</string>
+</resources>

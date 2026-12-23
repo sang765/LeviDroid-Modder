@@ -288,19 +288,33 @@ public final class InstalledPackages {
         if (version == null || folder == null || folder.trim().isEmpty()) {
             return new RemoveResult(PackageService.ERR_TARGET_NOT_FOUND, null, null, "", null);
         }
-        InstalledPackages ws;
-        try {
-            ws = of(version);
-        } catch (PackageService.Failure e) {
-            return new RemoveResult(PackageService.ERR_PKG_WORKSPACE_INVALID, null, null, e.getMessage(), null);
+        if (version.modsDir == null || folder.contains("/") || folder.contains("\\") || folder.equals(".") || folder.equals("..")) {
+            return new RemoveResult(PackageService.ERR_TARGET_NOT_FOUND, null, null, folder, null);
         }
-        Pkg owner = ws.ownerOf(folder);
-        if (owner == null) {
-            if (PackageService.get().busyReason(ws.dir) != null) {
-                return new RemoveResult(PackageService.ERR_PKG_WORKSPACE_BUSY, null, null, folder, null);
+        PackageService service = PackageService.get();
+        File dir = service.workspaceDir(version);
+        InstalledPackages ws;
+        Pkg owner;
+        boolean direct = false;
+        boolean deleted = false;
+        try (PackageService.Held held = service.waitWorkspace(dir, c)) {
+            ws = read(dir);
+            owner = ws.ownerOf(folder);
+            if (owner == null || service.engine(dir).releaseLocalMod(folder, c, l)) {
+                direct = true;
+                c.check();
+                deleted = ModManager.deleteModFolder(version.modsDir, folder);
             }
-            return ModManager.forVersion(version).deleteMod(folder) ? new RemoveResult("", null, null, "", null)
-                    : new RemoveResult(PackageService.ERR_MOD_DELETE_FAILED, null, null, folder, null);
+        } catch (PackageService.Failure e) {
+            return new RemoveResult(e.code, null, null, e.getMessage(), null);
+        } catch (PackageException e) {
+            return new RemoveResult(PackageService.codeOf(e, PackageService.ERR_MOD_DELETE_FAILED), null, null, e.getMessage(), null);
+        } catch (IOException e) {
+            return new RemoveResult(PackageService.ERR_MOD_DELETE_FAILED, null, null, e.getMessage(), null);
+        }
+        if (direct) {
+            sync(dir);
+            return new RemoveResult(deleted ? "" : PackageService.ERR_MOD_DELETE_FAILED, null, null, folder, null);
         }
         String code = PackageService.get().uninstallById(c, l, version, owner.id, owner.identity);
         if (code.equals(PackageService.ERR_PACKAGE_REQUIRED_BY_DEPENDENTS) || code.equals(PackageService.ERR_PACKAGE_DEMOTED_TO_DEPENDENCY)) {
@@ -329,8 +343,9 @@ public final class InstalledPackages {
     // #region Load order
 
     /**
-     * current reordered so that every package's mod folders come after the folders of the packages it
-     * depends on (stable otherwise; dependency cycles have no order).
+     * The load order of mods ({@link ModManager#getMods}): current (the mod folders, by name) reordered so that every
+     * package's mod folders come after the folders of the packages it depends on (stable otherwise; dependency cycles
+     * have no order).
      */
     public static List<String> order(List<String> current, InstalledPackages ws) {
         List<String> out = new ArrayList<>();
@@ -375,28 +390,8 @@ public final class InstalledPackages {
         return out;
     }
 
-    /** Applies {@link #order} to the mod manager's list; true when it moved something. */
-    public static boolean applyLoadOrder(ModManager modManager, InstalledPackages ws) {
-        if (ws == null || ws.isEmpty()) return false;
-        synchronized (modManager) {
-            List<String> ids = new ArrayList<>();
-            Map<String, Mod> byId = new HashMap<>();
-            for (Mod m : modManager.getMods()) {
-                ids.add(m.getId());
-                byId.put(m.getId(), m);
-            }
-            List<String> ordered = order(ids, ws);
-            if (ordered.equals(ids)) return false;
-            List<Mod> reordered = new ArrayList<>();
-            for (String id : ordered) reordered.add(byId.get(id));
-            modManager.reorderMods(reordered);
-            PackageService.info("reordered mods after their dependencies: " + ordered);
-            return true;
-        }
-    }
-
     /** After an operation on dir: reloads the mod list of the instance the mod manager shows, in load order. */
-    static void sync(File dir) {
+    public static void sync(File dir) {
         try {
             ModManager modManager = ModManager.getInstance();
             GameVersion current = modManager.getCurrentVersion();
@@ -411,13 +406,6 @@ public final class InstalledPackages {
     public static void sync(ModManager modManager, GameVersion version) {
         synchronized (modManager) {
             if (modManager.getCurrentVersion() != version) return;
-            modManager.reloadMods();
-            File dir = version.modsDir.getParentFile();
-            try {
-                applyLoadOrder(modManager, read(dir));
-            } catch (PackageService.Failure e) {
-                PackageService.warn("cannot order the mods of " + dir + ": " + e.getMessage());
-            }
             modManager.refreshMods();
         }
     }

@@ -37,13 +37,17 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
     private OnModReorderListener onModReorderListener;
     private OnModClickListener onModClickListener;
     private OnModUninstallListener onModUninstallListener;
-    private ItemTouchHelper itemTouchHelper;
     private String currentVersionCode;
     private Map<String, String> updateVersions = Collections.emptyMap();
+    private ItemTouchHelper itemTouchHelper;
     private OnPkgUpdateClickListener onPkgUpdateClickListener;
     private Map<String, InstalledFragment.Model.Row> pkgRows = Collections.emptyMap();
-    /** False while the list is filtered or sorted: a reorder only makes sense on the full load order. */
     private boolean reorderEnabled = true;
+    /**
+     * Whether positions are the load order (dependencies first, then by name): false while the list is filtered or
+     * sorted. The load order is not edited by hand.
+     */
+    private boolean showLoadOrder = true;
 
 
     public interface OnModEnableChangeListener {
@@ -84,6 +88,16 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
         this.onModClickListener = listener;
     }
 
+    public void setReorderEnabled(boolean enabled) {
+        if (reorderEnabled == enabled) return;
+        reorderEnabled = enabled;
+        notifyDataSetChanged();
+    }
+
+    public boolean isReorderEnabled() {
+        return reorderEnabled;
+    }
+
     public void setUpdateVersions(Map<String, String> updates) {
         this.updateVersions = updates == null ? Collections.emptyMap() : updates;
         notifyDataSetChanged();
@@ -99,16 +113,6 @@ public class ModsAdapter extends RecyclerView.Adapter<ModsAdapter.ModViewHolder>
 
     public void setOnPkgUpdateClickListener(OnPkgUpdateClickListener listener) {
         this.onPkgUpdateClickListener = listener;
-    }
-
-    public void setReorderEnabled(boolean enabled) {
-        if (reorderEnabled == enabled) return;
-        reorderEnabled = enabled;
-        notifyDataSetChanged();
-    }
-
-    public boolean isReorderEnabled() {
-        return reorderEnabled;
     }
 
     /** Shows the package badge and update chip of the folders packages own (loaded asynchronously). */

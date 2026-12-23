@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="creator_notice_label">TRƯỚC KHI QUAY</string>
+    <string name="creator_notice_title">Quan trọng cho mấy ông bạn làm nội dung nè</string>
+    <string name="creator_notice_headline">Đừng dính page Download vào video YouTube nha!</string>
+    <string name="creator_notice_risk">Quay màn hình trang này hay bàn về việc đổi version Minecraft Bedrock trên Android có thể bị hiểu nhầm là tải trái phép — dù bạn tải hợp lệ qua Google Play. Có thể bay video hoặc dính Community Guidelines strike, dù không hề quay cảnh tải.</string>
+    <string name="creator_notice_ownership">Tài khoản Google nào không sở hữu Minecraft thì launcher không tài nào tải và cài cho bạn được đâu.</string>
+    <string name="creator_notice_source_text">LeviLauncher dùng tài khoản đã mua Minecraft để tải thẳng từ Google Play. Nguồn dưới đây chỉ rõ LeviLauncher tải qua Google Play API kiểu gì.</string>
+    <string name="creator_notice_source_link">Xem mã nguồn Play API</string>
+    <string name="creator_notice_remember">Đừng hiện lại nữa</string>
+    <string name="creator_notice_acknowledge">Ừa, hiểu rồi nha</string>
+</resources>

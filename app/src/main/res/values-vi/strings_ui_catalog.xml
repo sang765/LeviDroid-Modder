@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="catalog_cf_search_hint">Tìm tài nguyên…</string>
+    <string name="catalog_cf_search">Tìm</string>
+    <string name="catalog_cf_class">Phân loại</string>
+    <string name="catalog_cf_all_classes">Mọi phân loại</string>
+    <string name="catalog_cf_game_version">Version game</string>
+    <string name="catalog_cf_all_versions">Mọi version</string>
+    <string name="catalog_cf_sort">Sắp xếp theo</string>
+    <string name="catalog_cf_sort_popular">Hot nhất</string>
+    <string name="catalog_cf_sort_downloads">Tổng lượt tải</string>
+    <string name="catalog_cf_sort_updated">Cập nhật gần nhất</string>
+    <string name="catalog_cf_sort_name">Tên</string>
+    <string name="catalog_cf_downloads">%1$s lượt tải</string>
+    <string name="catalog_cf_no_results">Chả có tài nguyên nào khớp, ôi không.</string>
+    <string name="catalog_view">Xem</string>
+    <string name="catalog_instance_tag">Instance: %1$s</string>
+    <string name="catalog_retry">Thử lại</string>
+</resources>

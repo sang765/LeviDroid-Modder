@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="content_import_preparing">Đang chuẩn bị nhập vào Minecraft…</string>
+    <string name="content_import_failed">Chuẩn bị nhập thất bại: %1$s</string>
+    <string name="world_workspace_title">Trình sửa world</string>
+    <string name="world_workspace_map">Bản đồ</string>
+    <string name="world_workspace_nbt">NBT</string>
+    <string name="world_workspace_structures">Cấu trúc</string>
+    <string name="world_workspace_tools">Công cụ</string>
+    <string name="world_workspace_world_nbt">NBT của world</string>
+    <string name="world_workspace_player_nbt">NBT người chơi</string>
+    <string name="flat_game_survival">Sinh tồn</string>
+    <string name="flat_game_creative">Sáng tạo</string>
+    <string name="flat_game_adventure">Phiêu lưu</string>
+</resources>

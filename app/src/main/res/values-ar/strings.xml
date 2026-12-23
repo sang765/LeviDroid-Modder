@@ -105,6 +105,7 @@
     <string name="preloader_sigs_update">تحديث بيانات وقت التشغيل</string>
     <string name="preloader_sigs_updating">جارٍ التحديث…</string>
     <string name="preloader_sigs_update_success">تم تحديث بيانات وقت التشغيل</string>
+    <string name="preloader_sigs_already_current">بيانات وقت التشغيل محدَّثة بالفعل</string>
     <string name="preloader_sigs_update_failed">فشل تحديث بيانات وقت التشغيل: %1$s</string>
     <string name="preloader_sigs_no_remote_url">لم يُضبط رابط تحديث بيانات وقت التشغيل</string>
     <string name="dialog_title_no_version">لم يُحدد إصدار</string>
@@ -162,7 +163,12 @@
     <string name="toast_delete_failed">فشل الحذف: %1$s</string>
     <string name="error_delete_builtin_version">لا يمكن حذف الإصدار المدمج</string>
     <string name="invalid_mod_file">فشل</string>
-    <string name="invalid_mod_file_reason">يُسمح فقط بملفات .so أو حزم مودات .zip أو .levipack/.mcmod. الملف المحدد ليس حزمة استيراد مود أصلية صالحة.</string>
+    <string name="invalid_mod_file_reason">يُسمح فقط بملفات .so أو أرشيفات .zip أو مودات .levipack/.mcmod أو محتوى .mcpack/.mcaddon/.mcworld/.mctemplate أو ملفات الحزم lip.toml أو حزم المودات .mcmodpack. الملف المحدد ليس أيًا منها.</string>
+    <string name="import_pick_title">استيراد</string>
+    <string name="import_pick_files">ملفات</string>
+    <string name="import_pick_files_hint">مودات أو حزم أو إضافات أو عوالم أو حزم برمجية أو حزم مودات</string>
+    <string name="import_pick_folder">مجلد</string>
+    <string name="import_pick_folder_hint">مجلد يحتوي على مود أو حزمة أو عالم أو حزمة برمجية</string>
     <string name="invalid_zip_mod_package_title">حزمة مود ZIP غير صالحة</string>
     <string name="invalid_zip_mod_package_message">يجب أن تحتوي حزمة مود ZIP على manifest.json وملف .so.</string>
     <string name="invalid_mcmod_package_title">حزمة .mcmod غير صالحة</string>
@@ -367,6 +373,7 @@
         <item quantity="many">عدد الطبقات: %1$d • من الأسفل إلى الأعلى</item>
         <item quantity="other">عدد الطبقات: %1$d • من الأسفل إلى الأعلى</item>
     </plurals>
+    <!-- Play Store Validation -->
     <string name="minecraft_not_installed_title">Minecraft غير مثبتة</string>
     <string name="minecraft_not_installed_message">Minecraft غير مثبتة على جهازك. ثبّتها من Google Play Store لاستخدام هذا المشغل.</string>
     <string name="install_minecraft">تثبيت Minecraft</string>
@@ -1033,4 +1040,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">تم حفظ لقطة الشاشة</string>
     <string name="backup_select_downloads">اختر مجلد Downloads لحفظ النسخ الاحتياطية في Downloads/LeviLauncher/Backups.</string>
+    <string name="beta_updates">تلقي التحديثات التجريبية</string>
+    <string name="beta_updates_desc">فعّل لتلقي تحديثات الإصدارات التمهيدية</string>
 </resources>

@@ -39,18 +39,22 @@ public final class ChangelogManager {
     private ChangelogManager() {
     }
 
-    public static void showIfNeeded(Activity activity, Runnable onComplete) {
+    public static CustomAlertDialog showIfNeeded(Activity activity, Runnable onComplete) {
+        if (activity.isFinishing() || activity.isDestroyed()) {
+            run(onComplete);
+            return null;
+        }
         long currentVersionCode = getCurrentVersionCode(activity);
         if (!shouldShow(activity, currentVersionCode)) {
             run(onComplete);
-            return;
+            return null;
         }
 
         Changelog changelog = load(activity);
         if (changelog == null || changelog.sections == null || changelog.sections.isEmpty()) {
             markSeen(activity, currentVersionCode);
             run(onComplete);
-            return;
+            return null;
         }
 
         View content = LayoutInflater.from(activity).inflate(R.layout.dialog_changelog_content, null, false);
@@ -85,6 +89,7 @@ public final class ChangelogManager {
         dialog.setCanceledOnTouchOutside(false);
         dialog.show();
         setupTranslateButton(activity, content, translatable);
+        return dialog;
     }
 
     private static void setupTranslateButton(Activity activity, View content, List<TextView> translatable) {

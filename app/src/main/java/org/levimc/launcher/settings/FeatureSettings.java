@@ -12,9 +12,11 @@ public class FeatureSettings {
     private boolean appLevelLoggingEnabled = false;
     private boolean foregroundServiceEnabled = false;
     private boolean discordRpcEnabled = false;
+    private boolean lowerTouchLatencyEnabled = false;
     private Boolean crashUploadEnabled = true;
     private boolean discordRichPresenceEnabled = true;
     private String pkgMirrorMode;
+    private boolean betaUpdatesEnabled = false;
     private Boolean pkgRunScripts = true;
 
     public enum StorageType {
@@ -64,6 +66,9 @@ public class FeatureSettings {
     public boolean isDiscordRpcEnabled() { return discordRpcEnabled; }
     public void setDiscordRpcEnabled(boolean enabled) { this.discordRpcEnabled = enabled; autoSave(); }
 
+    public boolean isLowerTouchLatencyEnabled() { return lowerTouchLatencyEnabled; }
+    public void setLowerTouchLatencyEnabled(boolean enabled) { this.lowerTouchLatencyEnabled = enabled; autoSave(); }
+
     public boolean isCrashUploadEnabled() { return crashUploadEnabled == null || crashUploadEnabled; }
     public void setCrashUploadEnabled(boolean enabled) { this.crashUploadEnabled = enabled; autoSave(); }
 
@@ -72,6 +77,9 @@ public class FeatureSettings {
 
     public String getPkgMirrorMode() { return pkgMirrorMode; }
     public void setPkgMirrorMode(String mode) { this.pkgMirrorMode = mode; autoSave(); }
+
+    public boolean isBetaUpdatesEnabled() { return betaUpdatesEnabled; }
+    public void setBetaUpdatesEnabled(boolean enabled) { this.betaUpdatesEnabled = enabled; autoSave(); }
 
     public boolean isPkgRunScripts() { return pkgRunScripts == null || pkgRunScripts; }
     public void setPkgRunScripts(boolean enabled) { this.pkgRunScripts = enabled; autoSave(); }

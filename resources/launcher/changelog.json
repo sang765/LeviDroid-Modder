@@ -1,35 +1,14 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.2-modder.3",
-  "summary": "Two rough edges smoothed out: the update screens no longer let the camera notch clip their content, and Settings now says so when Discord Rich Presence needs a re-login instead of quietly dropping the session.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.9",
+  "summary": "The wallpaper accent option is now an on/off switch that follows your wallpaper automatically and turns itself off when you pick another color.",
   "sections": [
     {
-      "title": "Update screen",
+      "title": "Wallpaper accent switch",
       "items": [
         {
-          "text": "The update prompt and the update details screen keep their content clear of the camera notch in landscape, instead of letting the left card sit under it.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/bb01fd587dc58a924115803c5be47f8b27f2c2a1"
-        }
-      ]
-    },
-    {
-      "title": "Settings",
-      "items": [
-        {
-          "text": "When the Discord session can no longer be refreshed, Settings shows a warning under the Rich Presence toggle with a \"Log in again\" button, instead of leaving you with a toggle that silently does nothing.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/ff03dcb04a7d3b582971c762296ae25d753188ce"
-        },
-        {
-          "text": "A dropped Discord connection because of a flaky network reconnects on its own and does not ask you to log in again; only an expired or revoked session does.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/commit/ff03dcb04a7d3b582971c762296ae25d753188ce"
-        }
-      ]
-    },
-    {
-      "title": "Modder",
-      "items": [
-        {
-          "text": "The fork keeps its own theme system, its Vietnamese and Indonesian locale wording, and the background service policy tuned for MIUI devices."
+          "text": "The theme color settings replace the wallpaper color swatch with a \"Use wallpaper color\" switch. When enabled, the accent color is derived from the system wallpaper and refreshes automatically whenever the wallpaper changes, with the color extraction running on a background thread so the UI never blocks. Selecting any palette or custom color turns the switch off and keeps the current wallpaper accent as the saved light and dark colors. On Android 11 and below, enabling the switch still asks for Storage access when the wallpaper cannot be read.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/160"
         }
       ]
     }

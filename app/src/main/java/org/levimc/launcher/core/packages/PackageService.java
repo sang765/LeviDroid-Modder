@@ -195,10 +195,15 @@ public final class PackageService {
     }
 
     public PackageEngine engine(File workspace) {
-        // Completes a bare proxy saved by an earlier version before the engine reads config.toml.
+        return engine(workspace, InstanceContent.versionAt(context, workspace));
+    }
+
+    private PackageEngine engine(File workspace, GameVersion instance) {
         configuredGithubProxy();
+        String game = instance == null || instance.versionCode == null ? null : instance.versionCode.trim();
         return new PackageEngine(workspace, config(), http(), rid(), mirrorEnabled() ? DEFAULT_GITHUB_PROXY : null,
-                InstanceContent.layout(context, workspace));
+                InstanceContent.layout(context, workspace, instance), game)
+                .curseForge(org.levimc.launcher.core.curseforge.CurseForgeClient.packageReader());
     }
 
     /** The GitHub proxy operations use: config.toml's, else the mirror default when mirroring; null for none. */
@@ -259,17 +264,46 @@ public final class PackageService {
     }
 
     public static boolean mirrorEnabled() {
-        return mirrorEnabled(mirrorMode(), Locale.getDefault(), TimeZone.getDefault().getID());
+        return mirrorEnabled(mirrorMode(), Arrays.asList(Locale.getDefault(Locale.Category.DISPLAY),
+                Locale.getDefault(Locale.Category.FORMAT)), TimeZone.getDefault().getID());
     }
 
-    /** Auto mirrors for users in mainland China (time zone or locale). */
+    /** {@link #mirrorEnabled(MirrorMode, List, String)} with one locale. */
     public static boolean mirrorEnabled(MirrorMode mode, Locale locale, String timeZone) {
+        return mirrorEnabled(mode, Collections.singletonList(locale), timeZone);
+    }
+
+    /** Time zones of mainland China (config.toml(5), "Region"); "China Standard Time" is a Windows id, not read here. */
+    private static final List<String> MAINLAND_CHINA_TIME_ZONES =
+            Arrays.asList("asia/shanghai", "asia/chongqing", "asia/chungking", "asia/harbin", "asia/urumqi", "prc");
+
+    /** Auto mirrors when the user is in mainland China, by lip's rule (config.toml(5), "Region"). */
+    public static boolean mirrorEnabled(MirrorMode mode, List<Locale> locales, String timeZone) {
         if (mode != MirrorMode.AUTO) return mode == MirrorMode.ON;
-        if (Arrays.asList("Asia/Shanghai", "Asia/Chongqing", "Asia/Chungking", "Asia/Harbin", "Asia/Urumqi", "PRC").contains(timeZone)) {
-            return true;
+        return inMainlandChina(locales, timeZone);
+    }
+
+    /**
+     * lip's region rule: the time zone is one of mainland China's (ASCII case-insensitively), or a locale has a
+     * subtag after its first that is CN, or is the single subtag zh.
+     */
+    public static boolean inMainlandChina(List<Locale> locales, String timeZone) {
+        if (timeZone != null && MAINLAND_CHINA_TIME_ZONES.contains(timeZone.trim().toLowerCase(Locale.ROOT))) return true;
+        if (locales == null) return false;
+        for (Locale l : locales) {
+            if (l != null && localeSaysMainlandChina(l.toLanguageTag())) return true;
         }
-        return locale != null && ("CN".equalsIgnoreCase(locale.getCountry())
-                || "zh".equalsIgnoreCase(locale.getLanguage()) && locale.getCountry().isEmpty() && locale.getScript().isEmpty());
+        return false;
+    }
+
+    /** Whether a locale name (such as zh-CN, zh_CN.UTF-8 or zh) says mainland China by lip's rule. */
+    public static boolean localeSaysMainlandChina(String locale) {
+        if (locale == null) return false;
+        String name = locale.trim().split("[.@]", 2)[0];
+        String[] subtags = name.split("[-_]", -1);
+        if (subtags.length == 1) return subtags[0].equalsIgnoreCase("zh");
+        for (int i = 1; i < subtags.length; i++) if (subtags[i].equalsIgnoreCase("CN")) return true;
+        return false;
     }
 
     /** "" or ERR_PKG_INVALID_GITHUB_PROXY / ERR_WRITE_FILE; blank resets to the default. */
@@ -313,7 +347,7 @@ public final class PackageService {
         }
     }
 
-    Resolved resolveState(GameVersion version) throws Failure {
+    public File requireWorkspace(GameVersion version) throws Failure {
         if (version == null) throw new Failure(ERR_TARGET_NOT_FOUND, "no instance", null);
         File dir;
         try {
@@ -321,10 +355,20 @@ public final class PackageService {
         } catch (RuntimeException e) {
             throw new Failure(ERR_ACCESS_VERSIONS_DIR, e.getMessage(), e);
         }
-        if (!dir.isDirectory()) throw new Failure(ERR_TARGET_NOT_FOUND, dir.toString(), null);
+        if (!dir.isDirectory()) {
+            if (context == null || !version.isInstalled || !isInstalledPackage(version.packageName)
+                    || !dir.mkdirs() && !dir.isDirectory()) {
+                throw new Failure(ERR_TARGET_NOT_FOUND, dir.toString(), null);
+            }
+        }
+        return dir;
+    }
+
+    Resolved resolveState(GameVersion version) throws Failure {
+        File dir = requireWorkspace(version);
         PackageEngine.State s;
         try {
-            s = engine(dir).state();
+            s = new PackageEngine(dir, null, null, rid(), null).state();
         } catch (PackageException e) {
             throw new Failure(codeOf(e, ERR_PKG_WORKSPACE_INVALID), message(e), e);
         }
@@ -336,6 +380,16 @@ public final class PackageService {
         return new Resolved(dir, s);
     }
 
+    private boolean isInstalledPackage(String name) {
+        if (name == null || name.isEmpty()) return false;
+        try {
+            context.getPackageManager().getPackageInfo(name, 0);
+            return true;
+        } catch (android.content.pm.PackageManager.NameNotFoundException e) {
+            return false;
+        }
+    }
+
     private Semaphore lockOf(File dir) {
         String key;
         try {
@@ -343,7 +397,7 @@ public final class PackageService {
         } catch (IOException e) {
             key = dir.getAbsolutePath();
         }
-        return locks.computeIfAbsent(key, k -> new Semaphore(1));
+        return locks.computeIfAbsent(key, k -> new Semaphore(1, true));
     }
 
     /** Whether an operation holds dir (launch, backup and delete guards). */
@@ -371,6 +425,10 @@ public final class PackageService {
     public Held tryLock(File dir) {
         Semaphore lock = lockOf(dir);
         if (!lock.tryAcquire()) return null;
+        return held(lock);
+    }
+
+    private Held held(Semaphore lock) {
         AtomicInteger once = new AtomicInteger();
         return () -> {
             if (once.getAndIncrement() == 0) lock.release();
@@ -384,13 +442,46 @@ public final class PackageService {
     public Held lockWorkspace(File dir) throws IOException {
         Held held = tryLock(dir);
         if (held == null) throw new IOException(context.getString(org.levimc.launcher.R.string.pkg_err_workspace_busy));
+        return recoverHeld(dir, held, new Cancel());
+    }
+
+    public Held waitWorkspace(File dir, Cancel cancel) throws IOException, PackageException {
+        Semaphore lock = lockOf(dir);
+        acquire(ms -> lock.tryAcquire(ms, TimeUnit.MILLISECONDS), cancel);
+        return recoverHeld(dir, held(lock), cancel);
+    }
+
+    public Held lockWorkspaceForLaunch(File dir, GameVersion version) throws IOException {
+        Semaphore lock = lockOf(dir);
         try {
-            if (PackageEngine.hasJournal(dir)) engine(dir).recover(new Cancel(), logListener());
-        } catch (PackageException e) {
-            held.close();
-            throw new IOException(context.getString(org.levimc.launcher.R.string.pkg_err_recover_failed, e.getMessage()), e);
+            long seconds = android.os.Looper.myLooper() == android.os.Looper.getMainLooper() ? 0 : 15;
+            if (!lock.tryAcquire(seconds, TimeUnit.SECONDS)) {
+                throw new IOException(context.getString(org.levimc.launcher.R.string.pkg_err_workspace_busy));
+            }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new IOException(e);
         }
-        return held;
+        return recoverHeld(dir, held(lock), new Cancel(), version);
+    }
+
+    private Held recoverHeld(File dir, Held held, Cancel cancel) throws IOException {
+        return recoverHeld(dir, held, cancel, null);
+    }
+
+    private Held recoverHeld(File dir, Held held, Cancel cancel, GameVersion version) throws IOException {
+        boolean success = false;
+        try {
+            if (PackageEngine.hasJournal(dir)) {
+                (version == null ? engine(dir) : engine(dir, version)).recover(cancel, logListener());
+            }
+            success = true;
+            return held;
+        } catch (PackageException e) {
+            throw new IOException(context.getString(org.levimc.launcher.R.string.pkg_err_recover_failed, e.getMessage()), e);
+        } finally {
+            if (!success) held.close();
+        }
     }
 
     private interface TryAcquire {
@@ -416,8 +507,7 @@ public final class PackageService {
     }
 
     /** Runs op; after it succeeded, the mod list of the instance follows (failed operations change nothing). */
-    private <T> T locked(File dir, Cancel cancel, Op<T> op) throws PackageException {
-        boolean existed = dir.isDirectory();
+    private <T> T locked(File dir, GameVersion version, Cancel cancel, Op<T> op) throws PackageException {
         PowerManager.WakeLock wake = wakeLock();
         Semaphore lock = lockOf(dir);
         try {
@@ -426,10 +516,10 @@ public final class PackageService {
             try {
                 acquire(ms -> cacheLock.readLock().tryLock(ms, TimeUnit.MILLISECONDS), cancel);
                 try {
-                    if (existed && !dir.isDirectory()) {
+                    if (!dir.isDirectory()) {
                         throw new PackageException(PackageException.Kind.IO, "the instance " + dir + " was removed");
                     }
-                    result = op.run(engine(dir));
+                    result = op.run(engine(dir, version));
                 } finally {
                     cacheLock.readLock().unlock();
                 }
@@ -617,6 +707,11 @@ public final class PackageService {
      * and falls back to the default variant when that has no package for this device.
      */
     public String installPackage(Cancel c, Listener l, GameVersion version, String identifier, String packageVersion) {
+        return installPackage(c, l, version, identifier, packageVersion, false);
+    }
+
+    public String installPackage(Cancel c, Listener l, GameVersion version, String identifier, String packageVersion,
+                                 boolean lipManifest) {
         Request r = Request.parse(identifier);
         if (r == null) return ERR_PACKAGE_INVALID_IDENTIFIER;
         String v = packageVersion == null ? "" : packageVersion.trim();
@@ -630,29 +725,34 @@ public final class PackageService {
         File dir = w.dir;
         PackageEngine.Installed installed = find(w.state, r.packageId);
         if (installed != null && (r.variant.isEmpty() || LegacyVariants.same(installed.variant, r.variant))) {
-            return installOrUpdate(c, l, dir, installed.identity + "@" + v, installed.explicit, ERR_PACKAGE_INSTALL_FAILED);
+            return installOrUpdate(c, l, dir, version, installed.identity + "@" + v, installed.explicit, ERR_PACKAGE_INSTALL_FAILED);
         }
-        String code = installOrUpdate(c, l, dir, r.requestRef + "@" + v, false,
-                r.fallbackRef.isEmpty() ? ERR_PACKAGE_INSTALL_FAILED : null);
-        return code != null ? code : installOrUpdate(c, l, dir, r.fallbackRef + "@" + v, false, ERR_PACKAGE_INSTALL_FAILED);
+        String first = r.requestRef, fallback = r.fallbackRef;
+        if (lipManifest && !fallback.isEmpty()) {
+            first = fallback;
+            fallback = r.requestRef;
+        }
+        String code = installOrUpdate(c, l, dir, version, first + "@" + v, false,
+                fallback.isEmpty() ? ERR_PACKAGE_INSTALL_FAILED : null);
+        return code != null ? code : installOrUpdate(c, l, dir, version, fallback + "@" + v, false, ERR_PACKAGE_INSTALL_FAILED);
     }
 
     /**
      * Installs (or updates when explicit) one source; on "already explicitly installed" it updates. With
      * a null failedCode, a failure to find a package for source returns null (the caller falls back).
      */
-    String installOrUpdate(Cancel c, Listener l, File dir, String source, boolean update, String failedCode) {
+    private String installOrUpdate(Cancel c, Listener l, File dir, GameVersion version, String source, boolean update,
+                                   String failedCode) {
         List<String> args = Collections.singletonList(source);
         try {
-            locked(dir, c, e -> update ? e.update(args, ignoreScripts(), c, l) : e.install(args, ignoreScripts(), c, l));
+            locked(dir, version, c, e -> update ? e.update(args, ignoreScripts(), c, l) : e.install(args, ignoreScripts(), c, l));
             return "";
         } catch (PackageException e) {
             if (!update && e.kind == PackageException.Kind.ALREADY_EXPLICITLY_INSTALLED) {
-                return installOrUpdate(c, l, dir, source, true, failedCode == null ? ERR_PACKAGE_INSTALL_FAILED : failedCode);
+                return installOrUpdate(c, l, dir, version, source, true, failedCode == null ? ERR_PACKAGE_INSTALL_FAILED : failedCode);
             }
             if (failedCode == null && noPackageFor(e, source)) {
-                // (not naming the legacy client variant asked for, which the app never shows)
-                l.log(Listener.Level.INFO, "The release keeps no separate client build; installing the variant as it is");
+                l.log(Listener.Level.INFO, "Trying the alternate package variant");
                 return null;
             }
             return fail(l, e, failedCode == null ? ERR_PACKAGE_INSTALL_FAILED : failedCode);
@@ -664,7 +764,7 @@ public final class PackageService {
         String arg = source == null ? "" : source.trim();
         if (arg.isEmpty()) return ERR_PACKAGE_INVALID_IDENTIFIER;
         try {
-            return installOrUpdate(c, l, resolve(version), arg, false, ERR_PACKAGE_INSTALL_FAILED);
+            return installOrUpdate(c, l, resolve(version), version, arg, false, ERR_PACKAGE_INSTALL_FAILED);
         } catch (Failure e) {
             return e.code;
         }
@@ -686,7 +786,7 @@ public final class PackageService {
         PackageEngine.Installed p = find(w.state, packageId);
         String target = p != null ? p.identity : identity;
         try {
-            PackageEngine.Plan plan = locked(dir, c, e -> e.uninstall(Collections.singletonList(target), ignoreScripts(), c, l));
+            PackageEngine.Plan plan = locked(dir, version, c, e -> e.uninstall(Collections.singletonList(target), ignoreScripts(), c, l));
             for (String id : plan.unmarkExplicit) if (key(id).equals(key(target))) return ERR_PACKAGE_DEMOTED_TO_DEPENDENCY;
             return "";
         } catch (PackageException e) {
@@ -701,10 +801,32 @@ public final class PackageService {
         try {
             File dir = resolve(version);
             if (!PackageEngine.hasJournal(dir)) return "";
-            locked(dir, c, e -> e.recover(c, l));
+            locked(dir, version, c, e -> e.recover(c, l));
             return "";
         } catch (Failure e) {
             return e.code;
+        } catch (PackageException e) {
+            return fail(l, e, ERR_PACKAGE_INSTALL_FAILED);
+        }
+    }
+
+    /** Adopts the content of the instance no package owns now; "" or the result code of the failure. */
+    public String adopt(Cancel c, Listener l, GameVersion version) {
+        Resolved w;
+        try {
+            w = resolveState(version);
+        } catch (Failure e) {
+            return e.code;
+        }
+        try {
+            List<String> done = locked(w.dir, version, c, e -> {
+                PackageEngine.State state = e.state();
+                List<PackageEngine.Adoption> found = ContentAdoption.scan(dataDir(), w.dir, InstanceContent.layout(context, w.dir, version),
+                        state, state.platform, l);
+                return found.isEmpty() ? Collections.<String>emptyList() : e.adopt(found, c, l);
+            });
+            if (!done.isEmpty()) info("adopted " + done.size() + " content packages in " + w.dir + ": " + LegacyVariants.displayText(String.join(", ", done)));
+            return "";
         } catch (PackageException e) {
             return fail(l, e, ERR_PACKAGE_INSTALL_FAILED);
         }
@@ -788,7 +910,10 @@ public final class PackageService {
         return s == null ? "" : s.trim();
     }
 
-    /** The detail of a failure for the log and the task console: its message, then each cause that adds one (as lip prints it). */
+    /**
+     * The detail of a failure for the log and the task console: its message, then each cause that adds one (as lip
+     * prints it), with the ids of content packages as the app shows them ({@link LegacyVariants#displayText}).
+     */
     public static String message(Throwable t) {
         if (t == null) return "";
         StringBuilder b = new StringBuilder(t.getMessage() != null ? t.getMessage() : t.toString());
@@ -796,7 +921,7 @@ public final class PackageService {
             String m = c.getMessage();
             if (m != null && !m.isEmpty() && b.indexOf(m) < 0) b.append("\n  caused by: ").append(m);
         }
-        return b.toString();
+        return LegacyVariants.displayText(b.toString());
     }
 
     /** The result code of a failure. */

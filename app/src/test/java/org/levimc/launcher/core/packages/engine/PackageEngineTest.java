@@ -208,6 +208,36 @@ public class PackageEngineTest {
     }
 
     @Test
+    public void theGameOfTheInstanceSatisfiesTheClientGameWhichIsNeverFetched() throws Exception {
+        // lip-package(7), "The client game": a virtual package; the instance's game must satisfy the range.
+        PackageEngine game = new PackageEngine(ws, new Config(tmp.newFolder("c-game"), new File(tmp.getRoot(), "cache")),
+                server.client, "android-arm64", null, null, "1.21.132.1");
+        String mod = local("g", "example.com/p/game-mod", "1.0.0", "deps = { \"github.com/litelDev/Minecraft\" = \">=1.21.130 <1.22.0\" }\n"
+                + self("g.txt", "g.txt"), "g.txt", "g");
+        game.install(Collections.singletonList(mod), false, new Cancel(), listener);
+        assertTrue(exists("g.txt"));
+        assertEquals(Collections.singletonList("example.com/p/game-mod"), identities(game.state().packages));
+        for (String r : server.requests) assertFalse(r, r.toLowerCase(java.util.Locale.ROOT).contains("liteldev/minecraft"));
+        // An exact patch: 1.21.132.1 is the versions 1.21.132 and 1.21.132-patch.1.
+        String patch = local("p", "example.com/p/patch-mod", "1.0.0", "deps = { \"github.com/LiteLDev/minecraft\" = \"1.21.132-patch.1\" }\n");
+        game.install(Collections.singletonList(patch), false, new Cancel(), listener);
+
+        PackageEngine old = new PackageEngine(tmp.newFolder("ws-old"), new Config(tmp.newFolder("c-old"), new File(tmp.getRoot(), "cache")),
+                server.client, "android-arm64", null, null, "1.21.120.2");
+        PackageException e = failure(PackageException.Kind.UNSATISFIABLE,
+                () -> old.install(Collections.singletonList(mod), false, new Cancel(), listener));
+        assertTrue(e.getMessage(), e.getMessage().contains("1.21.120.2"));
+        failure(PackageException.Kind.NO_PACKAGE_FOUND,
+                () -> game.install(Collections.singletonList("github.com/LiteLDev/minecraft"), false, new Cancel(), listener));
+    }
+
+    private static List<String> identities(List<PackageEngine.Installed> list) {
+        List<String> out = new ArrayList<>();
+        for (PackageEngine.Installed p : list) out.add(p.identity);
+        return out;
+    }
+
+    @Test
     public void updateReplacesOnlyChangedPackages() throws Exception {
         pub(A, "1.0.0", self("a.txt", "a.txt"), "a.txt", "v1");
         install(A);
@@ -244,6 +274,77 @@ public class PackageEngineTest {
         engine.update(Collections.<String>emptyList(), true, new Cancel(), listener); // scripts off
         assertEquals("v2", read("h.txt"));
         assertEquals("n", read("deep/n.txt"));
+    }
+
+    @Test
+    public void hooksHashIsTheSha256OfTheJcsText() {
+        assertEquals("2f75ce1b4fa20ce894e2dd245d7452c2748fda1e46e5e0ed12a971f7725a4464",
+                Hooks.hash(Collections.<String>emptyList(), null, null, Collections.<String>emptyList()));
+        assertEquals("38ed4668e27c41879b711f0306faaa243487de47c4e44c029b7591623104ac01",
+                Hooks.hash(Collections.singletonList("echo \"hi\" > a\\b"), Collections.singletonList("\u00e9\u4e2d\n\t\u0001</>&"),
+                        Collections.<String>emptyList(), Collections.singletonList("rm x")));
+    }
+
+    @Test
+    public void hookCommandsNeedAConfirmationOncePerHash() throws Exception {
+        List<List<Hooks.Request>> asked = new ArrayList<>();
+        boolean[] answer = {true};
+        Listener asking = new Listener() {
+            @Override
+            public void log(Level level, String message) {
+            }
+
+            @Override
+            public void progress(String id, Stage stage, String pkg, long current, long total, boolean bytes) {
+            }
+
+            @Override
+            public boolean confirmHooks(List<Hooks.Request> packages) {
+                asked.add(packages);
+                return answer[0];
+            }
+        };
+        String hooks = "hooks = { post_install = [\"echo i >> ran\"], pre_uninstall = [\"echo u >> ran\"] }\n";
+        String p = local("k", "example.com/p/k", "1.0.0", hooks + self("k.txt", "k.txt"), "k.txt", "v1");
+        engine.install(Collections.singletonList(p), false, new Cancel(), asking);
+        assertEquals(1, asked.size());
+        assertEquals("example.com/p/k", asked.get(0).get(0).identity);
+        assertEquals(Collections.singletonList("post_install: echo i >> ran"), asked.get(0).get(0).commands());
+        assertEquals("i\n", read("ran"));
+        String hash = Hooks.hash(Collections.<String>emptyList(), Collections.singletonList("echo i >> ran"),
+                Collections.singletonList("echo u >> ran"), Collections.<String>emptyList());
+        assertTrue(read(StateFile.PATH), read(StateFile.PATH).contains("\"hooks_confirmed\": \"" + hash + "\""));
+
+        // The same commands in a new version: confirmed already.
+        local("k", "example.com/p/k", "1.0.1", hooks + self("k.txt", "k.txt"), "k.txt", "v2");
+        engine.update(Collections.<String>emptyList(), false, new Cancel(), asking);
+        assertEquals(1, asked.size());
+        assertEquals("i\nu\ni\n", read("ran"));
+
+        // Changed commands: asked again; declined, they do not run, the update goes on, and the old hash stays.
+        answer[0] = false;
+        String changed = "hooks = { post_install = [\"echo j >> ran\"], pre_uninstall = [\"echo u >> ran\"] }\n";
+        local("k", "example.com/p/k", "1.0.2", changed + self("k.txt", "k.txt"), "k.txt", "v3");
+        engine.update(Collections.<String>emptyList(), false, new Cancel(), asking);
+        assertEquals(2, asked.size());
+        assertEquals(1, asked.get(1).size());
+        assertFalse(asked.get(1).get(0).uninstall);
+        assertEquals("v3", read("k.txt"));
+        assertEquals("i\nu\ni\nu\n", read("ran")); // the old version's confirmed uninstall hook ran
+        assertTrue(read(StateFile.PATH).contains("\"hooks_confirmed\": \"" + hash + "\""));
+
+        // Uninstalling it would run a command of an unconfirmed hash: asked; declined, nothing runs.
+        engine.uninstall(Collections.singletonList("example.com/p/k"), false, new Cancel(), asking);
+        assertEquals(3, asked.size());
+        assertTrue(asked.get(2).get(0).uninstall);
+        assertEquals(Collections.singletonList("pre_uninstall: echo u >> ran"), asked.get(2).get(0).commands());
+        assertEquals("i\nu\ni\nu\n", read("ran"));
+        assertFalse(exists("k.txt"));
+
+        // With scripts off nothing is asked and nothing is recorded.
+        engine.install(Collections.singletonList(p), true, new Cancel(), asking);
+        assertEquals(3, asked.size());
+        assertFalse(read(StateFile.PATH).contains("hooks_confirmed"));
     }
 
     @Test

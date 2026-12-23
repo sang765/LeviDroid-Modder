@@ -105,6 +105,7 @@
     <string name="preloader_sigs_update">อัปเดตข้อมูลรันไทม์</string>
     <string name="preloader_sigs_updating">กำลังอัปเดต…</string>
     <string name="preloader_sigs_update_success">อัปเดตข้อมูลรันไทม์แล้ว</string>
+    <string name="preloader_sigs_already_current">ข้อมูลรันไทม์เป็นเวอร์ชันล่าสุดอยู่แล้ว</string>
     <string name="preloader_sigs_update_failed">อัปเดตข้อมูลรันไทม์ไม่สำเร็จ: %1$s</string>
     <string name="preloader_sigs_no_remote_url">ไม่ได้กำหนด URL อัปเดตข้อมูลรันไทม์</string>
     <string name="dialog_title_no_version">ยังไม่ได้เลือกเวอร์ชัน</string>
@@ -162,7 +163,12 @@
     <string name="toast_delete_failed">ลบไม่สำเร็จ: %1$s</string>
     <string name="error_delete_builtin_version">ไม่สามารถลบเวอร์ชันในตัว</string>
     <string name="invalid_mod_file">ไม่สำเร็จ</string>
-    <string name="invalid_mod_file_reason">อนุญาตเฉพาะไฟล์ .so แพ็กเกจม็อด .zip หรือ .levipack/.mcmod เท่านั้น ไฟล์ที่เลือกไม่ใช่แพ็กเกจนำเข้าม็อดเนทีฟที่ถูกต้อง</string>
+    <string name="invalid_mod_file_reason">อนุญาตเฉพาะไฟล์ .so ไฟล์ .zip ม็อด .levipack/.mcmod เนื้อหา .mcpack/.mcaddon/.mcworld/.mctemplate ไฟล์แพ็กเกจ lip.toml หรือม็อดแพ็ก .mcmodpack เท่านั้น ไฟล์ที่เลือกไม่ใช่สิ่งเหล่านี้</string>
+    <string name="import_pick_title">นำเข้า</string>
+    <string name="import_pick_files">ไฟล์</string>
+    <string name="import_pick_files_hint">ม็อด แพ็ก แอดออน โลก แพ็กเกจ หรือม็อดแพ็ก</string>
+    <string name="import_pick_folder">โฟลเดอร์</string>
+    <string name="import_pick_folder_hint">โฟลเดอร์ที่มีม็อด แพ็ก โลก หรือแพ็กเกจ</string>
     <string name="invalid_zip_mod_package_title">แพ็กเกจม็อด ZIP ไม่ถูกต้อง</string>
     <string name="invalid_zip_mod_package_message">แพ็กเกจม็อด ZIP ต้องมี manifest.json และไฟล์ .so</string>
     <string name="invalid_mcmod_package_title">แพ็กเกจ .mcmod ไม่ถูกต้อง</string>
@@ -362,6 +368,7 @@
     <plurals name="flat_layers_count">
         <item quantity="other">%1$d ชั้น • ล่าง → บน</item>
     </plurals>
+    <!-- Play Store Validation -->
     <string name="minecraft_not_installed_title">ยังไม่ได้ติดตั้ง Minecraft</string>
     <string name="minecraft_not_installed_message">Minecraft ยังไม่ได้ติดตั้งในอุปกรณ์ โปรดติดตั้งจาก Google Play Store เพื่อใช้ตัวเปิดเกมนี้</string>
     <string name="install_minecraft">ติดตั้ง Minecraft</string>
@@ -1018,4 +1025,6 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">บันทึกภาพหน้าจอแล้ว</string>
     <string name="backup_select_downloads">เลือกโฟลเดอร์ Downloads เพื่อบันทึกข้อมูลสำรองใน Downloads/LeviLauncher/Backups</string>
+    <string name="beta_updates">รับอัปเดตรุ่นเบต้า</string>
+    <string name="beta_updates_desc">เปิดใช้งานเพื่อรับอัปเดตรุ่นก่อนเผยแพร่</string>
 </resources>

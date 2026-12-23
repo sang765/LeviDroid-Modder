@@ -38,6 +38,7 @@ import org.levimc.launcher.core.versions.VersionManager;
 import org.levimc.launcher.ui.adapter.ModsAdapter;
 import org.levimc.launcher.ui.dialogs.CustomAlertDialog;
 import org.levimc.launcher.core.packages.engine.Cancel;
+import org.levimc.launcher.ui.packages.ContentImport;
 import org.levimc.launcher.ui.packages.InstalledFragment;
 import org.levimc.launcher.ui.packages.PackageActions;
 import org.levimc.launcher.ui.animation.DynamicAnim;
@@ -99,6 +100,7 @@ public class ModsFullscreenActivity extends BaseActivity {
     private static final int SORT_DESC = 2;
     private int sortMode = SORT_NONE;
     private ActivityResultLauncher<Intent> pickModLauncher;
+    private ActivityResultLauncher<Uri> pickFolderLauncher;
     private FileHandler fileHandler;
     private int lastModsCount = -1;
     private GitHubModInstaller githubModInstaller;
@@ -148,6 +150,7 @@ public class ModsFullscreenActivity extends BaseActivity {
                     }
                 }
         );
+        pickFolderLauncher = registerForActivityResult(new ActivityResultContracts.OpenDocumentTree(), this::onFolderPicked);
     }
 
     private void setupViews() {
@@ -155,7 +158,7 @@ public class ModsFullscreenActivity extends BaseActivity {
         UiKit.applyPrimary(addModButton);
         addModButton.setOnClickListener(v -> showAddModDialog());
 
-        findViewById(R.id.mods_get_button).setOnClickListener(this::showGetModsMenu);
+        findViewById(R.id.mods_get_button).setOnClickListener(this::openLeviMC);
 
         modMenuSwitch = findViewById(R.id.mod_menu_switch);
         syncModMenuSwitch();
@@ -218,17 +221,10 @@ public class ModsFullscreenActivity extends BaseActivity {
         });
     }
 
-    private void showGetModsMenu(View anchor) {
-        new LauncherPopup(anchor)
-                .section(getString(R.string.mods_get_mods))
-                .action(1, getString(R.string.pkg_title_mods), R.drawable.ic_pkg_package)
-                .action(2, getString(R.string.external_mods), R.drawable.ic_ui_cloud_download)
-                .onSelect(id -> {
-                    Intent intent = id == 1
-                            ? org.levimc.launcher.ui.packages.PackagesActivity.intent(this, VersionManager.get(this).getSelectedVersion(), null)
-                            : new Intent(this, ExternalModsActivity.class);
-                    startActivity(intent, ActivityOptionsCompat.makeCustomAnimation(this, R.anim.fade_in, R.anim.fade_out).toBundle());
-                }).show();
+    private void openLeviMC(View anchor) {
+        Intent intent = org.levimc.launcher.ui.packages.PackagesActivity.intent(
+                this, VersionManager.get(this).getSelectedVersion(), null);
+        startActivity(intent, ActivityOptionsCompat.makeCustomAnimation(this, R.anim.fade_in, R.anim.fade_out).toBundle());
     }
 
     private void updateSortHeader() {
@@ -350,6 +346,31 @@ public class ModsFullscreenActivity extends BaseActivity {
         pickModLauncher.launch(StorageAccess.downloadsPicker(true));
     }
 
+    /** The general import: files (each read for what it is), or a folder that holds a mod, pack, world or package. */
+    private void showImportMethods(View anchor) {
+        new LauncherPopup(anchor).width(360)
+                .section(getString(R.string.import_pick_title))
+                .action(1, getString(R.string.import_pick_files), getString(R.string.import_pick_files_hint), R.drawable.ic_qa_import)
+                .action(2, getString(R.string.import_pick_folder), getString(R.string.import_pick_folder_hint), R.drawable.ic_ui_folder)
+                .onSelect(id -> {
+                    if (id == 2) pickFolderLauncher.launch(null);
+                    else startFilePicker();
+                }).show();
+    }
+
+    /** Installs the picked folder into the instance through the package engine (as it is, or as its content package). */
+    private void onFolderPicked(Uri uri) {
+        GameVersion version = currentVersion();
+        if (uri == null || isFinishing() || isDestroyed()) return;
+        if (version == null) {
+            Toast.makeText(this, R.string.not_found_version, Toast.LENGTH_SHORT).show();
+            return;
+        }
+        ContentImport.installFolder(this, version, uri, changed -> {
+            if (viewModel != null) viewModel.reloadMods();
+        });
+    }
+
     private FileHandler.FileOperationCallback createImportCallback() {
         return new FileHandler.FileOperationCallback() {
             @Override
@@ -412,10 +433,14 @@ public class ModsFullscreenActivity extends BaseActivity {
         });
         modsAdapter.setOnModReorderListener(reorderedMods -> {
             if (viewModel == null) return;
-            allMods.clear();
-            allMods.addAll(reorderedMods);
-            viewModel.reorderMods(reorderedMods);
-            Toast.makeText(this, R.string.mod_reordered, Toast.LENGTH_SHORT).show();
+            viewModel.reorderMods(reorderedMods, saved -> runOnUiThread(() -> {
+                if (isFinishing() || isDestroyed()) return;
+                if (saved) Toast.makeText(this, R.string.mod_reordered, Toast.LENGTH_SHORT).show();
+                else {
+                    applyFilters();
+                    Toast.makeText(this, R.string.pkg_err_workspace_busy, Toast.LENGTH_SHORT).show();
+                }
+            }));
         });
         ItemTouchHelper.SimpleCallback callback = new ItemTouchHelper.SimpleCallback(
                 ItemTouchHelper.UP | ItemTouchHelper.DOWN, ItemTouchHelper.LEFT) {
@@ -430,6 +455,7 @@ public class ModsFullscreenActivity extends BaseActivity {
             public int getDragDirs(@NonNull RecyclerView recycler, @NonNull RecyclerView.ViewHolder holder) {
                 return modsAdapter.isReorderEnabled() ? super.getDragDirs(recycler, holder) : 0;
             }
+
 
             @Override
             public boolean onMove(@NonNull RecyclerView recycler, @NonNull RecyclerView.ViewHolder from,
@@ -614,6 +640,10 @@ public class ModsFullscreenActivity extends BaseActivity {
             dialog.dismiss();
             showMediaFireImportDialog();
         });
+        content.findViewById(R.id.import_option_folder).setOnClickListener(v -> {
+            dialog.dismiss();
+            pickFolderLauncher.launch(null);
+        });
         dialog.show();
     }
 
@@ -728,10 +758,7 @@ public class ModsFullscreenActivity extends BaseActivity {
                     @Override
                     public void onSuccess() {
                         Toast.makeText(ModsFullscreenActivity.this,
-                                forceOverwrite
-                                        ? getString(R.string.external_mods_installed,
-                                                nameOverride != null ? nameOverride : asset.name)
-                                        : getString(R.string.github_import_success),
+                                getString(R.string.github_import_success),
                                 Toast.LENGTH_SHORT).show();
                         if (forceOverwrite) finishGitHubBatchItem();
                     }

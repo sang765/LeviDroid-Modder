@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_manage">Quản lý</string>
+    <string name="home_view_all">Xem tất cả</string>
+    <string name="home_mods_empty">Chưa cài mod nào cả</string>
+    <string name="home_mods_none_enabled">Chưa bật mod nào</string>
+    <string name="home_content_download">Kho tài nguyên</string>
+    <string name="home_launch_options">Kiểu khởi chạy khác</string>
+</resources>

@@ -208,14 +208,10 @@ public class ContentManagementActivity extends BaseActivity {
 
         FeatureSettings.StorageType resolved = LauncherStorage.normalizeContentStorageType(storageType, currentVersion.versionIsolation);
         File root = LauncherStorage.getContentGameDataDir(this, currentVersion.getStorageProfileId(), resolved);
-        File worldsDir = new File(root, "minecraftWorlds");
-        File resourcePacksDir = new File(root, "resource_packs");
-        File behaviorPacksDir = new File(root, "behavior_packs");
-        File skinPacksDir = new File(root, "skin_packs");
 
         showProgressDialog(getString(R.string.importing_content));
 
-        contentImporter.importContent(uris, resourcePacksDir, behaviorPacksDir, skinPacksDir, worldsDir,
+        contentImporter.importContent(uris, root,
             new ContentImporter.ImportCallback() {
                 @Override
                 public void onSuccess(String message) {

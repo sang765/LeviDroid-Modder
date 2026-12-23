@@ -433,7 +433,7 @@ public final class PackageActions {
                                         } else {
                                             toastResult(ctx, result);
                                         }
-                                        once.onDone(true);
+                                        once.onDone(result.isSuccess());
                                     }), () -> once.onDone(false));
             return;
         }
@@ -665,6 +665,11 @@ public final class PackageActions {
             @Override
             public void progress(String id, Stage stage, String pkg, long current, long total, boolean bytes) {
                 to.progress(id, stage, pkg, current, total, bytes);
+            }
+
+            @Override
+            public boolean confirmHooks(java.util.List<org.levimc.launcher.core.packages.engine.Hooks.Request> packages) {
+                return to.confirmHooks(packages);
             }
         }
 

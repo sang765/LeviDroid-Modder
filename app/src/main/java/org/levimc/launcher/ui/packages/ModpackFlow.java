@@ -15,7 +15,6 @@ import org.levimc.launcher.core.packages.PackageService;
 import org.levimc.launcher.core.versions.GameVersion;
 import org.levimc.launcher.ui.activities.GameDownloadActivity;
 import org.levimc.launcher.ui.dialogs.InstallProgressDialog;
-import org.levimc.launcher.util.LauncherStorage;
 
 import java.util.Arrays;
 import java.util.List;
@@ -23,7 +22,8 @@ import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Sets up a modpack as lip does (lip-install(1), "Setting up"): a new instance of the game it runs on (downloaded
- * from Google Play unless it is downloaded already), then LeviLamina and the modpack installed on it. Used for a
+ * from Google Play unless it is downloaded already), then LeviLamina (only when the modpack depends on it) and the
+ * modpack installed on it. Used for a
  * catalogue modpack (InstallDialog) and for a modpack file imported (ModpackImport).
  */
 final class ModpackFlow {
@@ -38,18 +38,17 @@ final class ModpackFlow {
     }
 
     /**
-     * Makes the new instance of target for the modpack named name, then runs LeviLamina's install and step. Without
+     * Makes the new instance of target for the modpack named name, then runs LeviLamina's install (when target has a
+     * LeviLamina) and step. Without
      * a Google Play sign-in, the user is sent to the Download page.
      */
     static void newInstance(Activity a, InstallPlanner.SetupTarget t, String name, InstallStep step) {
-        if (!ModpackSetup.canDownload(a)) {
+        if (ModpackSetup.needsDownload(a, t.game) && !ModpackSetup.canDownload(a)) {
             Toast.makeText(a, R.string.pkg_new_instance_sign_in_redirect, Toast.LENGTH_LONG).show();
             a.startActivity(new Intent(a, GameDownloadActivity.class));
             return;
         }
         Context app = a.getApplicationContext();
-        String dirName = ModpackSetup.dirName(name, t.game.versionName,
-                n -> LauncherStorage.getVersionDir(app, n).exists() || LauncherStorage.getProfileMetadataDir(app, n).exists());
         InstallProgressDialog progressDialog = new InstallProgressDialog(a);
         AtomicBoolean cancelled = new AtomicBoolean();
         progressDialog.setTitleText(a.getString(R.string.pkg_new_instance_title, t.game.versionName));
@@ -63,7 +62,7 @@ final class ModpackFlow {
             String error = null;
             boolean wasCancelled = false;
             try {
-                created = ModpackSetup.prepare(app, t.game, dirName, (stage, percent) -> ui.post(() -> {
+                created = ModpackSetup.prepare(app, t.game, name, (stage, percent) -> ui.post(() -> {
                     progressDialog.setStatusText(a.getString(stage == ModpackSetup.Stage.DOWNLOAD
                             ? R.string.pkg_new_instance_downloading : R.string.pkg_new_instance_importing));
                     progressDialog.setProgress(percent);
@@ -96,7 +95,10 @@ final class ModpackFlow {
         }, "ModpackSetup").start();
     }
 
-    /** Installs LeviLamina and the modpack on the new instance; the instance stays when that fails. */
+    /**
+     * Installs LeviLamina loader ("" for none: the modpack does not depend on it) and the modpack on the new instance;
+     * the instance stays when that fails.
+     */
     private static void install(Activity a, GameVersion target, String loader, InstallStep step) {
         TaskSession.Options options = TaskSession.Options
                 .builder(PackagesActivity.Instances.targetName(a, target))
@@ -106,10 +108,12 @@ final class ModpackFlow {
         Context app = a.getApplicationContext();
         TaskDialog.start(a, options,
                 tools -> {
-                    tools.addLog(TaskSession.LogLevel.INFO, "LeviLamina@" + loader);
-                    String code = LeviLamina.install(tools.cancel(), tools.listener(), target, loader);
-                    if (code != null && !code.isEmpty()) {
-                        return code;
+                    if (!loader.isEmpty()) {
+                        tools.addLog(TaskSession.LogLevel.INFO, "LeviLamina@" + loader);
+                        String code = LeviLamina.install(tools.cancel(), tools.listener(), target, loader);
+                        if (code != null && !code.isEmpty()) {
+                            return code;
+                        }
                     }
                     return step.install(tools, target);
                 },

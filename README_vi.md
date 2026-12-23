@@ -17,6 +17,13 @@
 [![Downloads](https://img.shields.io/github/downloads/sang765/LeviDroid-Modder/total.svg)](https://github.com/sang765/LeviDroid-Modder/releases)
 [![Android](https://img.shields.io/badge/Android-9.0%2B-green?style=flat-square&logo=android)](https://www.android.com/)
 
+</div>
+
+> [!IMPORTANT]
+> **Đang tìm một developer phụ trách runtime armeabi-v7a (32-bit).** Hỗ trợ chạy các bản Minecraft: Bedrock mới nhất trên máy armeabi-v7a mới chỉ có nền móng: phía launcher đã được dựng khung, nhưng cần một bạn đang sở hữu máy 32-bit thật để cùng viết code và test runtime. Bạn nào có máy armeabi-v7a và muốn tham gia, hãy mở Issue và giới thiệu về thiết bị của mình nhé.
+
+<div align="center">
+
 <table>
   <tr>
     <td><a href="docs/screenshots/01-splash.jpg"><img src="docs/screenshots/01-splash.jpg" width="440" alt="Màn hình khởi động"></a></td>
@@ -73,16 +80,15 @@ LeviLauncher Modder cho phép bạn nhập file APK Minecraft chính chủ của
 - **Hỗ trợ Minecraft đã vá (MCPatch)** – Các bản build đã vá đi kèm thư viện native được tiêm vào, vốn chỉ resolve được bên trong app vá đã cài đặt. Launcher tự nạp các thư viện đó, nên một APK đã vá có thể được nhập và khởi chạy trực tiếp mà không cần cài app vá trên thiết bị.
 - **Log crash có thể sao chép** – Hộp thoại crash game có nút sao chép toàn bộ log vào bộ nhớ tạm, giúp báo cáo vấn đề dễ dàng hơn.
 - **CurseForge thành tùy chọn** – Phần duyệt CurseForge sẽ tự động bị ẩn trong các bản build biên dịch không có CurseForge API key, thay vì luôn hiển thị rồi báo lỗi khi request.
-- **Màu nhấn theo wallpaper** – Cài đặt màu chủ đề có tùy chọn "Dùng màu wallpaper", tự chọn màu nhấn từ hình nền của bạn. Trên Android 11 trở xuống, tùy chọn này sẽ xin quyền truy cập Bộ nhớ khi không đọc được wallpaper.
+- **Màu nhấn theo wallpaper** – Cài đặt màu chủ đề có nút gạt "Lấy màu từ hình nền", tự lấy màu nhấn từ hình nền và đổi theo khi bạn thay hình nền hệ thống. Chọn màu nhấn khác là nút gạt tự tắt. Trên Android 11 trở xuống, khi bật sẽ xin quyền truy cập Bộ nhớ nếu không đọc được wallpaper.
 - **Giao diện đổi thương hiệu & phần credits** – Ứng dụng mang tên "LeviLauncher Modder", với một thẻ giới thiệu dành cho [sang765](https://github.com/sang765) trên màn hình Giới thiệu.
 - **Phương thức cập nhật thay thế** – Khác với bản gốc, bản Modder còn có thể được cập nhật qua Shizuku hoặc root.
-- **Danh mục mod bên ngoài** – Màn hình Mods liên kết tới một danh mục mod cộng đồng có thể duyệt, với tìm kiếm, lọc tương thích theo phiên bản Minecraft đã chọn và cài đặt chỉ bằng một chạm.
 - **Nhập mod từ GitHub & cập nhật** – Hộp thoại Thêm Mod nhập các file `.so`/`.levipack` từ release mới nhất của một repository (chấp nhận URL repository, `user/repo`, hoặc `user repo`), cảnh báo khi mod nhắm vào phiên bản Minecraft khác, và ghi nhớ nguồn để danh sách mod có thể đánh dấu các phiên bản mới hơn ("Version 1.0 ⬆ 1.1") và cài đặt chúng chỉ bằng một chạm.
 - **Tích hợp Xbox Friends** – Thẻ tab Khởi chạy hiển thị một thẻ bạn bè với avatar, hiệu ứng sáng khi online và presence. Màn hình bạn bè đầy đủ hỗ trợ tìm kiếm, thêm/gỡ, lời mời vào và gửi đi kèm hủy lời mời, liên kết hồ sơ, và tự động làm mới khi khởi động, đổi tài khoản và sau khi hoàn tất thao tác.
 - **Hộp thoại "Có gì mới"** – Sau khi cập nhật, launcher hiển thị hộp thoại "Có gì mới" kèm ghi chú phát hành được tạo cho phiên bản đó.
-- **Chủ đề AMOLED nền đen** – Cài đặt chế độ chủ đề cung cấp Theo hệ thống, Sáng và chế độ AMOLED đen thuần cho màn hình OLED.
+- **Chế độ giao diện & màu sắc** – Cài đặt có các chế độ sáng, tối, hẹn giờ bật tối, mặt trời mọc/lặn, AMOLED đen thuần và theo hệ thống; màu nhấn riêng cho từng chế độ sáng/tối với bảng màu Windows, màu tự chọn hoặc theo hình nền qua nút gạt. Nút đổi giao diện nhanh nằm trên thanh điều hướng.
 - **Metadata nội dung kiểu Minecraft** – Tên/mô tả của pack và mod hiển thị mã màu section-sign Minecraft (`§`) thành màu thật thay vì dạng văn bản thô.
-- **Icon ứng dụng Material You** – Icon launcher theo màu themed-icon của hệ thống trên Android 12+.
+- **Icon ứng dụng Material You** – Trên Android 12+, nền và hình icon launcher lấy màu từ bảng màu Material You của hệ thống theo hình nền; Android 13+ còn hỗ trợ themed icon. Android 11 trở xuống dùng màu trung tính làm dự phòng.
 - **Discord Rich Presence** – Tích hợp Discord tùy chọn (bật trong Cài đặt chỉ với một lần đăng nhập OAuth2) hiển thị bạn đang làm gì trên hồ sơ Discord: màn hình launcher bạn đang ở, duyệt CurseForge, Xbox friends, và các phiên Minecraft đang chạy.
 
 ---

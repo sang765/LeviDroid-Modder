@@ -126,6 +126,7 @@
     <string name="preloader_sigs_update">Update runtime data</string>
     <string name="preloader_sigs_updating">Updating…</string>
     <string name="preloader_sigs_update_success">Runtime data updated</string>
+    <string name="preloader_sigs_already_current">Runtime data is already up to date</string>
     <string name="preloader_sigs_update_failed">Failed to update runtime data: %1$s</string>
     <string name="preloader_sigs_no_remote_url">Runtime data update URL is not configured</string>
 
@@ -155,6 +156,12 @@
     <string name="update_check_failed">Update check failed: %1$s</string>
     <string name="install_failed">Unable to install update: %1$s</string>
     <string name="already_latest_version">Already latest version (%1$s)</string>
+    <string name="new_version_found">New version found: %1$s</string>
+    <string name="update_question">Do you want to download and install the latest version?</string>
+    <string name="download_update">Download Update</string>
+    <string name="ignore_this_version">Ignore this version</string>
+    <string name="version_ignored">This version has been ignored</string>
+    <string name="update_progress">Download progress: %1$d%%</string>
     <string name="downloading_update">Downloading update…</string>
     <string name="install_method_title">Install method</string>
     <string name="install_method_button">Update install method: %1$s</string>
@@ -217,7 +224,12 @@
     <string name="toast_delete_failed">Delete failed: %1$s</string>
     <string name="error_delete_builtin_version">Cannot delete built-in version</string>
     <string name="invalid_mod_file">Failed</string>
-    <string name="invalid_mod_file_reason">Only .so files, .zip mod packages, or .levipack/.mcmod mod packages are allowed. The selected file is not a valid native mod import package.</string>
+    <string name="invalid_mod_file_reason">Only .so files, .zip archives, .levipack/.mcmod mods, .mcpack/.mcaddon/.mcworld/.mctemplate content, lip.toml package files or .mcmodpack modpacks are allowed. The selected file is none of them.</string>
+    <string name="import_pick_title">Import</string>
+    <string name="import_pick_files">Files</string>
+    <string name="import_pick_files_hint">Mods, packs, addons, worlds, packages or modpacks</string>
+    <string name="import_pick_folder">Folder</string>
+    <string name="import_pick_folder_hint">A folder that holds a mod, pack, world or package</string>
     <string name="invalid_zip_mod_package_title">Invalid ZIP Mod Package</string>
     <string name="invalid_zip_mod_package_message">The ZIP mod package must contain manifest.json and a .so file.</string>
     <string name="invalid_mcmod_package_title">Invalid .mcmod Package</string>
@@ -526,42 +538,6 @@
     <string name="add_mod">Add Mod</string>
     <string name="add_mod_from_device">Import from device</string>
     <string name="add_mod_from_device_desc">Pick a .so or .levipack file already on this device</string>
-    <string name="external_mods">External Mods</string>
-    <string name="external_mods_subtitle">Community mods for Minecraft %1$s</string>
-    <string name="external_mods_no_version">Select a Minecraft version before installing mods</string>
-    <string name="external_mods_search_hint">Search mods, authors, or versions…</string>
-    <string name="external_mods_compatible_only">Compatible only</string>
-    <string name="external_mods_all_versions">All Minecraft versions</string>
-    <string name="external_mods_sort_newest">Newest</string>
-    <string name="external_mods_sort_name">Name A–Z</string>
-    <string name="external_mods_empty">No mods match these filters</string>
-    <string name="external_mods_load_failed">Could not refresh the catalog. Showing the saved copy.</string>
-    <string name="external_mods_refresh">Refresh catalog</string>
-    <string name="external_mods_refreshed">Catalog refreshed</string>
-    <string name="external_mods_join_discord">Join Community Discord</string>
-    <string name="external_mods_discord_open_failed">No app can open the Discord invite</string>
-    <string name="external_mods_download">Downloading %1$s</string>
-    <string name="external_mods_choose_download">Choose download</string>
-    <string name="external_mods_download_file">Mod %1$s • %2$s</string>
-    <string name="external_mods_verification_failed">Download verification failed</string>
-    <string name="external_mods_importing">Importing mod…</string>
-    <string name="external_mods_installed">%1$s installed</string>
-    <string name="external_mods_install_failed">Could not install %1$s: %2$s</string>
-    <string name="external_mods_open_failed">No browser can open this download</string>
-    <string name="external_mods_direct_download">Direct download</string>
-    <string name="external_mods_ad_download">Ad download</string>
-    <string name="external_mods_external_link">External link</string>
-    <string name="external_mods_open_link">Open Link</string>
-    <string name="external_mods_external_dialog_title">External Download</string>
-    <string name="external_mods_ad_dialog_title">Ad-Supported Download</string>
-    <string name="external_mods_external_dialog_message">%1$s uses a download page outside LeviLauncher Modder.\n\n1. Tap Open Link and download the .levipack or .so file.\n2. Return to LeviLauncher Modder and open Mods.\n3. Tap Scan.\n4. Tap Add next to the mod you want to import.\n\nScan checks only the main Downloads folder. Move the file there if your browser saved it somewhere else.</string>
-    <string name="external_mods_ad_dialog_message">%1$s uses an ad-supported download page chosen by its developer. LeviLauncher Modder does not control that page or its ads.\n\n1. Tap Open Link and download the .levipack or .so file.\n2. Return to LeviLauncher Modder and open Mods.\n3. Tap Scan.\n4. Tap Add next to the mod you want to import.\n\nScan checks only the main Downloads folder. Only download the mod file; do not install unrelated apps or allow notifications.</string>
-    <string name="external_mods_by_author">by %1$s</string>
-    <string name="external_mods_version">Mod %1$s</string>
-    <string name="external_mods_minecraft_versions">Minecraft %1$s</string>
-    <string name="external_mods_update">Update</string>
-    <string name="external_mods_installed_button">Installed</string>
-    <string name="external_mods_incompatible">Incompatible</string>
 
     <string name="github_import_dialog_title">Import from GitHub</string>
     <string name="github_import_desc">Download the latest release from a GitHub repository</string>
@@ -881,6 +857,9 @@
     <string name="foreground_service">Foreground service</string>
     <string name="foreground_service_desc">Keep Minecraft running when you switch apps by preventing Bedrock from suspending the active session and keeping the process, CPU, and Wi-Fi active.</string>
     <string name="foreground_service_warning">Note: May make your phone heat up faster and increase battery usage.</string>
+    <string name="lower_touch_latency">Lower Touch Latency</string>
+    <string name="lower_touch_latency_desc">Lowers touch latency by stopping android from batching touch events according to refresh rate, making touch response feel faster overall.</string>
+    <string name="lower_touch_latency_warning">Note: May increase touch latency, jitter or CPU load in some cases.</string>
     <string name="foreground_service_channel">Minecraft background protection</string>
     <string name="foreground_service_notification_title">Minecraft is being kept active</string>
     <string name="foreground_service_notification_text">Minecraft background mode is active. CPU and network access are being kept available for the current session.</string>
@@ -1276,6 +1255,7 @@
     <string name="custom_color_hex_rgb">Custom Color (HEX/RGB)</string>
     <string name="custom_color_hint">#RRGGBB or R,G,B</string>
     <string name="wallpaper_color_from_wallpaper">Use wallpaper color</string>
+    <string name="wallpaper_color_desc">Follow the system wallpaper and update the accent color when it changes. Picking another color turns this off.</string>
     <string name="wallpaper_color_applied">Accent color taken from the wallpaper</string>
     <string name="wallpaper_color_failed">Couldn\'t get the color from the wallpaper</string>
     <string name="wallpaper_color_failed_title">Wallpaper color unavailable</string>
@@ -1527,4 +1507,10 @@
     <string name="explorer_error">Explorer: %1$s</string>
     <string name="explorer_name_hint">Name</string>
     <string name="explorer_paste_into_self">Cannot paste a folder into itself</string>
+    <string name="beta_updates">Receive Beta Updates</string>
+    <string name="beta_updates_desc">Enable to receive prerelease updates</string>
+    <string name="chinese_traditional">繁體中文 (Traditional Chinese)</string>
+    <string name="german">Deutsch (German)</string>
+    <string name="italian">Italiano (Italian)</string>
+    <string name="polish">Polski (Polish)</string>
 </resources>

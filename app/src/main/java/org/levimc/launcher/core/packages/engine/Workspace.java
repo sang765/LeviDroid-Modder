@@ -39,6 +39,8 @@ final class Workspace {
     /** Null while planning. */
     private final Journal journal;
     private final boolean runHooks;
+    /** Package keys whose install or uninstall hooks do not run (the user did not confirm them). */
+    private final Set<String> skipInstallHooks = new HashSet<>(), skipUninstallHooks = new HashSet<>();
     private final Cancel cancel;
     private final Listener listener;
     /** Owned path to the lowercase identity of its package. */
@@ -46,6 +48,8 @@ final class Workspace {
     /** Planning: what the earlier steps made of a path (it overrides the disk). */
     private final Map<String, Integer> simulated = new HashMap<>();
     private final BedrockLayout layout;
+    /** The directories of the layout beside the workspace ("../..."): changes outside it stay strictly below them. */
+    private final List<String> outside;
     /** The packs of each package the operation installs, in installation order: lowercase identity to packs. */
     private final Map<String, List<Bedrock.Pack>> installedPacks = new LinkedHashMap<>();
     /** The packs of each package the operation uninstalls: lowercase identity to {pack id, "b" or "r"}. */
@@ -60,12 +64,19 @@ final class Workspace {
     Workspace(File root, List<StateFile.Pkg> installed, Journal journal, boolean runHooks, Cancel cancel, Listener listener,
               BedrockLayout layout) {
         this.layout = layout;
+        this.outside = Journal.outsideRoots(layout);
         this.root = root;
         this.journal = journal;
         this.runHooks = runHooks && journal != null;
         this.cancel = cancel;
         this.listener = listener;
         for (StateFile.Pkg p : installed) for (String f : p.files) owners.put(f, Resolver.key(p.identity()));
+    }
+
+    /** Runs no install hooks of the packages {@code install}, and no uninstall hooks of {@code uninstall} (keys). */
+    void skipHooks(Set<String> install, Set<String> uninstall) {
+        skipInstallHooks.addAll(install);
+        skipUninstallHooks.addAll(uninstall);
     }
 
     /** Creates {@code mods} when missing; a link there is a failure (workspace 2). */
@@ -92,7 +103,8 @@ final class Workspace {
             }
             removedPacks.put(me, packs);
         }
-        hooks(e.preUninstall, p.identity(), "pre_uninstall");
+        boolean uninstallHooks = !skipUninstallHooks.contains(me);
+        if (uninstallHooks) hooks(e.preUninstall, p.identity(), "pre_uninstall");
         for (String f : p.files) if (me.equals(owners.get(f))) owners.remove(f);
         int done = 0;
         for (String f : p.files) {
@@ -109,7 +121,24 @@ final class Workspace {
             if (base.isEmpty() || kind(base) == DIR) purge(glob, base, depth);
         }
         listener.progress("remove:" + p.identity(), Listener.Stage.REMOVE, p.identity(), p.files.size(), p.files.size(), false);
-        hooks(e.postUninstall, p.identity(), "post_uninstall");
+        if (uninstallHooks) hooks(e.postUninstall, p.identity(), "post_uninstall");
+    }
+
+    void removeDisabledManifests(StateFile.Pkg removed, Manifest.Entry entry) throws PackageException {
+        for (String f : removed.files) {
+            String[] parts = f.split("/", -1);
+            if (parts.length != 3 || !parts[0].equalsIgnoreCase(MODS) || !parts[2].equals("manifest.json")) continue;
+            if (matchesAny(entry.preserve, f) || kind(f) != NONE) continue;
+            String disabled = f + ".close";
+            boolean owned = false;
+            for (String path : owners.keySet()) {
+                if (path.equalsIgnoreCase(f) || path.equalsIgnoreCase(disabled)) {
+                    owned = true;
+                    break;
+                }
+            }
+            if (!owned && !matchesAny(entry.preserve, disabled) && kind(disabled) == FILE) delete(disabled);
+        }
     }
 
     /** Deletes the paths below {@code dir} that match {@code glob} exactly, {@code depth} levels down. */
@@ -136,8 +165,35 @@ final class Workspace {
         deleteOnCommit(path);
     }
 
+    void importLocalMod(String folder, Archive archive, java.util.function.Predicate<String> replace)
+            throws PackageException {
+        prepareMods();
+        String prefix = MODS + "/" + folder + "/";
+        String manifest = prefix + Bedrock.MANIFEST;
+        String disabled = manifest + ".close";
+        boolean wasDisabled = kind(disabled) == FILE;
+        for (String path : archive.files()) {
+            cancel.check();
+            String dest = prefix + path;
+            boolean disabledManifest = wasDisabled && dest.equals(manifest);
+            if (disabledManifest) dest = disabled;
+            checkWrite(dest, null);
+            if (!disabledManifest && kind(dest) == FILE && !replace.test(path)) continue;
+            createParents(dest);
+            write(dest, archive, path);
+        }
+        if (wasDisabled && kind(manifest) == FILE) delete(manifest);
+    }
+
+    private void createParents(String path) throws PackageException {
+        for (int i = firstParentEnd(path); i >= 0; i = path.indexOf('/', i + 1)) {
+            String parent = path.substring(0, i);
+            if (kind(parent) == NONE) mkdir(parent);
+        }
+    }
+
     /** Installs a package (workspace 4); returns the files it owns, in the order written. */
-    List<String> install(Resolver r, Resolver.Candidate c) throws PackageException {
+    List<String> install(Resolver r, Resolver.Candidate c, boolean restoreMissing) throws PackageException {
         String me = Resolver.key(c.identity);
         Manifest.Entry e = c.entry;
         Map<String, Object[]> writes = new LinkedHashMap<>(); // destination -> {archive, path in it, owned}
@@ -154,7 +210,7 @@ final class Workspace {
                 continue;
             }
             if (a.type.equals("mcmod")) {
-                for (String f : archive.files()) put(writes, MODS + "/" + c.modName() + "/" + f, archive, f);
+                for (String f : archive.files()) put(writes, MODS + "/" + c.modName(a) + "/" + f, archive, f);
                 continue;
             }
             List<String> files = new ArrayList<>(archive.files());
@@ -182,29 +238,33 @@ final class Workspace {
                 }
             }
         }
-        hooks(e.preInstall, c.identity, "pre_install");
+        boolean installHooks = !skipInstallHooks.contains(me);
+        if (installHooks) hooks(e.preInstall, c.identity, "pre_install");
         List<String> owned = new ArrayList<>();
+        boolean wroteFiles = false;
         for (Map.Entry<String, Object[]> w : writes.entrySet()) {
             cancel.check();
             listener.progress("place:" + c.identity, Listener.Stage.PLACE, c.identity, owned.size(), writes.size(), false);
             String dest = w.getKey();
             boolean own = (Boolean) w.getValue()[2];
             checkWrite(dest, own ? me : null);
-            if (kind(dest) == FILE && matchesAny(e.preserve, dest)) continue;
-            for (int i = dest.indexOf('/'); i >= 0; i = dest.indexOf('/', i + 1)) {
-                if (kind(dest.substring(0, i)) == NONE) mkdir(dest.substring(0, i));
+            boolean exists = kind(dest) == FILE;
+            if (exists && matchesAny(e.preserve, dest)) continue;
+            if (!restoreMissing || !exists) {
+                createParents(dest);
+                write(dest, (Archive) w.getValue()[0], (String) w.getValue()[1]);
+                wroteFiles = true;
             }
-            write(dest, (Archive) w.getValue()[0], (String) w.getValue()[1]);
             if (!own) continue;
             owners.put(dest, me);
             owned.add(dest);
         }
-        if (e.hasPacks()) {
+        if (e.hasPacks() && (!restoreMissing || wroteFiles)) {
             packs.sort((x, y) -> x.id.compareTo(y.id));
             installedPacks.put(me, packs);
         }
         listener.progress("place:" + c.identity, Listener.Stage.PLACE, c.identity, writes.size(), writes.size(), false);
-        hooks(e.postInstall, c.identity, "post_install");
+        if (installHooks) hooks(e.postInstall, c.identity, "post_install");
         return owned;
     }
 
@@ -348,7 +408,7 @@ final class Workspace {
                 JsonArray list = new JsonArray();
                 if (k == FILE) {
                     try {
-                        list = Bedrock.lenientArray(Files.readAllBytes(new File(root, file).toPath()));
+                        list = Bedrock.lenientArray(Files.readAllBytes(Journal.resolve(root, file).toPath()));
                     } catch (IOException e) {
                         throw Journal.io("Cannot read " + file, e);
                     }
@@ -383,9 +443,7 @@ final class Workspace {
                     }
                 }
                 if (list.equals(old)) continue;
-                for (int i = file.indexOf('/'); i >= 0; i = file.indexOf('/', i + 1)) {
-                    if (kind(file.substring(0, i)) == NONE) mkdir(file.substring(0, i));
-                }
+                createParents(file);
                 byte[] data = new GsonBuilder().setPrettyPrinting().create().toJson(list).getBytes(java.nio.charset.StandardCharsets.UTF_8);
                 if (journal == null) simulated.put(file, FILE);
                 else journal.writeFile(file, new ByteArrayInputStream(data));
@@ -403,10 +461,11 @@ final class Workspace {
     private void checkWrite(String dest, String me) throws PackageException {
         String low = Resolver.key(dest); // .LIP names .lip on a case-insensitive file system (shared storage)
         if (low.equals(Journal.DIR) || low.startsWith(Journal.DIR + "/")) throw conflict("A package cannot write " + dest);
+        if (!Journal.safe(dest, outside)) throw conflict("A package cannot write " + dest);
         String owner = owners.get(dest);
         if (owner != null && me != null && !owner.equals(me)) throw conflict(dest + " is owned by " + owner);
         if (kind(dest) == DIR) throw conflict(dest + " is a directory in the workspace");
-        for (int i = dest.indexOf('/'); i >= 0; i = dest.indexOf('/', i + 1)) {
+        for (int i = firstParentEnd(dest); i >= 0; i = dest.indexOf('/', i + 1)) {
             if (kind(dest.substring(0, i)) == FILE) throw conflict(dest.substring(0, i) + " is not a directory in the workspace");
         }
     }
@@ -422,20 +481,27 @@ final class Workspace {
 
     // The workspace: simulated while planning, else on disk through the journal.
 
-    /** NONE, FILE (a link too) or DIR; NONE below anything but a directory, so nothing is changed through a link. */
+    private int firstParentEnd(String path) {
+        for (String dir : outside) {
+            if (path.startsWith(dir + "/")) return dir.length();
+        }
+        return path.indexOf('/');
+    }
+
+    /** NONE, FILE (a link too) or DIR; NONE below anything but a directory. */
     private int kind(String path) {
         Integer k = simulated.get(path);
         if (k != null) return k;
         int slash = path.lastIndexOf('/');
-        if (slash > 0 && kind(path.substring(0, slash)) != DIR) return NONE;
-        File f = new File(root, path);
+        if (slash > 0 && !outside.contains(path) && kind(path.substring(0, slash)) != DIR) return NONE;
+        File f = Journal.resolve(root, path);
         return Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS) ? DIR : Files.exists(f.toPath(), LinkOption.NOFOLLOW_LINKS) ? FILE : NONE;
     }
 
     /** The names in a directory, sorted. */
     private List<String> list(String dir) {
         List<String> names = new ArrayList<>();
-        String[] onDisk = new File(root, dir).list();
+        String[] onDisk = dir.isEmpty() || kind(dir) == DIR ? Journal.resolve(root, dir).list() : null;
         if (onDisk != null) names.addAll(Arrays.asList(onDisk));
         String prefix = dir.isEmpty() ? "" : dir + "/";
         for (String p : simulated.keySet()) {
@@ -449,8 +515,21 @@ final class Workspace {
     }
 
     private void mkdir(String path) throws PackageException {
-        if (journal == null) simulated.put(path, DIR);
-        else journal.createDirectory(path);
+        if (journal == null) {
+            simulated.put(path, DIR);
+        } else if (isOutside(path) && !Journal.below(path, outside)) {
+            File f = Journal.resolve(root, path);
+            if (!outside.contains(path) || !f.mkdirs() && !Files.isDirectory(f.toPath(), LinkOption.NOFOLLOW_LINKS)) {
+                throw Journal.io("Cannot create the directory " + path, null);
+            }
+        } else {
+            journal.createDirectory(path);
+        }
+    }
+
+    /** Whether a path leaves the workspace (it starts with '..'). */
+    private static boolean isOutside(String path) {
+        return path.equals("..") || path.startsWith("../");
     }
 
     private void write(String path, Archive a, String src) throws PackageException {
@@ -467,6 +546,7 @@ final class Workspace {
 
     /** Deletes a file; the directories above it, except {@code mods}, go when the operation completes if empty. */
     private void delete(String path) throws PackageException {
+        if (!Journal.safe(path, outside)) throw conflict("A package operation cannot delete " + path);
         if (journal == null) simulated.put(path, NONE);
         else journal.deleteFile(path);
         if (path.indexOf('/') > 0) deleteOnCommit(path.substring(0, path.lastIndexOf('/')));
@@ -475,7 +555,10 @@ final class Workspace {
     /** Records {@code dir} and the directories above it, except {@code mods}, for deletion at completion when empty. */
     private void deleteOnCommit(String dir) throws PackageException {
         for (int i = dir.length(); journal != null && i > 0; i = dir.lastIndexOf('/', i - 1)) {
-            if (!dir.substring(0, i).equals(MODS)) journal.deleteDirectoryOnCommit(dir.substring(0, i));
+            String d = dir.substring(0, i);
+            // Never a directory of the layout beside the workspace, nor anything above it.
+            if (isOutside(d) && !Journal.below(d, outside)) break;
+            if (!d.equals(MODS)) journal.deleteDirectoryOnCommit(d);
         }
     }
 
