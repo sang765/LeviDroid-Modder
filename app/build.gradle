@@ -103,6 +103,9 @@ def stageArm64BridgeAsset = tasks.register('stageArm64BridgeAsset', Sync) {
 tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach {
     dependsOn(stageArm64BridgeAsset)
 }
+tasks.matching { it.name.contains('LintVital') }.configureEach {
+    dependsOn(stageArm64BridgeAsset)
+}
 
 android {
     namespace 'org.levimc.launcher'
@@ -142,7 +145,7 @@ android {
     sourceSets {
         main {
             assets.srcDirs += rootProject.file('resources')
-            assets.srcDir(stageArm64BridgeAsset)
+            assets.srcDirs += stagedArm64BridgeAssets
             if (gxcoreBundle.isPresent()) {
                 jniLibs.setSrcDirs([stagedJniLibraries])
             }
