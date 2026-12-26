@@ -103,7 +103,7 @@ def stageArm64BridgeAsset = tasks.register('stageArm64BridgeAsset', Sync) {
 tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach {
     dependsOn(stageArm64BridgeAsset)
 }
-tasks.matching { it.name.contains('LintVital') }.configureEach {
+tasks.matching { it.name.toLowerCase().contains('lintvital') }.configureEach {
     dependsOn(stageArm64BridgeAsset)
 }
 
