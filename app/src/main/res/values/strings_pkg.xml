@@ -166,6 +166,7 @@
     <string name="pkg_catalog_load_failed">Could not load the resource list. Check your connection and try again.</string>
     <string name="pkg_catalog_stale">Showing the resource list saved on %1$s. The latest list could not be loaded.</string>
     <string name="pkg_no_results">No resources match.</string>
+    <string name="pkg_catalog_platform_empty">No LeviMC resources are available for this device\'s platform (%1$s). Most Android mods only support android-arm64.</string>
     <string name="pkg_badge_android">Android build</string>
     <string name="pkg_badge_unspecified">Platform unspecified</string>
     <string name="pkg_badge_no_android">No Android build</string>

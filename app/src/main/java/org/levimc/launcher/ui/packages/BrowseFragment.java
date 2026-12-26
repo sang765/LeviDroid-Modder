@@ -467,6 +467,7 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
             return;
         }
         emptyView.setVisibility(View.VISIBLE);
+        String rid = PackageService.rid();
         if (catalogFailed && packages.isEmpty()) {
             emptyText.setText(R.string.pkg_catalog_load_failed);
             emptyAction.setText(R.string.pkg_retry);
@@ -475,6 +476,8 @@ public class BrowseFragment extends Fragment implements PackagesActivity.TargetL
                 loadCatalog(true);
                 retryFilterContextIfUnavailable();
             });
+        } else if (packages.isEmpty() && !"android-arm64".equals(rid)) {
+            emptyText.setText(getString(R.string.pkg_catalog_platform_empty, rid));
         } else if (facets > 0) {
             emptyText.setText(R.string.pkg_empty_filters);
             emptyAction.setText(R.string.pkg_filters_clear_all);
