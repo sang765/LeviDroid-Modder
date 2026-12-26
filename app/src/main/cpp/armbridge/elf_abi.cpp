@@ -17,6 +17,12 @@ uint16_t ReadLe16(const uint8_t *bytes) {
         (static_cast<uint16_t>(bytes[1]) << 8));
 }
 
+uint16_t ReadBe16(const uint8_t *bytes) {
+    return static_cast<uint16_t>(
+        (static_cast<uint16_t>(bytes[0]) << 8) |
+        static_cast<uint16_t>(bytes[1]));
+}
+
 }
 
 ModAbi DetectElfAbiFromMemory(const uint8_t *data, size_t size) {
@@ -29,11 +35,13 @@ ModAbi DetectElfAbiFromMemory(const uint8_t *data, size_t size) {
 
     const uint8_t elfClass = data[EI_CLASS];
     const uint8_t elfData = data[EI_DATA];
-    if (elfData != ELFDATA2LSB) {
+    if (elfData != ELFDATA2LSB && elfData != ELFDATA2MSB) {
         return ModAbi::Other;
     }
 
-    const uint16_t machine = ReadLe16(data + EI_NIDENT + 2);
+    const uint16_t machine = elfData == ELFDATA2MSB
+                                 ? ReadBe16(data + EI_NIDENT + 2)
+                                 : ReadLe16(data + EI_NIDENT + 2);
     if (elfClass == ELFCLASS32 && machine == EM_ARM) {
         return ModAbi::Arm32;
     }
