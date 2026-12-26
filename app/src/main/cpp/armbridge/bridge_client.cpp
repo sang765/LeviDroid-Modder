@@ -223,17 +223,26 @@ uint32_t NextRequestIdLocked() {
     return id;
 }
 
+std::string DefaultSocketName() {
+    return std::string(levi::armbridge::kBridgeSocketPrefix) +
+           std::to_string(::getuid()) + "-default";
 }
 
-extern "C" JNIEXPORT jboolean JNICALL
+}
+
+extern "C" JNIEXPORT jstring JNICALL
 Java_org_levimc_launcher_core_bridge_ArmBridge_nativeConnect(
     JNIEnv *env,
     jclass,
     jstring jsocketName) {
     std::string socketName;
-    if (!ReadJavaString(env, jsocketName, socketName) || !ValidateSocketName(socketName)) {
-        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Invalid bridge socket name");
-        return JNI_FALSE;
+    if (jsocketName == nullptr || !ReadJavaString(env, jsocketName, socketName) || socketName.empty()) {
+        socketName = DefaultSocketName();
+    }
+    if (!ValidateSocketName(socketName)) {
+        const std::string msg = "Invalid bridge socket name: " + socketName;
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "%s", msg.c_str());
+        return env->NewStringUTF(msg.c_str());
     }
 
     std::lock_guard<std::mutex> lock(g_client_mutex);
@@ -241,8 +250,10 @@ Java_org_levimc_launcher_core_bridge_ArmBridge_nativeConnect(
 
     const int fd = ::socket(AF_UNIX, SOCK_STREAM | SOCK_CLOEXEC, 0);
     if (fd < 0) {
-        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "socket failed: %d", errno);
-        return JNI_FALSE;
+        const int err = errno;
+        const std::string msg = "Bridge socket creation failed (errno=" + std::to_string(err) + ")";
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "%s", msg.c_str());
+        return env->NewStringUTF(msg.c_str());
     }
 
     SetSocketTimeout(fd, kSocketTimeoutSeconds);
@@ -255,9 +266,12 @@ Java_org_levimc_launcher_core_bridge_ArmBridge_nativeConnect(
         offsetof(sockaddr_un, sun_path) + 1 + socketName.size());
 
     if (::connect(fd, reinterpret_cast<const sockaddr *>(&addr), addrLen) != 0) {
-        __android_log_print(ANDROID_LOG_WARN, kLogTag, "connect failed for %s: %d", socketName.c_str(), errno);
+        const int err = errno;
+        const std::string msg =
+            "Bridge connect failed for " + socketName + " (errno=" + std::to_string(err) + ")";
+        __android_log_print(ANDROID_LOG_WARN, kLogTag, "%s", msg.c_str());
         ::close(fd);
-        return JNI_FALSE;
+        return env->NewStringUTF(msg.c_str());
     }
 
     uint8_t helloPayload[sizeof(uint32_t)]{};
@@ -267,24 +281,28 @@ Java_org_levimc_launcher_core_bridge_ArmBridge_nativeConnect(
     uint32_t status = 1;
     std::string detail;
     if (!SendFrame(fd, levi::armbridge::BridgeMessageType::Hello, requestId, helloPayload, sizeof(helloPayload)) ||
-        !WaitForResult(fd, requestId, status, detail) ||
-        status != levi::armbridge::kBridgeStatusOk) {
-        __android_log_print(
-            ANDROID_LOG_ERROR,
-            kLogTag,
-            "Bridge handshake failed (status=%u detail=%s)",
-            status,
-            detail.c_str());
+        !WaitForResult(fd, requestId, status, detail)) {
+        const std::string msg = "Bridge handshake failed for " + socketName;
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "%s", msg.c_str());
         ::close(fd);
-        return JNI_FALSE;
+        return env->NewStringUTF(msg.c_str());
+    }
+    if (status != levi::armbridge::kBridgeStatusOk) {
+        const std::string msg =
+            detail.empty()
+                ? "Bridge handshake rejected (status=" + std::to_string(status) + ")"
+                : detail;
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "%s", msg.c_str());
+        ::close(fd);
+        return env->NewStringUTF(msg.c_str());
     }
 
     g_socket_fd = fd;
     __android_log_print(ANDROID_LOG_INFO, kLogTag, "Connected to %s", socketName.c_str());
-    return JNI_TRUE;
+    return nullptr;
 }
 
-extern "C" JNIEXPORT jboolean JNICALL
+extern "C" JNIEXPORT jstring JNICALL
 Java_org_levimc_launcher_core_bridge_ArmBridge_nativeSendLoadMod(
     JNIEnv *env,
     jclass,
@@ -292,22 +310,22 @@ Java_org_levimc_launcher_core_bridge_ArmBridge_nativeSendLoadMod(
     jstring jpath) {
     std::string modId;
     std::string path;
-    if (!ReadJavaString(env, jmodId, modId) || !ReadJavaString(env, jpath, path)) {
-        return JNI_FALSE;
+    if (!ReadJavaString(env, jmodId, modId) || modId.empty()) {
+        return env->NewStringUTF("Mod id is null or empty");
     }
-    if (modId.empty() || path.empty()) {
-        return JNI_FALSE;
+    if (!ReadJavaString(env, jpath, path) || path.empty()) {
+        return env->NewStringUTF("Mod path is null or empty");
     }
 
     std::vector<uint8_t> payload;
     payload.reserve(sizeof(uint32_t) * 2 + modId.size() + path.size());
     if (!AppendLengthPrefixedString(payload, modId) || !AppendLengthPrefixedString(payload, path)) {
-        return JNI_FALSE;
+        return env->NewStringUTF("LoadMod payload exceeds maximum frame size");
     }
 
     std::lock_guard<std::mutex> lock(g_client_mutex);
     if (g_socket_fd < 0) {
-        return JNI_FALSE;
+        return env->NewStringUTF("Bridge client is not connected");
     }
 
     const uint32_t requestId = NextRequestIdLocked();
@@ -320,23 +338,28 @@ Java_org_levimc_launcher_core_bridge_ArmBridge_nativeSendLoadMod(
             payload.data(),
             static_cast<uint32_t>(payload.size())) ||
         !WaitForResult(g_socket_fd, requestId, status, detail)) {
-        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "Failed sending LoadMod for %s", modId.c_str());
+        const std::string msg = "Failed sending LoadMod for " + modId;
+        __android_log_print(ANDROID_LOG_ERROR, kLogTag, "%s", msg.c_str());
         CloseSocketLocked();
-        return JNI_FALSE;
+        return env->NewStringUTF(msg.c_str());
     }
 
     if (status != levi::armbridge::kBridgeStatusOk) {
+        const std::string msg =
+            detail.empty()
+                ? "Host rejected mod " + modId + " (status=" + std::to_string(status) + ")"
+                : detail;
         __android_log_print(
             ANDROID_LOG_WARN,
             kLogTag,
             "Host rejected mod %s (status=%u detail=%s)",
             modId.c_str(),
             status,
-            detail.c_str());
-        return JNI_FALSE;
+            msg.c_str());
+        return env->NewStringUTF(msg.c_str());
     }
 
-    return JNI_TRUE;
+    return nullptr;
 }
 
 extern "C" JNIEXPORT void JNICALL
