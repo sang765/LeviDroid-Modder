@@ -52,7 +52,7 @@ public final class NativeModAbi {
         int eiData = header[EI_DATA_INDEX] & 0xFF;
         boolean bigEndian = eiData == ELFDATA2MSB;
         if (!bigEndian && eiData != ELFDATA2LSB) {
-            return ABI_INVALID;
+            return ABI_OTHER;
         }
         int machine = readUnsignedShort(header, E_MACHINE_OFFSET, bigEndian);
         if (eiClass == ELFCLASS32 && machine == EM_ARM) {
