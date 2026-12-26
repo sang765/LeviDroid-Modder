@@ -142,7 +142,7 @@ android {
     sourceSets {
         main {
             assets.srcDirs += rootProject.file('resources')
-            assets.srcDirs += stagedArm64BridgeAssets
+            assets.srcDir(stageArm64BridgeAsset)
             if (gxcoreBundle.isPresent()) {
                 jniLibs.setSrcDirs([stagedJniLibraries])
             }
