@@ -1,14 +1,32 @@
 {
   "schemaVersion": 1,
-  "headline": "LeviLauncher Modder v1.7.8-modder.9",
-  "summary": "The wallpaper accent option is now an on/off switch that follows your wallpaper automatically and turns itself off when you pick another color.",
+  "headline": "LeviLauncher Modder v1.7.8-modder.10",
+  "summary": "32-bit launcher processes now detect and route arm64 LeviLamina mods safely: arm64-only mods are handed to a 64-bit bridge host when reachable or skipped with a clear message instead of failing on an opaque dlopen error.",
   "sections": [
     {
-      "title": "Wallpaper accent switch",
+      "title": "arm64 mod bridge on 32-bit launches",
       "items": [
         {
-          "text": "The theme color settings replace the wallpaper color swatch with a \"Use wallpaper color\" switch. When enabled, the accent color is derived from the system wallpaper and refreshes automatically whenever the wallpaper changes, with the color extraction running on a background thread so the UI never blocks. Selecting any palette or custom color turns the switch off and keeps the current wallpaper accent as the saved light and dark colors. On Android 11 and below, enabling the switch still asks for Storage access when the wallpaper cannot be read.",
-          "url": "https://github.com/sang765/LeviDroid-Modder/pull/160"
+          "text": "Every enabled native mod is classified from its ELF header before loading. arm32 (armeabi-v7a) mods keep the unchanged in-process path, while arm64-only mods on a 32-bit process are routed to a reachable 64-bit bridge host over a local socket, or skipped with an actionable message that points to the arm64-v8a build. The arm64 libarmbridge.so is bundled as an APK asset so the armeabi-v7a and universal APKs carry it, and docs/arm32-arm64-bridge.md documents the wire protocol. Note that a pure armeabi-v7a CPU cannot execute arm64 code: the bridge helps on 64-bit-capable devices, and installing the arm64-v8a build remains the simplest way to play arm64 LeviLamina mods.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/166"
+        }
+      ]
+    },
+    {
+      "title": "MallocRedirect on 32-bit Minecraft 1.26.70+",
+      "items": [
+        {
+          "text": "libMallocRedirect.so is extracted for Minecraft 1.26.70.00+ on 32-bit profiles and is now actually loaded before libminecraftpe.so again, after a version-gate split left the legacy loader path without it.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/164"
+        }
+      ]
+    },
+    {
+      "title": "Clearer notice for an empty mod catalog",
+      "items": [
+        {
+          "text": "When the LeviMC package catalog loads successfully but has no client builds for the current platform (for example android-arm), the browse screen shows a platform-specific notice instead of a generic \"no resources match\" message.",
+          "url": "https://github.com/sang765/LeviDroid-Modder/pull/164"
         }
       ]
     }
