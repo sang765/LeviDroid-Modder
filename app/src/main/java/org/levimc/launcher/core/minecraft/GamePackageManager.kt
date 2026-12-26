@@ -49,7 +49,7 @@ class GamePackageManager private constructor(
             add("libc++_shared.so")
             add("libfmod.so")
             add("libMediaDecoders_Android.so")
-            if (shouldLoadMallocRedirect()) {
+            if (requiresMallocRedirect()) {
                 add("libMallocRedirect.so")
             }
             add("libminecraftpe.so")
@@ -495,16 +495,15 @@ class GamePackageManager private constructor(
         }
     }
 
+    fun requiresMallocRedirect(): Boolean {
+        return MinecraftVersion.isAtLeast(gameVersionName, "1.26.70.00")
+    }
+
     fun shouldLoadMallocRedirect(): Boolean {
         // libgxcore.so ships for arm64 only; a 32-bit process (v7a APK on any
         // device) cannot load it, so keep those devices on the legacy path.
         if (!android.os.Process.is64Bit()) return false
-        val versionCode = version?.versionCode ?: try {
-            context.packageManager.getPackageInfo(MinecraftLauncher.MC_PACKAGE_NAME, 0).versionName
-        } catch (_: Exception) {
-            null
-        }
-        return versionCode != null && isVersionAtLeast(versionCode, "1.26.70.00")
+        return requiresMallocRedirect()
     }
 
     private fun shouldLoadHttpClient(): Boolean {

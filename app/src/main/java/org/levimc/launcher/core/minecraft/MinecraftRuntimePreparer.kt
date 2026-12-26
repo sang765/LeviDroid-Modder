@@ -412,7 +412,7 @@ object MinecraftRuntimePreparer {
             }
             loadLibrary(gameManager, "fmod", 56, true, listener, trace)
             loadLibrary(gameManager, "MediaDecoders_Android", 62, true, listener, trace)
-            if (gameManager.shouldLoadMallocRedirect()) {
+            if (gameManager.requiresMallocRedirect()) {
                 loadLibrary(gameManager, "MallocRedirect", 66, true, listener, trace)
             }
             loadLibrary(gameManager, "minecraftpe", 70, true, listener, trace)
