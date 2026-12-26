@@ -32,6 +32,7 @@ It is an independent fork of [LiteLDev/LeviLauncher-Android](https://github.com/
 | `resources/preloader/` | Preloader signature rules source. |
 | `scripts/` | CI guards, release-notes generation, locale normalization, closed-SDK stub generators. |
 | `examples/` | Native mod examples (`full-cpp-mod`, `mod-menu-api`) — reference for the preload-native mod API. |
+| `docs/arm32-arm64-bridge.md` | Native ABI bridge design between armeabi-v7a and arm64-v8a LeviLamina mods. |
 
 ## Environment
 
@@ -241,6 +242,10 @@ gh run watch <run-id> --exit-status   # run_in_background: true
 - Launcher code is Kotlin; `minecraft/` and `pojav_controls/` are Java. Follow
   the surrounding style, 4-space indent, keep changes minimal and consistent.
   Prefer clear names over comments (rule 1).
+- An armeabi-v7a process cannot `dlopen` arm64-v8a ELFs. Classify mod `.so`
+  files before `System.load` and route arm64 LeviLamina mods through the native
+  bridge (`docs/arm32-arm64-bridge.md`) or the arm64-v8a launcher; pure 32-bit
+  CPUs cannot execute arm64 code.
 - Strings: `app/src/main/res/values/strings.xml` (English) is the source of
   truth; the ~28 `values-*/` locales are managed through Weblate — don't
   hand-edit other languages except for mechanical fixes.

@@ -63,6 +63,7 @@ static def getVersionCodeByTimestamp() {
 def gxcoreBundle = providers.gradleProperty('levi.gxcoreBundle')
         .orElse(providers.environmentVariable('LEVI_GXCORE_BUNDLE'))
 def stagedJniLibraries = layout.buildDirectory.dir('generated/launcher-jni')
+def stagedArm64BridgeAssets = layout.buildDirectory.dir('generated/armbridge-assets')
 if (gxcoreBundle.isPresent()) {
     def bundle = rootProject.file(gxcoreBundle.get())
     if (!bundle.isFile()) {
@@ -79,6 +80,28 @@ if (gxcoreBundle.isPresent()) {
         }
     }
     tasks.named('preBuild').configure { dependsOn(stageLauncherJniLibraries) }
+}
+
+def stageArm64BridgeAsset = tasks.register('stageArm64BridgeAsset', Sync) {
+    dependsOn tasks.matching { it.name.startsWith('externalNativeBuild') }
+    into(stagedArm64BridgeAssets)
+    from({
+        def nativeRoots = [
+                layout.buildDirectory.dir('intermediates/cmake').get().asFile,
+                layout.buildDirectory.dir('intermediates/cxx').get().asFile
+        ]
+        def candidates = nativeRoots.collectMany { root ->
+            root.isDirectory()
+                    ? fileTree(dir: root, includes: ['**/arm64-v8a/libarmbridge.so']).files
+                    : []
+        }
+        candidates.isEmpty() ? [] : [candidates.sort { it.absolutePath }.first()]
+    }) {
+        into('arm64-v8a')
+    }
+}
+tasks.matching { it.name.startsWith('merge') && it.name.endsWith('Assets') }.configureEach {
+    dependsOn(stageArm64BridgeAsset)
 }
 
 android {
@@ -119,6 +142,7 @@ android {
     sourceSets {
         main {
             assets.srcDirs += rootProject.file('resources')
+            assets.srcDirs += stagedArm64BridgeAssets
             if (gxcoreBundle.isPresent()) {
                 jniLibs.setSrcDirs([stagedJniLibraries])
             }

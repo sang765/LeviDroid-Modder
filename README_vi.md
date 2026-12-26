@@ -20,7 +20,7 @@
 </div>
 
 > [!IMPORTANT]
-> **Đang tìm một developer phụ trách runtime armeabi-v7a (32-bit).** Hỗ trợ chạy các bản Minecraft: Bedrock mới nhất trên máy armeabi-v7a mới chỉ có nền móng: phía launcher đã được dựng khung, nhưng cần một bạn đang sở hữu máy 32-bit thật để cùng viết code và test runtime. Bạn nào có máy armeabi-v7a và muốn tham gia, hãy mở Issue và giới thiệu về thiết bị của mình nhé.
+> **Đang tìm một developer phụ trách runtime armeabi-v7a (32-bit).** Hỗ trợ chạy các bản Minecraft: Bedrock mới nhất trên máy armeabi-v7a mới chỉ có nền móng: phía launcher đã được dựng khung, nhưng cần một bạn đang sở hữu máy 32-bit thật để cùng viết code và test runtime. Bạn nào có máy armeabi-v7a và muốn tham gia, hãy mở Issue và giới thiệu về thiết bị của mình nhé. Đã có thêm cầu native ([docs/arm32-arm64-bridge.md](docs/arm32-arm64-bridge.md)) để nhận diện mod LeviLamina arm64-v8a và chuyển sang tiến trình 64-bit trên máy hỗ trợ AArch64; CPU thuần 32-bit không chạy được code arm64, nên vẫn cần APK `-arm64-v8a` cho mấy mod đó nha.
 
 <div align="center">
 
