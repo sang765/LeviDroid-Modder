@@ -20,7 +20,7 @@
 </div>
 
 > [!IMPORTANT]
-> **We are looking for an armeabi-v7a (32-bit) runtime developer.** Support for running the latest Minecraft: Bedrock builds on armeabi-v7a devices is still early groundwork: the launcher side is scaffolded, but it needs someone who owns a real 32-bit device to keep coding and testing the runtime. If you have an armeabi-v7a phone and want to help, please open an Issue and tell us about your device.
+> **We are looking for an armeabi-v7a (32-bit) runtime developer.** Support for running the latest Minecraft: Bedrock builds on armeabi-v7a devices is still early groundwork: the launcher side is scaffolded, but it needs someone who owns a real 32-bit device to keep coding and testing the runtime. If you have an armeabi-v7a phone and want to help, please open an Issue and tell us about your device. A native ABI bridge ([docs/arm32-arm64-bridge.md](docs/arm32-arm64-bridge.md)) now detects arm64-v8a LeviLamina mods and hands them to a 64-bit host when the device supports AArch64; pure 32-bit CPUs cannot execute arm64 code, so the `-arm64-v8a` APK is still required for those mods.
 
 <div align="center">
 
