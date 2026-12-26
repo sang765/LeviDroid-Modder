@@ -2,6 +2,8 @@ package org.levimc.launcher.core.mods;
 
 import android.util.Log;
 
+import org.levimc.launcher.core.bridge.ArmBridgeCoordinator;
+import org.levimc.launcher.core.bridge.NativeModAbi;
 import org.levimc.launcher.core.versions.GameVersion;
 
 import java.io.File;
@@ -45,6 +47,9 @@ public class ModNativeLoader {
         void onModLoadSkipped(Mod mod, String minecraftVersion);
         void onModLoadFailed(Mod mod, Throwable error);
         void onMessage(String message);
+        void onModAbiUnsupported(Mod mod, String modAbi);
+        void onModBridgeFailed(Mod mod, String detail);
+        void onModBridged(Mod mod);
     }
 
     public static void loadEnabledSoMods(ModManager modManager, File cacheDir, LoadListener listener) {
@@ -110,6 +115,34 @@ public class ModNativeLoader {
                 }
 
                 ensureReadOnly(targetFile);
+
+                int modAbi = NativeModAbi.detect(targetFile);
+                ArmBridgeCoordinator.Decision decision = ArmBridgeCoordinator.decideWithHost(
+                        modAbi,
+                        android.os.Process.is64Bit());
+                Log.i(TAG, "Mod ABI " + NativeModAbi.abiName(modAbi)
+                        + " decision " + decision + " for " + mod.getDisplayName());
+                if (decision == ArmBridgeCoordinator.Decision.UNSUPPORTED) {
+                    Log.w(TAG, "Skipping arm64-only mod " + mod.getDisplayName()
+                            + " in a 32-bit process");
+                    notifyAbiUnsupported(listener, mod, NativeModAbi.abiName(modAbi));
+                    continue;
+                }
+                if (decision == ArmBridgeCoordinator.Decision.ARM64_BRIDGE) {
+                    String bridgeError = ArmBridgeCoordinator.sendLoadMod(
+                            mod.getId(),
+                            targetFile.getAbsolutePath());
+                    if (bridgeError == null) {
+                        Log.i(TAG, "Routed to arm64 bridge host: " + mod.getDisplayName());
+                        notifyBridged(listener, mod);
+                    } else {
+                        Log.w(TAG, "Arm64 bridge host rejected " + mod.getDisplayName()
+                                + ": " + bridgeError);
+                        notifyBridgeFailed(listener, mod, bridgeError);
+                    }
+                    continue;
+                }
+
                 // Breadcrumbs so a stalled launch can be pinpointed to an
                 // exact call from the logcat overlay timestamps.
                 Log.i(TAG, "System.load: " + targetFile.getName());
@@ -136,6 +169,7 @@ public class ModNativeLoader {
             }
         }
 
+        ArmBridgeCoordinator.closeSession();
         pruneStaleCachedMods(cacheModsDir, installedModIds);
     }
 
@@ -254,6 +288,24 @@ public class ModNativeLoader {
     private static void notifyMessage(LoadListener listener, String message) {
         if (listener != null) {
             listener.onMessage(message);
+        }
+    }
+
+    private static void notifyAbiUnsupported(LoadListener listener, Mod mod, String modAbi) {
+        if (listener != null) {
+            listener.onModAbiUnsupported(mod, modAbi);
+        }
+    }
+
+    private static void notifyBridgeFailed(LoadListener listener, Mod mod, String detail) {
+        if (listener != null) {
+            listener.onModBridgeFailed(mod, detail);
+        }
+    }
+
+    private static void notifyBridged(LoadListener listener, Mod mod) {
+        if (listener != null) {
+            listener.onModBridged(mod);
         }
     }
 

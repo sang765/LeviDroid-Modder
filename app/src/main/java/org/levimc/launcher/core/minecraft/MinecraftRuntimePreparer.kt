@@ -412,7 +412,7 @@ object MinecraftRuntimePreparer {
             }
             loadLibrary(gameManager, "fmod", 56, true, listener, trace)
             loadLibrary(gameManager, "MediaDecoders_Android", 62, true, listener, trace)
-            if (gameManager.shouldLoadMallocRedirect()) {
+            if (gameManager.requiresMallocRedirect()) {
                 loadLibrary(gameManager, "MallocRedirect", 66, true, listener, trace)
             }
             loadLibrary(gameManager, "minecraftpe", 70, true, listener, trace)
@@ -521,6 +521,29 @@ object MinecraftRuntimePreparer {
                 override fun onMessage(message: String) {
                     listener.onLog(message)
                     trace.warning("Native mod loader message", message)
+                }
+
+                override fun onModAbiUnsupported(mod: Mod, modAbi: String) {
+                    val label = modLoadLabels.remove(mod)?.let { "$it " }.orEmpty()
+                    listener.onLog(
+                        context.getString(R.string.native_mod_abi_unsupported_32bit, "$label${mod.displayName}")
+                    )
+                    trace.warning("Native mod skipped as arm64-only on 32-bit", "${mod.displayName}: $modAbi")
+                }
+
+                override fun onModBridgeFailed(mod: Mod, detail: String) {
+                    listener.onLog(
+                        context.getString(R.string.native_mod_arm64_bridge_failed, mod.displayName, detail)
+                    )
+                    trace.warning("Arm64 bridge load failed", "${mod.displayName}: $detail")
+                }
+
+                override fun onModBridged(mod: Mod) {
+                    val label = modLoadLabels.remove(mod)?.let { "$it " }.orEmpty()
+                    listener.onLog(
+                        context.getString(R.string.native_mod_arm64_bridge_routed, "$label${mod.displayName}")
+                    )
+                    trace.mark("Native mod routed to arm64 bridge host", mod.displayName)
                 }
             }
         )
