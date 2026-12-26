@@ -139,6 +139,9 @@
     <string name="dialog_message_launch_failed">Failed to launch Minecraft: %1$s</string>
     <string name="dialog_title_incompatible_mods">Incompatible Mods Skipped</string>
     <string name="dialog_message_incompatible_mods">Some enabled mods are incompatible with your current Minecraft version %1$s and were skipped:\n\n%2$s</string>
+    <string name="native_mod_abi_unsupported_32bit">Mod %1$s is built for arm64-v8a only and cannot load in this 32-bit process. Install the arm64-v8a build of the launcher to play it.</string>
+    <string name="native_mod_arm64_bridge_routed">Mod %1$s was handed to the arm64 bridge host.</string>
+    <string name="native_mod_arm64_bridge_failed">Mod %1$s could not be handed to the arm64 bridge host: %2$s</string>
     <string name="dialog_title_disable_version_isolation">Disable Version Isolation</string>
     <string name="dialog_message_disable_version_isolation">You are trying to launch an installed version with version isolation enabled. Please disable version isolation to proceed.</string>
     <string name="dialog_positive_disable">Disable</string>
