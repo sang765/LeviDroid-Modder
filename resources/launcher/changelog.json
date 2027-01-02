@@ -1,27 +1,18 @@
 {
   "schemaVersion": 1,
-  "headline": "LLAM v1.7.8-m18",
-  "summary": "Fixes the remaining libmaesdk.so SIGSEGV on Android 10 and restores the 64-bit preload order, so Minecraft 1.26.66.1 and 1.26.71.1 launch through the normal dependency graph.",
+  "headline": "LLAM v1.7.8-m19",
+  "summary": "Stops loading the game's real 32-bit libmaesdk.so and ships the no-op stub again, so armeabi-v7a devices like the Galaxy A13 no longer crash with SIGILL when launching Minecraft 1.26.70 and newer.",
   "sections": [
     {
-      "title": "Native crashes fixed",
+      "title": "Native crash fixed",
       "items": [
         {
-          "text": "On Android 10, the rewritten libmaesdk.so could SIGSEGV at its PLT entry because PLT/GOT relocations were left unapplied. LLAM now keeps the original library and bumps the image cache token; other libraries are still rewritten.",
-          "url": "https://github.com/sang765/LLA-Modder/pull/186"
+          "text": "On 32-bit devices, Minecraft 1.26.70+ installs copied the game's real libmaesdk.so into the launcher cache and loaded it before libminecraftpe.so, which could kill the process with SIGILL (ILL_ILLOPC) inside its static initializers, for example on the Galaxy A13. The launcher now keeps maesdk stub-only on 32-bit: the cached copy is deleted on init and the game's copy is no longer swept into the cache.",
+          "url": "https://github.com/sang765/LLA-Modder/pull/195"
         },
         {
-          "text": "On 64-bit devices, libmaesdk.so prerequisites are now preloaded before libmaesdk.so, fixing the load-order crash that followed the no-mod launch fix.",
-          "url": "https://github.com/sang765/LLA-Modder/pull/185"
-        }
-      ]
-    },
-    {
-      "title": "Note",
-      "items": [
-        {
-          "text": "Thanks to @jay23606 for contributing the libmaesdk preload-order fix in PR 185.",
-          "url": "https://github.com/sang765/LLA-Modder/pull/185"
+          "text": "The armeabi-v7a no-op maesdk stub ships in the APK again after it was accidentally dropped from packaging, and a maesdk_stub=1 extraction manifest line re-extracts older caches that still reference the relinked maesdk_g.so soname, so upgrades from v1.7.8-m18 launch cleanly.",
+          "url": "https://github.com/sang765/LLA-Modder/pull/195"
         }
       ]
     }
