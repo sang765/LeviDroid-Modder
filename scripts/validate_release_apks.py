@@ -24,6 +24,7 @@ EXPECTED_ABIS = {
     "arm64-v8a": {"arm64-v8a"},
     "armeabi-v7a": {"armeabi-v7a"},
 }
+MAESDK_STUB_ABIS = {"armeabi-v7a"}
 REQUIRED_ENTRIES = ("resources.arsc", "AndroidManifest.xml")
 
 
@@ -265,6 +266,8 @@ def validate_apk(path, args, errors, full):
         for library in CORE_LIBS:
             if f"lib/{abi}/{library}" not in names:
                 fail(errors, f"{path}: missing core native library lib/{abi}/{library}")
+        if (abi in MAESDK_STUB_ABIS) != (f"lib/{abi}/libmaesdk.so" in names):
+            fail(errors, f"{path}: lib/{abi}/libmaesdk.so presence does not match {abi}")
     meta, error = read_badging(path, args.aapt2)
     if error is not None:
         fail(errors, f"{path}: {error}")

@@ -72,7 +72,7 @@ if (gxcoreBundle.isPresent()) {
     def stageLauncherJniLibraries = tasks.register('stageLauncherJniLibraries', Sync) {
         into(stagedJniLibraries)
         from('src/main/jniLibs') {
-            exclude '**/libgxcore.so', '**/libMediaDecoders_Android.so', '**/libmaesdk.so'
+            exclude '**/libgxcore.so', '**/libMediaDecoders_Android.so'
         }
         into('arm64-v8a') {
             from(bundle)
@@ -215,7 +215,7 @@ android {
     packagingOptions {
         jniLibs {
             useLegacyPackaging = true
-            excludes += ["**/libMediaDecoders_Android.so", "**/libmaesdk.so"]
+            excludes += ["**/libMediaDecoders_Android.so"]
             keepDebugSymbols += [
                     "**/libpreloader.so",
                     "**/libgxcore.so",
